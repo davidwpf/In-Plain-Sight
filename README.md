@@ -1,6 +1,6 @@
-# In Plain Sight
+# Kill in Plain Sight
 
-**[Play In Plain Sight](https://in-plain-sight.plain-sight-games.workers.dev)**
+**[Play Kill in Plain Sight](https://in-plain-sight.plain-sight-games.workers.dev)**
 
 A social deduction game for an evening or weekend with friends and family. Everyone can play, including the admin. Every round randomly assigns fresh killers. The interface centres on one current task, with extra information in small menus.
 
@@ -246,6 +246,10 @@ Use the actual database UUID. `CLOUDFLARE_WORKER_NAME` can override the default 
 
 `.openai/hosting.json` retains the original Sites project identity and `DB` binding for compatibility. The live game uses the standalone Cloudflare deployment above. If using Sites as an alternative, follow its source-sync and publishing workflow and preserve the selected Site’s access settings.
 
+## Game name
+
+The player-facing name is **Kill in Plain Sight**, including browser metadata, the Home Screen app and Court alerts. The existing Worker address, repository name, manifest identity and local storage keys remain stable so existing invitations, remembered players and notification subscriptions continue to work. Existing iPhone Home Screen icons may retain their old label; remove and re-add the shortcut to refresh it.
+
 ## Source map
 
 - `app/page.tsx`: simple home, entrance, private role, ballot, results, player switching, admin controls and demo.
@@ -255,7 +259,7 @@ Use the actual database UUID. `CLOUDFLARE_WORKER_NAME` can override the default 
 - `content/tasks.json`: editable phrase and task library.
 - `tests/`: rule checks and the complete local API-flow test.
 
-In Plain Sight is an independent party game, with its own name, wording and design.
+Kill in Plain Sight is an independent party game, with its own name, wording and design.
 
 The interface uses a white background, black rules and sans-serif typography. The player-facing role is **Killer**. Stored role identifiers remain `traitor` to preserve existing Games and older clients; display helpers translate role names and recorded score explanations without changing saved points.
 

@@ -105,7 +105,10 @@ body{font-size:15px}
 h1,h2,h3{font-family:var(--sans);font-weight:400;letter-spacing:-1px}
 ::selection{background:#111;color:#fff}
 .site-header{border-bottom-color:#111}
+.logo-button{min-width:0}
 .brand{font-weight:550;letter-spacing:2px}
+.brand>span{min-width:0}
+.header-actions{flex-shrink:0}
 .help-button,.switch-button{font-size:13px;color:var(--ink)}
 .button{border-radius:0;font-size:14px;font-weight:500}
 .primary,.join-highlight{background:#111;border:1px solid #111;color:#fff}
@@ -165,7 +168,10 @@ input::placeholder{color:#777}
 .participation-option input{min-height:18px;height:18px;width:18px;padding:0;accent-color:#111}
 .participation-option.selected input{accent-color:#fff}
 @media(max-width:600px){
-  .hero h1{font-size:72px;letter-spacing:-3.5px}
+  .site-header{gap:12px}
+  .brand{gap:8px;font-size:15px;letter-spacing:1.5px;line-height:1.25}
+  .brand .mark{width:32px;height:32px}
+  .hero h1{font-size:clamp(56px,18vw,72px);letter-spacing:-3.5px}
   .hero-description{font-size:16px}
   .hero-facts{font-size:11px}
   .help-button,.switch-button{font-size:12px}
