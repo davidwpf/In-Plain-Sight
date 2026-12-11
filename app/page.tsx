@@ -497,7 +497,6 @@ function RoundStory({results}:{results:Any}){
   if(results.review?.status==='discarded')return null;
   const story=roundSummary(results);
   return <div className="round-story">
-    <h3 className="story-headline">{story.headline}</h3>
     <section className="story-outcome" aria-label="Murder outcome">
       <span className="eyebrow">THIS ROUND</span>
       <p className="story-body">{story.body}</p>
