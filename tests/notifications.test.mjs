@@ -40,7 +40,7 @@ test('Web Push encrypts a generic alert and signs the correct push-service audie
   const data=await decrypt(request.options.body,browser);assert.equal(data.title,'Court is in session');assert.equal(data.url,'/');
   for(const secret of [g.inviteKey,'Admin','Player 1','traitor','faithful','token','loginHash'])assert.ok(!JSON.stringify(data).includes(secret));
   const jwt=request.options.headers.authorization.match(/^vapid t=([^,]+), k=/)[1].split('.'),claims=JSON.parse(Buffer.from(jwt[1],'base64url'));
-  assert.equal(claims.aud,'https://fcm.googleapis.com');assert.equal(claims.sub,'https://in-plain-sight.plain-sight-games.workers.dev');
+  assert.equal(claims.aud,'https://fcm.googleapis.com');assert.equal(claims.sub,'https://kill-in-plain-sight.plain-sight-games.workers.dev');
   const publicKey=await crypto.subtle.importKey('raw',Buffer.from(keys.publicKey,'base64url'),{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
   assert.equal(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},publicKey,Buffer.from(jwt[2],'base64url'),Buffer.from(jwt.slice(0,2).join('.'))),true);
   assert.deepEqual(await pushKeys(f.db),keys);f.sql.close();

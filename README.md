@@ -1,6 +1,6 @@
 # Kill in Plain Sight
 
-**[Play Kill in Plain Sight](https://in-plain-sight.plain-sight-games.workers.dev)**
+**[Play Kill in Plain Sight](https://kill-in-plain-sight.plain-sight-games.workers.dev)**
 
 A social deduction game for an evening or weekend with friends and family. Everyone can play, including the admin. Every round randomly assigns fresh killers. The interface centres on one current task, with extra information in small menus.
 
@@ -163,7 +163,7 @@ The site includes a demo with sample players and controls to move through the st
 
 ## Private codes and storage
 
-- New admins and players choose exactly four digits, including leading zeros, when creating or joining. Returning requires the Game, player name and code. Names are unique within a Game after Unicode, case and whitespace normalisation. Different people may choose the same digits. Version 2 login hashes bind the normalised name, code and Game-specific salt; the server stores only the hash. Existing generated six-digit accounts keep their original codes. Older clients that omit a chosen code continue receiving a generated six-digit code, and legacy `adminPasscode` remains supported. A supplied name must match a legacy code owner; unnamed six-digit login remains available to older clients. Code entry is throttled after eight failed attempts from the same network address in the same Game, with a one-minute block. There is no code-changing or approval-based recovery feature.
+- New Game Masters and players choose exactly four digits, including leading zeros, when creating or joining. Returning requires the Game, player name and code. Names are unique within a Game after Unicode, case and whitespace normalisation. Different people may choose the same digits. Version 2 login hashes bind the normalised name, code and Game-specific salt; the server stores only the hash. Existing generated six-digit accounts keep their original codes. Older clients that omit a chosen code continue receiving a generated six-digit code, and legacy `adminPasscode` remains supported. A supplied name must match a legacy code owner; unnamed six-digit login remains available to older clients. Code entry is throttled after eight failed attempts from the same network address in the same Game, with a one-minute block. There is no code-changing or approval-based recovery feature.
 - Signing in creates a long, random bearer session. Up to five sessions per player can remain valid, allowing the same identity to return on another device. A personal code never grants access to other players.
 - Each tab keeps its active session in session storage, and the device remembers one signed-in player per Game in local storage until switching, leaving or expiry. Only sign-in details are persisted; roles, tasks, ballots and revealed state are never saved there. Opening an invite selects only that Game, while the plain homepage shows the Recent games hub. Tapping a remembered Game resumes its saved identity without retyping. Reopened roles and ballots start hidden. If a saved bearer session has been retired, the client can quietly renew it using that saved identity and code, verifying the returned player ID before accepting the response; failed network checks keep the session for retry. Existing tab-only sign-ins migrate automatically. Blocked browser storage does not stop joining, and a message asks the player to save their code if the device cannot remember it.
 - **Recent games** stores at most eight Game cards separately from authentication, containing only the game code, Game name, last player name and timestamps. Cards survive switching or leaving, expire with the Game and never include private codes, bearer tokens, roles, tasks or ballot answers. Without a saved sign-in, a card opens the name-and-code form with the name prefilled. Browser storage is local to that browser or installed web app and is not synchronised between Safari, Chrome and Home Screen apps.
@@ -221,7 +221,7 @@ Use Cloudflare Workers with a D1 database on the Free plan. GitHub Pages alone c
 4. Add build variables: `NODE_VERSION=24`, `PNPM_VERSION=11.25.0`, and `CLOUDFLARE_D1_DATABASE_ID` set to the actual database UUID. These are configuration values, not login credentials. Do not commit account credentials or API tokens.
 5. Deploy. The deploy command applies pending migrations before publishing. Cloudflare supplies a `workers.dev` address and publishes subsequent updates pushed to `main`.
 
-See [Cloudflare Git integration](https://developers.cloudflare.com/workers/ci-cd/builds/) for the connection and build settings. The database UUID must refer to a database in the same Cloudflare account as the Worker. `CLOUDFLARE_WORKER_NAME` can override the default `in-plain-sight`, and must match the Worker name in the dashboard.
+See [Cloudflare Git integration](https://developers.cloudflare.com/workers/ci-cd/builds/) for the connection and build settings. The database UUID must refer to a database in the same Cloudflare account as the Worker. `CLOUDFLARE_WORKER_NAME` can override the default `kill-in-plain-sight`, and must match the Worker name in the dashboard.
 
 Phones check for updates every 30 seconds during ordinary play or while paused, and every six seconds in the lobby, voting and results. The local countdown still updates every second, with a check at round and voting deadlines. Calling Court early or pause/resume by another player can take up to 30 seconds to appear during play/pauses. Returning to the tab or recovering network connectivity checks immediately. Hidden tabs and ended Games make no polling requests. Failed checks progressively back off to 60 seconds; a successful check or player action restores the normal rate. A check has a 15-second timeout and the next check waits for the previous one to finish.
 
@@ -240,7 +240,7 @@ pnpm exec wrangler d1 migrations apply DB --remote --config dist/server/wrangler
 pnpm exec wrangler deploy --config dist/server/wrangler.standalone.json
 ```
 
-Use the actual database UUID. `CLOUDFLARE_WORKER_NAME` can override the default `in-plain-sight`. Configuration preparation includes the five-minute cleanup Cron trigger and itself does not deploy. Build output is ignored and must be regenerated for deployments. The live game is deployed to Cloudflare Workers with D1. Creation, joining, private codes, role privacy, pause/resume, early Court sessions, voting, murder resolution and scoring have been checked against the live service.
+Use the actual database UUID. `CLOUDFLARE_WORKER_NAME` can override the default `kill-in-plain-sight`. Configuration preparation includes the five-minute cleanup Cron trigger and itself does not deploy. Build output is ignored and must be regenerated for deployments. The live game is deployed to Cloudflare Workers with D1. Creation, joining, private codes, role privacy, pause/resume, early Court sessions, voting, murder resolution and scoring have been checked against the live service.
 
 ### Sites deployment
 
@@ -248,7 +248,7 @@ Use the actual database UUID. `CLOUDFLARE_WORKER_NAME` can override the default 
 
 ## Game name
 
-The player-facing name is **Kill in Plain Sight**, including browser metadata, the Home Screen app and Court alerts. The existing Worker address, repository name, manifest identity and local storage keys remain stable so existing invitations, remembered players and notification subscriptions continue to work. Existing iPhone Home Screen icons may retain their old label; remove and re-add the shortcut to refresh it.
+The player-facing name is **Kill in Plain Sight**, including browser metadata, the Home Screen app and Court alerts. The live Worker is `kill-in-plain-sight`, at `https://kill-in-plain-sight.plain-sight-games.workers.dev/`. It retains the existing `in-plain-sight-games` D1 database and GitHub repository. Players need to sign in again at the new origin, enable notifications there and replace Home Screen shortcuts that point to the former address. The former address and its invite links are not retained as redirects.
 
 ## Source map
 

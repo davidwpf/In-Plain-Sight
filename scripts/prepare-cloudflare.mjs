@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import {NOTIFICATION_CRON} from '../lib/notifications/server.mjs';
 const databaseId=process.env.CLOUDFLARE_D1_DATABASE_ID;
-const name=process.env.CLOUDFLARE_WORKER_NAME||'in-plain-sight';
+const name=process.env.CLOUDFLARE_WORKER_NAME||'kill-in-plain-sight';
 if(!databaseId||!/^[0-9a-f-]{36}$/i.test(databaseId))throw new Error('Set CLOUDFLARE_D1_DATABASE_ID to your actual D1 database UUID.');
 if(!/^[a-z][a-z0-9-]{1,62}$/.test(name))throw new Error('CLOUDFLARE_WORKER_NAME must be a lowercase Worker name.');
 const config=JSON.parse(fs.readFileSync('dist/server/wrangler.json','utf8'));
