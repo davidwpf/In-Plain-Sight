@@ -16,7 +16,7 @@ for(const phase of ['playing','voting','results'])test(`the admin can mark the n
  const g=game();start(g);if(phase!=='playing')applyAction(g,'p0',{type:'roundtable'},now+20);if(phase==='results')applyAction(g,'p0',{type:'finishVoting'},now+21);const old=restore(g);mark(g);assert.equal(g.finalRound,2);assert.equal(g.phase,phase);assert.deepEqual(g.roles,old.roles);assert.deepEqual(g.ballots,old.ballots);assert.deepEqual(g.history,old.history);assert.equal(g.deadline,old.deadline);
 });
 test('only the current admin can mark or cancel, and handover keeps the existing plan',()=>{
- const g=game();assert.throws(()=>mark(g,true,'p1'),/Only the admin/);mark(g);applyAction(g,'p0',{type:'ready',ready:false,newAdminId:'p1'},now+2);assert.equal(g.finalRound,1);assert.throws(()=>mark(g,false),/Only the admin/);mark(g,false,'p1');assert.equal(g.finalRound,null);
+ const g=game();assert.throws(()=>mark(g,true,'p1'),/Only the Game Master/);mark(g);applyAction(g,'p0',{type:'ready',ready:false,newAdminId:'p1'},now+2);assert.equal(g.finalRound,1);assert.throws(()=>mark(g,false),/Only the Game Master/);mark(g,false,'p1');assert.equal(g.finalRound,null);
 });
 test('choosing Keep playing does not deal roles, alter points or end a round',()=>{
  const g=game();mark(g);start(g);complete(g);const before=restore(g);mark(g,false);assert.equal(g.finalRound,null);assert.equal(g.phase,'results');assert.deepEqual(g.history,before.history);assert.deepEqual(g.players,before.players);start(g);assert.equal(g.round,2);
@@ -26,7 +26,7 @@ test('final results wait for explicit confirmation and cannot start another roun
 });
 test('confirmation is restricted to an admin looking at the same final-round results',()=>{
  const g=game();mark(g);start(g);assert.throws(()=>applyAction(g,'p0',{type:'finishGame',round:1}),/results have changed/);complete(g);
- assert.throws(()=>applyAction(g,'p1',{type:'finishGame',round:1}),/Only the admin/);
+ assert.throws(()=>applyAction(g,'p1',{type:'finishGame',round:1}),/Only the Game Master/);
  for(const round of [null,undefined,'1',0,2])assert.throws(()=>applyAction(g,'p0',{type:'finishGame',round}),/results have changed/);
  mark(g,false);assert.throws(()=>applyAction(g,'p0',{type:'finishGame',round:1}),/results have changed/);start(g);assert.throws(()=>applyAction(g,'p0',{type:'finishGame',round:1}),/results have changed/);
 });

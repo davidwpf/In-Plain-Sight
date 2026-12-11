@@ -49,8 +49,8 @@ test('duplicate and stale starts cannot deal twice, even after the next results 
 });
 test('admin transfer, pause and dispute restrictions apply to either choice',()=>{
  for(const final of [false,true]){
-  const g=game();assert.throws(()=>applyAction(g,'p1',choice(g,final),now),/Only the admin/);start(g);complete(g);applyAction(g,'p0',{type:'pause'},now+30);assert.throws(()=>start(g,final),/Resume/);applyAction(g,'p0',{type:'resume'},now+31);applyAction(g,'p1',{type:'openDispute',round:1},now+32);assert.throws(()=>start(g,final),/dispute vote/);
-  const h=game();const pending=choice(h,final);applyAction(h,'p0',{type:'ready',ready:false,newAdminId:'p1'},now);assert.throws(()=>applyAction(h,'p0',pending,now),/Only the admin/);applyAction(h,'p1',pending,now,n=>n-1);assert.equal(h.finalRound,final?1:null);
+  const g=game();assert.throws(()=>applyAction(g,'p1',choice(g,final),now),/Only the Game Master/);start(g);complete(g);applyAction(g,'p0',{type:'pause'},now+30);assert.throws(()=>start(g,final),/Resume/);applyAction(g,'p0',{type:'resume'},now+31);applyAction(g,'p1',{type:'openDispute',round:1},now+32);assert.throws(()=>start(g,final),/dispute vote/);
+  const h=game();const pending=choice(h,final);applyAction(h,'p0',{type:'ready',ready:false,newAdminId:'p1'},now);assert.throws(()=>applyAction(h,'p0',pending,now),/Only the Game Master/);applyAction(h,'p1',pending,now,n=>n-1);assert.equal(h.finalRound,final?1:null);
  }
 });
 for(const n of [2,6,10,30])test(`the choice respects changing readiness and the ${n}-player role rules`,()=>{

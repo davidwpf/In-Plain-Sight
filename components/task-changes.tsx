@@ -38,7 +38,7 @@ export function TaskChangeDialog({request,task,remaining,paused,busy,error,onDec
       <p className="fine">Wait before attempting a murder. Reject if you have already completed this task. A new task may be harder and cannot be undone. Court closes unanswered requests.</p>
       {request.canRespond&&<p className="fine">Your answer cannot be changed for this request.</p>}
     </>}
-    {paused&&open&&<p className="task-change-status" role="status">The game is paused. Responses can continue when the admin resumes.</p>}
+    {paused&&open&&<p className="task-change-status" role="status">The game is paused. Responses can continue when the Game Master resumes.</p>}
     {error&&<p className="form-error" role="alert">{error}</p>}
     {open&&request.canRespond?<div className="task-change-buttons">
       <button className="button primary full" disabled={busy||paused} onClick={()=>onDecision(true)}>Accept change</button>

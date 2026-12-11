@@ -34,8 +34,8 @@ test('an admin can sit out and keep every admin permission',()=>{
 
 test('the old admin immediately loses all admin actions, including in a stale tab',()=>{
   const g=game('playing');transfer(g,'ready');const before=structuredClone(g);
-  for(const type of ['start','nextRound','roundtable','finishVoting','pause','resume','end'])assert.throws(()=>applyAction(g,'a',{type,round:g.round},now),/Only the admin/);
-  assert.throws(()=>transfer(g,'leave','c'),/Only the admin/);assert.deepEqual(g,before);
+  for(const type of ['start','nextRound','roundtable','finishVoting','pause','resume','end'])assert.throws(()=>applyAction(g,'a',{type,round:g.round},now),/Only the Game Master/);
+  assert.throws(()=>transfer(g,'leave','c'),/Only the Game Master/);assert.deepEqual(g,before);
 });
 
 test('the new admin can manage every phase using their existing player identity',()=>{
@@ -51,7 +51,7 @@ test('the new admin can manage every phase using their existing player identity'
 test('ordinary players cannot give themselves or anyone else admin access',()=>{
   for(const action of ['ready','leave'])for(const target of ['a','b','c']){
     const g=game('playing'),before=structuredClone(g);
-    assert.throws(()=>transfer(g,action,target,'b'),/Only the admin/);assert.deepEqual(g,before);
+    assert.throws(()=>transfer(g,action,target,'b'),/Only the Game Master/);assert.deepEqual(g,before);
   }
 });
 
@@ -65,7 +65,7 @@ test('bad and cross-game replacements leave admin access and readiness unchanged
 test('leaving without a replacement is blocked even for older clients and a lone admin',()=>{
   for(const alone of [false,true]){
     const g=game();if(alone)g.players=g.players.slice(0,1);const before=structuredClone(g);
-    assert.throws(()=>applyAction(g,'a',{type:'leave'},now),/Choose another admin before leaving, or end/);assert.deepEqual(g,before);
+    assert.throws(()=>applyAction(g,'a',{type:'leave'},now),/Choose another Game Master before leaving, or end/);assert.deepEqual(g,before);
     applyAction(g,'a',{type:'end'},now);assert.equal(g.phase,'ended');
   }
 });
@@ -106,7 +106,7 @@ test('admin transfer can only accompany sitting out or leaving, not joining a ro
 
 test('duplicate and competing handovers cannot replace the winning admin again',()=>{
   const g=game('playing');transfer(g,'leave','b');const committed=structuredClone(g);
-  for(const target of ['b','c'])assert.throws(()=>transfer(g,'leave',target),/Only the admin/);
+  for(const target of ['b','c'])assert.throws(()=>transfer(g,'leave',target),/Only the Game Master/);
   assert.deepEqual(g,committed);assert.equal(g.adminRevision,1);
 });
 

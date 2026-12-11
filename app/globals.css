@@ -239,6 +239,7 @@ input::placeholder{color:#777}
 /* Keep the current action close to the top, with details available on demand. */
 .game-heading{margin-bottom:16px}
 .game-heading h1.round-heading{font-size:42px;margin-bottom:4px}
+.player-identity .game-master-badge{display:block}
 .round-notice{padding:8px 12px;margin-bottom:12px}
 .game-invite-actions{gap:8px;margin-bottom:12px}
 .game-invite-actions .button{min-height:40px;padding:8px 12px;font-size:13px}
@@ -316,6 +317,7 @@ input::placeholder{color:#777}
   .game-heading{margin-bottom:14px}
   .game-heading h1.round-heading{font-size:36px}
   .game-heading .game-name{font-size:14px}
+  .player-identity small{white-space:normal;line-height:1.5}
   .admin-toolbar{padding:10px}
   .admin-toolbar-label{margin-bottom:8px;font-size:11px}
   .admin-toolbar-actions{gap:6px}

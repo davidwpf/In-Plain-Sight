@@ -19,7 +19,7 @@ for(const oldDeadline of [undefined,now+120000,now-120000,null])test(`results wa
 });
 test('only an admin can start the next round and requests must name the completed round',()=>{
  const g=completed(),before=structuredClone(g);
- assert.throws(()=>applyAction(g,'sam',{type:'nextRound',round:1,expectedFinalRound:g.finalRound??null,asFinal:false},now+day),/Only the admin/);
+ assert.throws(()=>applyAction(g,'sam',{type:'nextRound',round:1,expectedFinalRound:g.finalRound??null,asFinal:false},now+day),/Only the Game Master/);
  for(const round of [undefined,null,0,2,'1'])assert.throws(()=>applyAction(g,'admin',{type:'nextRound',round},now+day),/moved on/);
  assert.deepEqual(g,before);next(g);assert.equal(g.round,2);assert.equal(g.phase,'playing');assert.equal(g.deadline,now+day+90*60000);assert.deepEqual(g.ballots,{});assert.equal(g.results,null);assert.deepEqual(g.history,before.history);assert.deepEqual(g.players.map(p=>p.score),before.players.map(p=>p.score));
 });
