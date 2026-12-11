@@ -14,6 +14,7 @@ import {RECENT_GAMES_KEY,recentGames,forgetRecentGame,parseGameEntry} from '../l
 import {RoundTask} from '../components/round-task';
 import {MostLikelyQuestionCard,MostLikelyResult} from '../components/most-likely';
 import {RoleScoring} from '../components/role-scoring';
+import {KillerPlan} from '../components/killer-plan';
 import {TAB_SESSION_KEY,DEVICE_SESSION_KEY,browserSessionStorage,readPlayerSession,rememberPlayerSession,forgetPlayerSession,rememberedPlayerForGame,samePlayerSession} from '../lib/game/sessions.mjs';
 import {ArrowLeft,ArrowRight,Bell,Check,CheckCheck,ChevronDown,Clock,Copy,Crown,Eye,EyeOff,Flag,HelpCircle,Hourglass,KeyRound,Link as LinkIcon,LoaderCircle,LogOut,MoreHorizontal,Pause,Play,QrCode,RefreshCw,Shield,Skull,Sparkles,Swords,Trophy,Users,Vote,X} from 'lucide-react';
 import {makeGame,addPlayer,startRound,applyAction,publicView,tick,traitorCountFor,DEFAULT_ROUND_MINUTES,ROUND_RULES_VERSION,AWARENESS_RULES_VERSION,MIN_PLAYERS,MAX_MISSION_CHANGES} from '../lib/game/engine.mjs';
@@ -399,7 +400,7 @@ export default function Home(){
             <div className="secret-details">
               {v.secret.signal&&<section className="recognition-block"><span className="eyebrow">RECOGNITION SIGNAL</span>{v.secret.signal.reply?<><p className="signal-question">“{v.secret.signal.prompt}”</p><p>Reply:</p><blockquote>“{v.secret.signal.reply}”</blockquote><p className="fine">All Killers have the same question and reply.</p></>:<><p className="signal-instruction">{v.secret.signal.prompt}</p><p className="fine">Use this signal to find the other Killers.</p></>}</section>}
               <section className="murder-task-block"><span className="eyebrow">MURDER TASK</span><h3>{v.secret.mission.title}</h3><p className="murder-task-instruction">{v.secret.mission.instruction}</p>
-                <div className="mission-note killer-team-note"><p className="matching-report-rule">Choose one victim. {soloKiller?'Complete the task, then report your victim at Court.':v.traitorCount===2?<>At least one of you must complete the task. <b>Both Killers must report the same victim at Court.</b></>:<><b>At least two Killers must report the same victim at Court</b>, including one who completed the task.</>} Keep your victim secret until results.</p></div>
+                <KillerPlan killerCount={v.traitorCount}/>
               </section>
             </div>
             <TaskChangeControls solo={soloKiller} remaining={taskChangesRemaining} request={missionRequest} disabled={busy||v.paused} onRequest={()=>{setError('');setTaskChangeError('');setTaskToChange({round:v.round,missionId:v.secret.mission.id,requestRevision:v.secret.missionChangeRevision??0});setModal('changeMission');polling.current?.checkNow();}} onReview={()=>{setError('');setTaskChangeError('');setModal('missionChange');polling.current?.checkNow();}}/>
@@ -496,10 +497,16 @@ function RoundStory({results}:{results:Any}){
   if(results.review?.status==='discarded')return null;
   const story=roundSummary(results);
   return <div className="round-story">
-    <h3>{story.headline}</h3>
-    <p>{story.body}</p>
-    {story.notes.map((note:string,i:number)=><p className="story-note" key={i}>{note}</p>)}
-    <p className="story-court">{story.court}</p>
+    <h3 className="story-headline">{story.headline}</h3>
+    <section className="story-outcome" aria-label="Murder outcome">
+      <span className="eyebrow">THIS ROUND</span>
+      <p className="story-body">{story.body}</p>
+      {story.notes.map((note:string,i:number)=><p className="story-note" key={i}>{note}</p>)}
+    </section>
+    <section className="story-court" aria-label="Court outcome">
+      <span className="eyebrow">COURT</span>
+      <p>{story.court}</p>
+    </section>
   </div>;
 }
 function Results({results,me,showMurderSummary=true}:{results:Any;me:string;showMurderSummary?:boolean}){
