@@ -132,7 +132,7 @@ test('all four awareness outcomes have clear explanations and keep the awarded p
     const r=storyResults(g);scenarios.push(r);
     const line=scoreBreakdown(storyPlayer(r,'p1'),r).at(-1);
     assert.equal(line.points,answer?(completed?1:-1):(completed?-1:0));
-    assert.equal(resultDetails(storyPlayer(r,'p1'),r).at(-1),`You suspected a murder attempt: ${answer?'Yes':'No'}.`);
+    assert.doesNotMatch(resultDetails(storyPlayer(r,'p1'),r).join(' '),/suspected a murder attempt/);
   }
 });
 test('a caught murderer sees their victim, without listing the players who voted for them',()=>{
@@ -231,10 +231,10 @@ test('another player’s result names them while the viewer’s own result stays
 test('other-player awareness details and point labels never address the viewer',()=>{
   const g=storyGame();storyVote(g,'p2','p0',false);storyVote(g,'p3','p0',true);
   const r=storyResults(g),ben=storyPlayer(r,'p2'),charlie=storyPlayer(r,'p3');
-  assert.ok(resultDetails(ben,r,'p7').includes('Ben suspected a murder attempt: No.'));
+  assert.deepEqual(resultDetails(ben,r,'p7'),['0 votes received']);
   assert.ok(scoreBreakdown(ben,r,'p7').some(line=>line.text==='Correctly recognised that nobody tried to murder Ben'));
   assert.ok(scoreBreakdown(charlie,r,'p7').some(line=>line.text==='Suspected an attempt, but nobody completed the task on Charlie'));
-  assert.ok(resultDetails(ben,r,ben.id).includes('You suspected a murder attempt: No.'));
+  assert.deepEqual(resultDetails(ben,r,ben.id),['0 votes received']);
   assert.ok(scoreBreakdown(ben,r,ben.id).some(line=>line.text==='Correctly recognised that nobody tried to murder you'));
 });
 test('third-person results preserve names and recorded totals across outcome types',()=>{

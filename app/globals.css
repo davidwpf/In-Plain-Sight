@@ -558,3 +558,11 @@ input::placeholder{color:#777}
 .shared-game-code .button{font-size:16px}
 .hero-buttons{flex-wrap:wrap}
 @media(max-width:640px){.recent-games-list{grid-template-columns:1fr}.recent-games h2{font-size:24px}.recent-games{margin:24px 0}.pin-field input{font-size:16px!important}}
+
+/* Compact scoring tables keep the role instructions easy to scan. */
+.role-rules-body .role-score-table{width:100%;border-collapse:collapse;margin:0 0 18px;table-layout:auto}
+.role-score-table caption{text-align:left;font-size:15px;line-height:1.6;font-weight:600;color:var(--ink);padding:0 0 7px}
+.role-score-table th,.role-score-table td{font-size:15px;line-height:1.65;padding:9px 0;border-bottom:1px solid var(--border);vertical-align:top}
+.role-score-table tbody th{text-align:left;font-weight:400;color:var(--ink);overflow-wrap:anywhere}
+.role-score-table tbody td{text-align:right;font-weight:600;white-space:nowrap;color:var(--ink);padding-left:16px;font-variant-numeric:tabular-nums}
+.role-rules-body .role-score-table+p{font-size:15px;line-height:1.65;margin-top:-8px}

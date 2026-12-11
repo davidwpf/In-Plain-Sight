@@ -23,10 +23,10 @@ export function MostLikelyQuestionCard({data,players,busy,paused,error,onAnswer,
           <span>{player.name}</span>
         </label>)}</div>
       </fieldset>
-      <p id="most-likely-help" className="most-likely-help">Just for fun. No points or wrong answers. You can skip this question.</p>
+      <p id="most-likely-help" className="most-likely-help">Just for fun. Choose one person, or skip.</p>
       {error&&<p className="form-error" role="alert">{error}</p>}
       <button className="button primary full" type="submit" disabled={!choice||busy||paused}>{busy?<><LoaderCircle className="spin" size={17} aria-hidden="true"/> Saving answer</>:'Submit answer'}</button>
-      <p className="most-likely-help" role="status">{paused?'The game is paused. You can answer when it resumes.':choice?'Your answer stays private. See the result after Court.':'Choose one person, then submit your answer.'}</p>
+      {paused&&<p className="most-likely-help" role="status">The game is paused. You can answer when it resumes.</p>}
     </form>}
   </section>;
 }

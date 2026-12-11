@@ -11,8 +11,8 @@ export function TaskChangeControls({solo,remaining,request,disabled,onRequest,on
   return <details className="task-options" key={request?.id??'initial'}>
     <summary><span><RefreshCw size={15} aria-hidden="true"/> Task options</span><span className="task-options-meta">{request?.status==='rejected'?'No more requests':remaining>0?`${remaining} left`:'No change left.'}<ChevronDown size={17} aria-hidden="true"/></span></summary>
     <div className="task-options-body">
-      {request&&<p className="task-change-status" role="status">{request.status==='accepted'?'All Killers accepted. The task has changed.':'A Killer rejected the change. Keep this task.'}</p>}
-      {request?.status==='rejected'?<p>No more requests this round. You can ask again next round.</p>:remaining>0?<>
+      {request&&<p className="task-change-status" role="status">{request.status==='accepted'?'All Killers accepted. The task has changed.':'Request rejected. Keep this task for the rest of the round.'}</p>}
+      {request?.status==='rejected'?null:remaining>0?<>
         <p>{solo?'You can change your task twice per round.':'All Killers must agree. If anyone rejects, this task stays for the rest of the round.'} A new task may be harder, and you cannot go back.</p>
         <button className="button secondary full" disabled={disabled} onClick={onRequest}><RefreshCw size={15}/>{solo?'Change task':'Request change'} · {remaining} left</button>
       </>:<p>You have used the two changes for this round.</p>}
@@ -28,8 +28,7 @@ export function TaskChangeDialog({request,task,remaining,paused,busy,error,onDec
       <div className="task-change-current"><b>{task.title}</b><p>{task.instruction}</p></div>
       <p className="fine">{remaining>0?`${remaining} shared change left this round.`:'No change left.'}</p>
     </>:request.status==='rejected'?<>
-      <p>A Killer rejected the request. Keep the current task.</p>
-      <p className="fine">No more requests this round. You can ask again next round.</p>
+      <p>Request rejected. Keep this task for the rest of the round.</p>
     </>:<>
       <p>{request.canRespond?'Another Killer wants to change the shared murder task.':request.requestedByMe?request.total===2?'The other Killer needs to open their role and respond.':'Both other Killers need to open their roles and respond.':'You accepted the change. The remaining Killer must also accept.'}</p>
       <p className="task-change-progress" role="status">{request.acceptedCount} of {request.total} Killers accepted.</p>
