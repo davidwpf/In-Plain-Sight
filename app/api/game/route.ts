@@ -11,7 +11,7 @@ const ok=(body:any,status=200):Outcome=>({body,status});
 const fail=(error:string,status=400):Outcome=>ok({error},status);
 const unavailable=()=>fail('This invite is unavailable or the game has expired.',404);
 const respond=(o:Outcome)=>new Response(JSON.stringify(o.body),{status:o.status,headers});
-function db(){if(!env.DB)throw new Error('Game storage is unavailable. Please try again shortly.');return env.DB;}
+function db(){if(!env.DB)throw new Error('The game is unavailable right now. Please try again shortly.');return env.DB;}
 const clean=(s:unknown,max=24)=>typeof s==='string'?s.trim().replace(/[\u0000-\u001f<>]/g,'').slice(0,max):'';
 function code(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';return Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>chars[x%32]).join('');}
 function readCode(s:unknown){const v=typeof s==='string'?s.toUpperCase().trim():'';if(!/^[A-Z2-9]{6}$/.test(v))throw new Error('Enter the six-character game code, or open an invite link.');return v;}
@@ -37,7 +37,7 @@ async function update(gameCode:string,operation:(g:any,row:GameRow)=>Outcome|Pro
     const result=await operation(g,row),state=JSON.stringify(g);if(state===row.state)return respond(result);
     const written=await saveGame(db(),row,g);
     if(written.changed){const response=respond(result);if(written.notify)response.headers.set('X-IPS-Dispatch','1');return response;}
-  }return respond(fail('Several players submitted at once. Please try again.',409));
+  }return respond(fail('The game has changed. Please try again.',409));
 }
 async function tokenPlayer(req:Request,g:any){const token=req.headers.get('Authorization')?.replace(/^Bearer /,'');if(!token)return null;const digest=await hashSecret(token);return g.players.find((p:any)=>p.tokenHashes?.includes(digest));}
 async function matchingInvite(row:GameRow,key:unknown,byCode=false){if(key!==undefined&&key!==null&&key!=='')return validInviteKey(key)&&row.invite_hash===await hashSecret(key as string);return byCode||!row.invite_hash;}
@@ -54,8 +54,8 @@ export async function GET(req:Request){
       if(g.schemaVersion!==2)return respond(unavailable());
       return respond(ok({name:g.name,code:row.code,expiresAt:row.expires_at}));
     }
-    const gameCode=readCode(query.get('code'));return await update(gameCode,async(g,row)=>{const p=await tokenPlayer(req,g);if(!p)return fail('Enter your player code to return to the game.',401);tick(g);return ok(gameView(g,p.id,row.expires_at));});
-  }catch(e){return respond(fail(e instanceof Error?e.message:'Unable to load the game.'));}
+    const gameCode=readCode(query.get('code'));return await update(gameCode,async(g,row)=>{const p=await tokenPlayer(req,g);if(!p)return fail('Sign back in with your name and player code.',401);tick(g);return ok(gameView(g,p.id,row.expires_at));});
+  }catch(e){return respond(fail(e instanceof Error?e.message:'Could not open the game. Please try again.'));}
 }
 export async function POST(req:Request){
   try{
@@ -78,7 +78,7 @@ export async function POST(req:Request){
     if(['notificationKey','notificationStatus','enableNotifications','disableNotifications','testNotification'].includes(body.type)){
       const row=await db().prepare('SELECT code, state, version, expires_at, invite_hash, notification_round FROM games WHERE code = ?').bind(gameCode).first<GameRow>();
       if(!row||await expired(row))return respond(unavailable());const g=JSON.parse(row.state),p=await tokenPlayer(req,g);
-      if(!p)return respond(fail('Enter your player code to return to the game.',401));
+      if(!p)return respond(fail('Sign back in with your name and player code.',401));
       if(body.type==='notificationKey')return respond(ok({publicKey:(await pushKeys(db())).publicKey}));
       return respond(ok(await notificationAction(db(),g,p,body)));
     }
@@ -94,10 +94,10 @@ export async function POST(req:Request){
         const now=Date.now(),attempts=g.loginAttempts[clientKey];
         if(attempts?.blockedUntil>now)return fail('Too many incorrect codes. Please wait a minute and try again.',429);
         const p=await findLoginPlayer(g,body.name,body.passcode);
-        if(!p){const record=!attempts||now-attempts.since>300000?{count:0,since:now,blockedUntil:0}:attempts;record.count++;if(record.count>=8){record.blockedUntil=now+60000;record.count=0;}g.loginAttempts[clientKey]=record;return fail('That name and player code were not recognised. Check the game, name and code.',401);}
+        if(!p){const record=!attempts||now-attempts.since>300000?{count:0,since:now,blockedUntil:0}:attempts;record.count++;if(record.count>=8){record.blockedUntil=now+60000;record.count=0;}g.loginAttempts[clientKey]=record;return fail('Check the game, your name and player code, then try again.',401);}
         delete g.loginAttempts[clientKey];const token=crypto.randomUUID()+crypto.randomUUID();p.tokenHashes=[...(p.tokenHashes||[]).slice(-4),await hashSecret(token)];p.left=false;tick(g);return ok({token,passcode:body.passcode,view:gameView(g,p.id,row.expires_at)});
       });
     }
-    return await update(gameCode,async(g,row)=>{const p=await tokenPlayer(req,g);if(!p)return fail('Enter your player code to return to the game.',401);tick(g);const candidate=structuredClone(g);try{applyAction(candidate,p.id,body);}catch(e){return fail(e instanceof Error?e.message:'Unable to update the game.');}Object.assign(g,candidate);return ok(gameView(g,p.id,row.expires_at));});
-  }catch(e){return respond(fail(e instanceof Error?e.message:'Unable to update the game.'));}
+    return await update(gameCode,async(g,row)=>{const p=await tokenPlayer(req,g);if(!p)return fail('Sign back in with your name and player code.',401);tick(g);const candidate=structuredClone(g);try{applyAction(candidate,p.id,body);}catch(e){return fail(e instanceof Error?e.message:'Could not save that change. Please try again.');}Object.assign(g,candidate);return ok(gameView(g,p.id,row.expires_at));});
+  }catch(e){return respond(fail(e instanceof Error?e.message:'Could not save that change. Please try again.'));}
 }

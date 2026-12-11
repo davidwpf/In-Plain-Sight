@@ -91,7 +91,7 @@ test('an explicit No murder report is not described as an attempted murder',()=>
 test('missing ballots have one scored explanation and no repeated missing-answer labels',()=>{
   const r=storyResults(storyGame());scenarios.push(r);
   assert.deepEqual(scoreBreakdown(storyPlayer(r,'p2'),r),[{text:'Did not vote',points:-2}]);
-  assert.deepEqual(resultDetails(storyPlayer(r,'p2'),r),['0 accusations received']);
+  assert.deepEqual(resultDetails(storyPlayer(r,'p2'),r),['0 votes received']);
   assert.match(roundSummary(r).body,/No Killers submitted a murder report/);
   assert.equal(roundSummary(r).court,'No Innocents submitted a vote.');
   assert.ok(!personalResult(storyPlayer(r,'p2'),r).includes('did not vote'));
@@ -101,7 +101,7 @@ test('both Innocent players can correctly choose No killer without displaying a 
   const r=storyResults(g);scenarios.push(r);
   assert.equal(roundSummary(r).body,'Both players were Innocent.');
   assert.match(roundSummary(r).court,/Both players correctly chose No killer/);
-  assert.deepEqual(resultDetails(storyPlayer(r,'p0'),r),['0 accusations received']);
+  assert.deepEqual(resultDetails(storyPlayer(r,'p0'),r),['0 votes received']);
 });
 test('an Innocent tied with a caught Killer does not make the summary say that no Killer was caught',()=>{
   const g=storyGame();storyVote(g,'p2','p0');storyVote(g,'p3','p4');
@@ -210,7 +210,7 @@ test('murdered players get a named attacker and awareness outcome without implyi
 test('two-player No killer outcomes stay clear without adding an unanswered awareness question',()=>{
   const g=storyGame(2);storyVote(g,'p1',null);const r=storyResults(g);scenarios.push(r);
   assert.equal(resultOutcome(storyPlayer(r,'p1'),r),'You chose No killer this round, but Alice was a Killer.');
-  assert.deepEqual(resultDetails(storyPlayer(r,'p1'),r),['0 accusations received']);
+  assert.deepEqual(resultDetails(storyPlayer(r,'p1'),r),['0 votes received']);
   assert.equal(resultOutcome(storyPlayer(r,'p0'),r),'');
 });
 test('names are displayed verbatim, including apostrophes, without rewriting roles inside names',()=>{

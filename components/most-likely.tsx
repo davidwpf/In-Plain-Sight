@@ -14,7 +14,7 @@ export function MostLikelyQuestionCard({data,players,busy,paused,error,onAnswer,
     <span className="eyebrow">A QUESTION FOR YOU…</span>
     {data.answerId?<>
       <h3>{data.question.prompt}</h3>
-      <p className="most-likely-saved"><Check size={18} aria-hidden="true"/> Your answer is saved. The reveal comes with the Court results.</p>
+      <p className="most-likely-saved"><Check size={18} aria-hidden="true"/> Answer saved. See the result after Court.</p>
     </>:<form onSubmit={event=>{event.preventDefault();if(choice&&!busy&&!paused)void onAnswer(choice);}}>
       <fieldset disabled={busy||paused} aria-describedby="most-likely-help">
         <legend>{data.question.prompt}</legend>
@@ -23,10 +23,10 @@ export function MostLikelyQuestionCard({data,players,busy,paused,error,onAnswer,
           <span>{player.name}</span>
         </label>)}</div>
       </fieldset>
-      <p id="most-likely-help" className="most-likely-help">Just for fun. Answering is optional and has no effect on points.</p>
+      <p id="most-likely-help" className="most-likely-help">Just for fun. No points or wrong answers. You can skip this question.</p>
       {error&&<p className="form-error" role="alert">{error}</p>}
       <button className="button primary full" type="submit" disabled={!choice||busy||paused}>{busy?<><LoaderCircle className="spin" size={17} aria-hidden="true"/> Saving answer</>:'Submit answer'}</button>
-      <p className="most-likely-help" role="status">{paused?'The game is paused. You can answer when it resumes.':choice?'Your answer stays private. The reveal comes with the Court results.':'Choose one person, then submit your answer.'}</p>
+      <p className="most-likely-help" role="status">{paused?'The game is paused. You can answer when it resumes.':choice?'Your answer stays private. See the result after Court.':'Choose one person, then submit your answer.'}</p>
     </form>}
   </section>;
 }
