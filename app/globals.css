@@ -578,3 +578,9 @@ input::placeholder{color:#777}
 .round-story .story-outcome>.eyebrow,.round-story .story-court>.eyebrow{display:block;font-size:11px;line-height:1.5;letter-spacing:1.2px;margin-bottom:7px;color:var(--muted)}
 .round-story .story-body,.round-story .story-court>p{font-size:20px;line-height:1.5;font-weight:550;letter-spacing:-.15px;margin:0;color:var(--ink)}
 .round-story .story-note{font-size:18px;line-height:1.6;color:var(--ink);margin:12px 0 0}
+
+.results-followup{margin-top:20px}
+.results-followup .dispute-entry{margin-bottom:14px}
+.results-followup .round-results-wait{font-size:15px;line-height:1.65;color:var(--muted);margin:0}
+.results-followup .results-waiting{margin-top:0}
+.reveal-intro{padding-bottom:8px}
