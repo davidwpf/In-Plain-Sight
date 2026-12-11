@@ -35,7 +35,7 @@ export function TaskChangeDialog({request,task,remaining,paused,busy,error,onDec
       <p className="task-change-progress" role="status">{request.acceptedCount} of {request.total} Killers accepted.</p>
       <div className="task-change-current"><span className="eyebrow">CURRENT TASK</span><b>{task.title}</b><p>{task.instruction}</p></div>
       <p>{request.total===2?'Both Killers must accept.':'All three Killers must accept.'} If anyone rejects, this task stays for the rest of the round.</p>
-      <p className="fine">Wait before attempting a murder. Reject if you have already done this task. The new task may be harder, and you cannot go back. Court closes waiting requests.</p>
+      <p className="fine">Wait before attempting a murder. Reject if you have already done this task. The new task may be harder, and you cannot go back.</p>
       {request.canRespond&&<p className="fine">You cannot change this answer.</p>}
     </>}
     {paused&&open&&<p className="task-change-status" role="status">The game is paused. Wait for the Game Master to resume before answering.</p>}
