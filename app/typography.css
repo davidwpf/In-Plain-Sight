@@ -1,0 +1,74 @@
+/* A shared type scale, loaded after the existing screen and layout styles. */
+:root{
+  --text-body:1rem;
+  --text-small:.875rem;
+  --text-meta:.75rem;
+  --text-section:1.375rem;
+  --text-page:2rem;
+  --text-role:2.25rem;
+}
+body{font-size:var(--text-body);line-height:1.65}
+button,input,select,textarea{font-family:var(--sans)}
+
+/* Reading text uses the same size in role cards, forms, results and dialogs. */
+.site-shell :is(.hero-description,.entrance-panel>p,.lobby-panel>p:not(.ready-summary),.code-welcome>p,.waiting-panel>p,.sealed-role>p,.sealed-ballot p,.locked-detail p,.ballot-intro p,.innocent-note p,.role-rules-body p,.secret-details p,.mission-note p,.killer-plan p,.killer-team-note p,.task-options-body>p,.task-change-pending p,.task-change-current>p,.task-change-dialog>p,.modal-description,.code-dialog>p,.admin-controls>p,.confirmation>p,.exit-code-dialog>p,.resume-panel>p,.player-code-reminder>p,.round-task p,.most-likely-result p,.most-likely-saved,.results-waiting,.ended-panel>p,.winner-panel>p,.dispute-panel p,.review-notice p,.rules){
+  font-size:var(--text-body);line-height:1.65;
+}
+.site-shell .killer-role-card .secret-details p,
+.site-shell .killer-role-card .role-rules-body p,
+.site-shell .killer-role-card .killer-plan p{font-size:var(--text-body);line-height:1.65}
+
+/* Supporting copy remains readable, without competing with the main task. */
+.site-shell :is(.fine,.entrance-panel>.fine,.code-welcome>.fine,.waiting-panel>.fine,.secret-details .fine,.innocent-note .fine,.ballot-panel>.fine,.ballot-panel .centred,.modal form>.fine,.code-dialog>.fine,.admin-controls>.fine,.rules>.fine,.field-note,.pin-help,.task-change-dialog>.fine,.role-rules-body .role-score-table+p,.task-change-status,.task-change-progress,.ballot-guidance,.ballot-next-step,.ballot-selection-help,.ballot-selection-count,.most-likely-help,.results-help,.result-detail,.result-expanded .result-detail,.past-rounds .result-expanded .result-detail,.results-followup .round-results-wait,.next-round span,.waiting-result p,.clock-panel>p,.vote-progress>span,.clock-panel .vote-progress>span,.alert,.toast,.pause-banner span,.final-round-banner span,.review-notice .fine,.dispute-panel .fine,.dispute-panel .dispute-progress,.admin-dispute-note,.leaderboard-identity>span,.award-card>.fine){
+  font-size:var(--text-small);line-height:1.6;
+}
+.site-shell .killer-role-card .secret-details .fine{font-size:var(--text-small)}
+.site-shell :is(.result-expanded>p,.score-breakdown li,.my-result p){font-size:var(--text-body);line-height:1.65}
+.site-shell .score-breakdown strong{font-size:var(--text-body)}
+
+/* Names, choices and controls retain the same size on phones and desktops. */
+.site-shell .button{font-size:var(--text-body);line-height:1.5}
+.site-shell :is(.hero-buttons .button,.modal form>.button,.entry-options .button,.confirmation>.button,.code-dialog>.button,.admin-controls>.button,.role-card .button,.ballot-panel .button,.lobby-panel>.button,.code-welcome>.button,.ended-panel>.button,.roster+.button,.task-options-body>.button,.task-change-pending>.button,.task-change-button,.player-code-reminder>.button,.next-round>.button,.ballot b,.most-likely-question .most-likely-choice,.most-likely-question .button,.menu-list>button,.roster b,.leaderboard b,.result-row .result-identity b,.past-rounds .result-row .result-identity b,.submission-panel li>b,.award-result b){
+  font-size:var(--text-body);line-height:1.5;
+}
+.site-shell :is(.text-button,.help-button,.switch-button,.switch-button>span,.demo-link,.return-link,.game-bottom>.text-button,.modal-top-actions>.text-button,.role-heading-actions .role-hide-inline,.role-hide-action,.role-rules-body .text-button,.dispute-entry .text-button,.game-invite-actions .button,.admin-toolbar .button,.pause-banner .button,.final-round-banner>.text-button,.demo-banner button){
+  font-size:var(--text-small);line-height:1.5;
+}
+.site-shell :is(input,select,.modal input,.modal select,.pin-field input){font-size:var(--text-body);line-height:1.5}
+.site-shell input::placeholder{font-size:inherit}
+.site-shell :is(label,.modal label,.round-duration label,.round-duration legend){font-size:var(--text-small);line-height:1.5}
+.site-shell :is(.participation-step legend,.participation-option,.role-rules>summary,.rules-section summary,.task-options>summary,.killer-plan h4){font-size:var(--text-body);line-height:1.5}
+.site-shell .killer-role-card .killer-plan h4{font-size:var(--text-body)}
+.site-shell :is(.role-score-table caption,.killer-score-table caption,.role-score-table th,.role-score-table td,.role-rules-body .role-score-table+p,.rules table td,.rules table th,.rules .killer-score-table td,.rules .killer-score-table th,.role-rules-body .killer-score-table td,.role-rules-body .killer-score-table th){font-size:var(--text-small);line-height:1.6}
+
+/* A clear heading hierarchy; the homepage name keeps its display treatment. */
+.site-shell :is(.panel h2,.entrance-panel h1,.modal h2,.sealed-role h2,.sealed-ballot h2,.ballot-intro h2,.waiting-panel h2,.ended-panel h2){font-size:var(--text-page);line-height:1.2;letter-spacing:-1px}
+.site-shell :is(.role-reveal h2,.killer-role-card .role-reveal h2){font-size:var(--text-role);line-height:1.15;letter-spacing:-1px}
+.site-shell :is(.secret-details h3,.secret-details .signal-instruction,.secret-details .signal-question,.secret-details blockquote,.killer-role-card .recognition-block .signal-instruction,.killer-role-card .secret-details h3,.killer-role-card .secret-details .signal-question,.killer-role-card .secret-details blockquote,.most-likely-question legend,.most-likely-question h3,.most-likely-result h3,.rules h3,.submission-heading h2,.final-standings h2,.game-awards h2,.recent-games h2){font-size:var(--text-section);line-height:1.4;letter-spacing:-.35px;font-weight:400}
+.site-shell :is(.reveal-intro h2,.game-heading h1.round-heading){font-size:2.5rem;line-height:1.15;letter-spacing:-1px}
+.site-shell :is(.round-story .story-body,.round-story .story-court>p){font-size:1.25rem;line-height:1.5;font-weight:550;letter-spacing:-.15px}
+.site-shell .round-story .story-note{font-size:var(--text-body);line-height:1.65}
+
+/* Labels and status details use one size, with badges reserved for metadata. */
+.site-shell :is(.eyebrow,.private-heading>.eyebrow,.secret-details .eyebrow,.killer-role-card .secret-details .eyebrow,.ballot-intro>.eyebrow,.clock-panel .eyebrow,.results-list-heading>.eyebrow,.my-result>.eyebrow,.modal-top>.eyebrow,.round-task>.eyebrow,.most-likely-question>.eyebrow,.most-likely-result>.eyebrow,.player-code-reminder>.eyebrow,.round-story .story-outcome>.eyebrow,.round-story .story-court>.eyebrow,.shared-game-code>span,.round-story .murder-outcome-title){font-size:var(--text-small);line-height:1.5;letter-spacing:.06em}
+.site-shell :is(.player-identity,.game-heading .game-name,.game-code-link,.lobby-players>span,.waiting-pill,.result-row .result-role,.past-rounds .result-role,.result-vote-count,.result-row .result-points>span,.results-list-heading>span:last-child,.submission-status,.submission-heading>span,.next-round b,.leaderboard .rank,.roster div>div>span,.round-notice,.hero-facts){font-size:var(--text-small);line-height:1.5}
+.site-shell :is(.role-reveal>p,.killer-role-card .role-reveal>p){font-size:var(--text-small);line-height:1.5}
+.site-shell :is(.avatar,.player-identity .avatar,.lobby-players .avatar,.ballot .avatar,.result-person .avatar,.past-rounds .result-person .avatar,.leaderboard .avatar,.roster .avatar,.submission-panel .avatar){font-size:var(--text-small)}
+.site-shell :is(.player-identity small,.result-row .result-identity b>small,.leaderboard b>small,.roster b>small,.submission-panel small,.role-heading-actions>span,.admin-toolbar-label,.murdered-badge,.my-result strong small,.leaderboard strong>small,.roster strong>small,.award-result b>small,.award-card>.eyebrow,.connection,.demo-banner,.demo-banner b,footer,footer>span:last-child){font-size:var(--text-meta);line-height:1.5}
+.site-shell .ready-summary{font-size:var(--text-small)!important;line-height:1.5}
+.site-shell .result-row .result-points strong{font-size:1.75rem;line-height:1.15}
+.site-shell :is(.clock-panel strong,.clock-panel strong.submission-clock){font-size:2.5rem;line-height:1.15}
+.site-shell .clock-panel .submission-clock>span{font-size:1.75rem}
+.site-shell .most-likely-result li{font-size:var(--text-body);line-height:1.5}
+
+@media(max-width:600px){
+  .site-shell :is(.reveal-intro h2,.game-heading h1.round-heading){font-size:var(--text-role)}
+  .site-shell :is(.admin-toolbar .button,.game-invite-actions .button){gap:6px}
+  .site-shell .role-hide-action{font-size:var(--text-body)}
+  .site-shell .result-name{gap:6px 10px}
+}
+
+/* Results share matching labels and instruction text, with outcomes first. */
+.site-shell :is(.round-story .murder-outcome-title,.round-story .story-court>.eyebrow,.round-task>.eyebrow){font-size:var(--text-small);line-height:1.5;font-weight:600;letter-spacing:0;text-transform:none}
+.site-shell .round-story .story-court>.eyebrow{color:var(--ink)}
+.site-shell .round-task h3{font-size:var(--text-body);line-height:1.5;font-weight:600;letter-spacing:0}
