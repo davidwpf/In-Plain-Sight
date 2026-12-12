@@ -67,7 +67,7 @@ for(const accuse of [false,true])for(const answer of [false,true])test(`both Inn
 for(const killed of [false,true])for(const accuse of [false,true])for(const answer of [false,true])test(`one killer: murder=${killed}, accused=${accuse}, awareness=${answer}`,()=>{
   const g=game(true);openVoting(g);report(g,killed?'p1':null);vote(g,'p1',accuse?'p0':null,answer);
   const awareness=accuse?(answer?(killed?1:-1):(killed?-1:0)):0;
-  assert.equal(result(g,'p1').delta,(accuse?4:-1)+awareness);
+  assert.equal(result(g,'p1').delta,(accuse?3:-1)+awareness);
   assert.equal(result(g,'p0').delta,killed?(accuse?1:6):(accuse?-2:0));
   assert.equal(result(g,'p1').murdered,killed);assert.equal(result(g,'p0').caught,accuse);
   assert.equal(result(g,'p1').noKiller,!accuse);assert.equal(result(g,'p1').awareness.points,awareness);

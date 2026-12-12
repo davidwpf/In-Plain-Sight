@@ -28,8 +28,8 @@ export function KillerSuccessScores({solo=false}:{solo?:boolean}){
   </>;
 }
 
-export function RoleScoring({killer,solo,twoPlayer,modern,suspicionRules,awarenessRules,penaltyRules,onRules}:{
-  killer:boolean;solo:boolean;twoPlayer:boolean;modern:boolean;suspicionRules:boolean;awarenessRules:boolean;penaltyRules:boolean;onRules:()=>void;
+export function RoleScoring({killer,solo,twoPlayer,modern,suspicionRules,accusationPoints,awarenessRules,penaltyRules,onRules}:{
+  killer:boolean;solo:boolean;twoPlayer:boolean;modern:boolean;suspicionRules:boolean;accusationPoints:number;awarenessRules:boolean;penaltyRules:boolean;onRules:()=>void;
 }){
   return <details className="role-rules">
     <summary>Scoring and rules<ChevronDown size={18} aria-hidden="true"/></summary>
@@ -62,7 +62,7 @@ export function RoleScoring({killer,solo,twoPlayer,modern,suspicionRules,awarene
         <p>Missing your report costs −2, even if you are caught.{penaltyRules&&!solo?' A task completed on another Killer must be reported for the extra penalties to apply. The target loses 1 point once per round.':''}</p>
       </>:<p>This round uses previous scoring rules. See How to play for the current rules.</p>:<>
         <ScoreTable title="Your vote" rows={[
-          {label:'Vote for a Killer',points:'+4'},
+          {label:'Vote for a Killer',points:`+${accusationPoints}`},
           {label:'Vote for an Innocent',points:'−1'},
           ...(twoPlayer?[
             {label:'Correctly choose No killer this round',points:'+2'},

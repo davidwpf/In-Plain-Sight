@@ -147,6 +147,6 @@ test('accepted task changes leave scoring unchanged and preserve the final metho
  const g=game(),ids=team(g),victim=innocent(g);agree(g);const method=snapshot(g.mission);openVoting(g);
  for(const [index,id] of ids.entries())applyAction(g,id,{type:'ballot',target:victim,performed:index===0},now);
  applyAction(g,victim,{type:'ballot',target:ids[0],suspectedAttempt:true},now);finishRound(g,now);
- assert.equal(g.results.murderedId,victim);assert.deepEqual(g.results.murderMethod,method);assert.equal(g.results.players.find(p=>p.id===ids[0]).delta,1);assert.equal(g.results.players.find(p=>p.id===ids[1]).delta,0);assert.equal(g.results.players.find(p=>p.id===victim).delta,5);
+ assert.equal(g.results.murderedId,victim);assert.deepEqual(g.results.murderMethod,method);assert.equal(g.results.players.find(p=>p.id===ids[0]).delta,1);assert.equal(g.results.players.find(p=>p.id===ids[1]).delta,0);assert.equal(g.results.players.find(p=>p.id===victim).delta,4);
  assert.ok(!JSON.stringify(g.history).includes('missionChangeRequest'));const saved=snapshot(g.history);applyAction(g,g.adminId,{type:'nextRound',round:1,expectedFinalRound:null,asFinal:false},now,n=>n-1);agree(g);assert.deepEqual(g.history,saved);
 });

@@ -25,7 +25,7 @@ for(const mode of ['confirmed','failed attempt','name only','no attempt'])for(co
     const points=answer?(completed?1:-1):(completed?-1:0),p=result(g,'p2');
     assert.equal(g.results.rulesVersion,ROUND_RULES_VERSION);
     assert.deepEqual(p.awareness,{answer,taskCompleted:completed,points});
-    assert.equal(p.delta,(correct?4:-1)-(caught?1:0)+points);assert.equal(p.score,p.delta);
+    assert.equal(p.delta,(correct?3:-1)-(caught?1:0)+points);assert.equal(p.score,p.delta);
     assert.equal(p.murdered,mode==='confirmed');assert.equal(p.caught,caught);
     assert.equal(result(g,'p0').awareness,undefined);
   });
@@ -57,16 +57,16 @@ test('a locked Innocent ballot preserves both choices and exposes neither to oth
 });
 test('awareness uses all final reports, including those submitted after the Innocent ballot',()=>{
   const g=game();accuse(g,'p2','p0',true);report(g,'p0','p2');report(g,'p1','p3');
-  applyAction(g,'p0',{type:'finishVoting'},now);assert.equal(result(g,'p2').delta,5);assert.equal(result(g,'p2').awareness.taskCompleted,true);
+  applyAction(g,'p0',{type:'finishVoting'},now);assert.equal(result(g,'p2').delta,4);assert.equal(result(g,'p2').awareness.taskCompleted,true);
   assert.match(result(g,'p2').reason,/Spotted a murder attempt \(\+1\)/);
 });
 test('several completed tasks on one player give only one awareness bonus',()=>{
   const g=game(10);for(const id of ['p0','p1','p2'])report(g,id,'p3');accuse(g,'p3','p0',true);
-  finishRound(g,now);assert.equal(result(g,'p3').delta,5);assert.equal(result(g,'p3').awareness.points,1);
+  finishRound(g,now);assert.equal(result(g,'p3').delta,4);assert.equal(result(g,'p3').awareness.points,1);
 });
 test('a solo killer implicitly completes the task, which counts for the awareness answer',()=>{
   const g=game(3);accuse(g,'p1','p0',true);report(g,'p0','p1');accuse(g,'p2','p0',false);
-  assert.equal(g.phase,'results');assert.equal(result(g,'p1').delta,5);assert.equal(result(g,'p1').awareness.taskCompleted,true);
+  assert.equal(g.phase,'results');assert.equal(result(g,'p1').delta,4);assert.equal(result(g,'p1').awareness.taskCompleted,true);
 });
 for(const mostAccused of [false,true])test(`missing the whole ballot adds no awareness penalty, most accused=${mostAccused}`,()=>{
   const g=game();report(g,'p0','p2');report(g,'p1','p2',false);accuse(g,'p3',mostAccused?'p2':'p0',false);
@@ -77,15 +77,15 @@ test('all ballots close immediately with correct mixed awareness results',()=>{
   const g=game();report(g,'p0','p2');report(g,'p1','p3');
   for(const id of g.active.slice(2))accuse(g,id,'p0',id==='p2'||id==='p4');
   assert.equal(g.phase,'results');assert.equal(g.results.submittedCount,8);
-  assert.equal(result(g,'p2').delta,5);assert.equal(result(g,'p3').delta,3);
-  assert.equal(result(g,'p4').delta,3);assert.equal(result(g,'p5').delta,4);
+  assert.equal(result(g,'p2').delta,4);assert.equal(result(g,'p3').delta,2);
+  assert.equal(result(g,'p4').delta,2);assert.equal(result(g,'p5').delta,3);
   const completed=structuredClone(g.results),scores=g.players.map(p=>p.score);
   applyAction(g,'p0',{type:'finishVoting'},now+1);assert.deepEqual(g.results,completed);assert.deepEqual(g.players.map(p=>p.score),scores);
   nextRound(g,now+5000,n=>n-1);assert.equal(g.round,2);assert.equal(g.results,null);assert.deepEqual(g.ballots,{});assert.deepEqual(g.history[0],completed);
 });
 test('timer closure applies the awareness score only to submitted ballots',()=>{
   const g=game();report(g,'p0','p2');report(g,'p1','p2',false);accuse(g,'p2','p0',true);accuse(g,'p3','p0',false);
-  tick(g,g.voteDeadline);assert.equal(g.phase,'results');assert.equal(result(g,'p2').delta,5);assert.equal(result(g,'p4').delta,-2);assert.equal(result(g,'p4').awareness.points,0);
+  tick(g,g.voteDeadline);assert.equal(g.phase,'results');assert.equal(result(g,'p2').delta,4);assert.equal(result(g,'p4').delta,-2);assert.equal(result(g,'p4').awareness.points,0);
 });
 test('paused and late-player submissions cannot answer the awareness question',()=>{
   const g=game();addPlayer(g,{id:'late',name:'Late'});assert.throws(()=>accuse(g,'late','p0',true),/next round/);

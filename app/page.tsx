@@ -17,7 +17,7 @@ import {RoleScoring,KillerSuccessScores} from '../components/role-scoring';
 import {KillerPlan} from '../components/killer-plan';
 import {TAB_SESSION_KEY,DEVICE_SESSION_KEY,browserSessionStorage,readPlayerSession,rememberPlayerSession,forgetPlayerSession,rememberedPlayerForGame,samePlayerSession} from '../lib/game/sessions.mjs';
 import {ArrowLeft,ArrowRight,Bell,Check,CheckCheck,ChevronDown,Clock,Copy,Crown,Eye,EyeOff,Flag,HelpCircle,Hourglass,KeyRound,Link as LinkIcon,LoaderCircle,LogOut,MoreHorizontal,Pause,Play,QrCode,RefreshCw,Shield,Skull,Sparkles,Swords,Trophy,Users,Vote,X} from 'lucide-react';
-import {makeGame,addPlayer,startRound,applyAction,publicView,tick,traitorCountFor,DEFAULT_ROUND_MINUTES,ROUND_RULES_VERSION,AWARENESS_RULES_VERSION,MIN_PLAYERS,MAX_MISSION_CHANGES} from '../lib/game/engine.mjs';
+import {makeGame,addPlayer,startRound,applyAction,publicView,tick,traitorCountFor,correctAccusationPoints,DEFAULT_ROUND_MINUTES,ROUND_RULES_VERSION,AWARENESS_RULES_VERSION,MIN_PLAYERS,MAX_MISSION_CHANGES} from '../lib/game/engine.mjs';
 type Any=any;
 const STORE=TAB_SESSION_KEY;
 const ROUND_HOUR_OPTIONS=Array.from({length:25},(_,i)=>i);
@@ -88,7 +88,7 @@ function Rules(){return <div className="rules">
     <p>The player with the most votes from Innocents is caught. Ties count too. If nobody gets a vote, nobody is caught.</p>
   </div></details>
   <details className="rules-section"><summary>Innocent points<ChevronDown size={18} aria-hidden="true"/></summary><div className="rules-section-body">
-    <table><thead><tr><th>Your vote</th><th>Points</th></tr></thead><tbody><tr><td>Vote for a Killer</td><td>+4</td></tr><tr><td>Vote for another Innocent</td><td>−1</td></tr><tr><td>Correctly choose No killer this round (two players only)</td><td>+2</td></tr><tr><td>Choose No killer when there is a Killer</td><td>−1</td></tr><tr><td>Miss the vote</td><td>−2</td></tr></tbody></table>
+    <table><thead><tr><th>Your vote</th><th>Points</th></tr></thead><tbody><tr><td>Vote for a Killer</td><td>+{correctAccusationPoints()}</td></tr><tr><td>Vote for another Innocent</td><td>−1</td></tr><tr><td>Correctly choose No killer this round (two players only)</td><td>+2</td></tr><tr><td>Choose No killer when there is a Killer</td><td>−1</td></tr><tr><td>Miss the vote</td><td>−2</td></tr></tbody></table>
     <p>With three or more players, getting the most votes from Innocents costs <b>1 extra point</b>, including ties. This does not apply with two players. Being murdered has no penalty of its own.</p>
     <h4>Did someone try to murder you?</h4>
     <p>You also answer <b>“Do you think someone tried to murder you this round?”</b></p>
@@ -435,7 +435,7 @@ export default function Home(){
             </div>
           </>}
           {v.secret.mostLikely&&<MostLikelyQuestionCard key={`${v.code}:${me.id}:${v.round}:${v.secret.mostLikely.question.id}`} data={v.secret.mostLikely} players={roundChoices} busy={busy} paused={v.paused} error={mostLikelyError} onClearError={()=>setMostLikelyError('')} onAnswer={target=>act({type:'mostLikelyAnswer',round:v.round,questionId:v.secret.mostLikely.question.id,target})}/>}
-          <RoleScoring killer={killer} solo={soloKiller} twoPlayer={twoPlayer} modern={modern} suspicionRules={(v.roundRulesVersion??1)>=7} awarenessRules={awarenessRules} penaltyRules={penaltyRules} onRules={openRules}/>
+          <RoleScoring killer={killer} solo={soloKiller} twoPlayer={twoPlayer} modern={modern} suspicionRules={(v.roundRulesVersion??1)>=7} accusationPoints={correctAccusationPoints(v.roundRulesVersion??1)} awarenessRules={awarenessRules} penaltyRules={penaltyRules} onRules={openRules}/>
           <button className="text-button full hide-secret role-hide-action" onClick={()=>setRevealed(false)}><EyeOff size={16}/> Hide role</button>
         </>}
       </section>}

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {ROUND_RULES_VERSION} from '../lib/game/engine.mjs';
 const origin=process.env.GAME_TEST_ORIGIN||'http://127.0.0.1:5173';
 if(!['localhost','127.0.0.1','[::1]'].includes(new URL(origin).hostname))throw new Error('This test only runs against a local preview.');
 const invites=new Map();
@@ -49,15 +50,15 @@ for(const s of faithful.slice(0,2)){const mine=await view(s);assert.equal(mine.p
 await Promise.all(faithful.slice(2).map(s=>request({type:'ballot',target:caught,suspectedAttempt:false},s)));
 const result=await view(admin);assert.equal(result.phase,'results');assert.equal(result.history.length,1);assert.equal(result.results.submittedCount,10);assert.equal(result.results.murderedId,victim);assert.equal(result.results.attempts[0].targetId,attempted);
 assert.deepEqual(result.results.murderMethod,initial.find(v=>v.me.id===traitors[0].view.me.id).secret.mission);
-assert.equal(result.results.rulesVersion,6);assert.equal(result.results.players.find(p=>p.id===traitors[0].view.me.id).delta,4);assert.equal(result.results.players.find(p=>p.id===traitors[1].view.me.id).delta,0);assert.equal(result.results.players.find(p=>p.id===caught).delta,-2);
+assert.equal(result.results.rulesVersion,ROUND_RULES_VERSION);assert.equal(result.results.players.find(p=>p.id===traitors[0].view.me.id).delta,4);assert.equal(result.results.players.find(p=>p.id===traitors[1].view.me.id).delta,0);assert.equal(result.results.players.find(p=>p.id===caught).delta,-2);
 assert.deepEqual(new Set(result.results.murdererIds),new Set([traitors[0].view.me.id]));
 const named=result.results.murdererIds.map(id=>result.players.find(p=>p.id===id).name);assert.equal(result.results.players.find(p=>p.id===victim).blurb,`You were murdered. ${named[0]} killed you.`);
-for(const s of faithful.slice(0,2)){const p=result.results.players.find(p=>p.id===s.view.me.id);assert.equal(p.awareness.points,1);assert.equal(p.delta,5);}
-for(const s of faithful.slice(2)){const p=result.results.players.find(p=>p.id===s.view.me.id);assert.equal(p.awareness.points,0);assert.equal(p.delta,4);}
+for(const s of faithful.slice(0,2)){const p=result.results.players.find(p=>p.id===s.view.me.id);assert.equal(p.awareness.points,1);assert.equal(p.delta,4);}
+for(const s of faithful.slice(2)){const p=result.results.players.find(p=>p.id===s.view.me.id);assert.equal(p.awareness.points,0);assert.equal(p.delta,3);}
 const lateResult=await view(late);assert.equal(lateResult.me.active,false);assert.equal(lateResult.secret,null);
 const reread=await view(admin);assert.deepEqual(reread.players.map(p=>p.score),result.players.map(p=>p.score));
 await request({type:'ready',ready:false},faithful.at(-1));await advance();const next=await view(late);assert.equal(next.phase,'playing');assert.equal(next.round,2);assert.equal(next.me.active,true);assert.ok(next.secret);assert.equal(next.activeCount,10);assert.equal(next.traitorCount,3);assert.equal(next.submittedCount,0);assert.equal(next.history.length,1);
-const restored=await request({type:'login',code:faithful[0].view.code,passcode:faithful[0].passcode});assert.equal(restored.view.me.id,faithful[0].view.me.id);assert.equal(restored.view.me.score,5);
+const restored=await request({type:'login',code:faithful[0].view.code,passcode:faithful[0].passcode});assert.equal(restored.view.me.id,faithful[0].view.me.id);assert.equal(restored.view.me.score,4);
 // Exercise fresh persisted assignments through three completed rounds, including the late arrival.
 for(const round of [2,3]){
   const current=await Promise.all([...sessions,late].map(async s=>({session:s,view:await view(s)})));
@@ -89,7 +90,7 @@ assert.equal((await view(admin)).voteDeadline,null);
 await assert.rejects(()=>request({type:'finishVoting'},sessions[1]),/Only the admin/);
 await request({type:'pause'},admin);await assert.rejects(()=>request({type:'finishVoting'},admin),/Resume/);await request({type:'resume'},admin);
 const finished=await request({type:'finishVoting'},admin);assert.equal(finished.phase,'results');assert.equal(finished.results.submittedCount,1);assert.equal(finished.history.length,4);
-assert.equal(finished.results.players.find(p=>p.id===voter.view.me.id).delta,4);
+assert.equal(finished.results.players.find(p=>p.id===voter.view.me.id).delta,3);
 for(const p of finished.results.players.filter(p=>p.role==='faithful'&&!p.submitted))assert.equal(p.delta,-2);
 const repeated=await request({type:'finishVoting'},admin);assert.equal(repeated.history.length,4);assert.deepEqual(repeated.players.map(p=>p.score),finished.players.map(p=>p.score));
 await request({type:'end'},admin);assert.equal((await view(late)).phase,'ended');

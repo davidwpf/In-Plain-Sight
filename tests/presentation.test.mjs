@@ -204,7 +204,7 @@ test('a correct accusation identifies a Killer without claiming that the vote ca
   const g=storyGame();storyVote(g,'p2','p0');storyVote(g,'p3','p5');storyVote(g,'p4','p5');
   const r=storyResults(g);scenarios.push(r);
   assert.equal(resultOutcome(storyPlayer(r,'p2'),r),'You correctly identified Alice as a Killer. Alice did not receive the most votes and was not caught.');
-  assert.equal(scoreBreakdown(storyPlayer(r,'p2'),r)[0].points,4);
+  assert.equal(scoreBreakdown(storyPlayer(r,'p2'),r)[0].points,3);
   assert.equal(resultOutcome(storyPlayer(r,'p3'),r),'You voted for Sam, who was an Innocent.');
   assert.equal(resultOutcome(storyPlayer(r,'p5'),r),'You received the most votes, despite being an Innocent.');
 });

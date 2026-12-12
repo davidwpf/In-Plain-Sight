@@ -97,14 +97,14 @@ test('mistaken-target penalties still add to the suspected murderer score',()=>{
   assert.equal(result(g,'p2').delta,-2);assert.equal(result(g,'p2').penalties.mistakenAttack,-2);
   assertPresentation(g);
 });
-test('suspicion is only public after Court results, and a correct accusation still earns +4',()=>{
+test('suspicion is only public after Court results, and a correct accusation earns +3',()=>{
   const g=game();report(g,'p0','p2');report(g,'p1','p2',false);
   vote(g,'p3','p0');vote(g,'p4','p7');vote(g,'p5','p7');
   for(const id of g.active){
     const v=publicView(g,id,now);assert.equal(v.results,null);
     assert.ok(v.players.every(p=>p.role===undefined&&p.suspected===undefined&&p.votes===undefined));
   }
-  finish(g);assert.equal(result(g,'p3').delta,4);assert.equal(result(g,'p0').suspected,true);
+  finish(g);assert.equal(result(g,'p3').delta,3);assert.equal(result(g,'p0').suspected,true);
   assert.equal(publicView(g,'p3',now).results.players.find(p=>p.id==='p0').delta,2);
 });
 test('two-player murder scores remain +6 for No killer, +1 for caught, and +4 for no vote',()=>{
@@ -131,7 +131,7 @@ test('current version 6 rounds and saved histories keep their original scoring',
   assert.equal(result(g,'p0').delta,6);assert.equal(result(g,'p0').suspected,undefined);
   assertPresentation(g);const saved=structuredClone(g.results),scores=g.players.map(p=>p.score);
   applyAction(g,'p0',{type:'nextRound',round:g.round,expectedFinalRound:null,asFinal:false},now+1,n=>n-1);
-  assert.equal(g.roundRulesVersion,7);assert.deepEqual(g.history[0],saved);assert.deepEqual(g.players.map(p=>p.score),scores);
+  assert.equal(g.roundRulesVersion,ROUND_RULES_VERSION);assert.deepEqual(g.history[0],saved);assert.deepEqual(g.players.map(p=>p.score),scores);
 });
 test('version 6 caught accomplices retain zero rather than the new minus one',()=>{
   const g=game(8,6);report(g,'p0','p2');report(g,'p1','p2',false);vote(g,'p3','p1');finish(g);
