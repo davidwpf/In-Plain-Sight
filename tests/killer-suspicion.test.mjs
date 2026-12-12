@@ -44,7 +44,7 @@ for(const count of [6,8])for(const didTask of [true,false])for(const [label,targ
     assert.equal(p.caught,caught);assert.equal(p.suspected,suspected);assert.equal(p.score,p.delta);
     if(suspected){
       assert.match(resultOutcome(p,g.results),/suspected, but not caught/);
-      assert.match(scoreBreakdown(p,g.results)[0].text,/suspected, but not caught/);
+      assert.match(scoreBreakdown(p,g.results)[0].text,didTask?/suspected, but not caught/:/^Helped with murder, but you were suspected$/);
       assert.ok(!scoreBreakdown(p,g.results).some(line=>line.text.includes('Team bonus')));
     }
     assertPresentation(g);

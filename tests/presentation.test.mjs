@@ -176,7 +176,7 @@ test('an escaped accomplice names the caught murderer without taking credit for 
   const g=storyGame();storyReport(g,'p0','p2',true);storyReport(g,'p1','p2',false);storyVote(g,'p3','p0');
   const r=storyResults(g);scenarios.push(r);
   assert.equal(resultOutcome(storyPlayer(r,'p1'),r),'You helped with the murder of Ben. Alice completed the task. You received no votes. Alice was caught.');
-  assert.deepEqual(scoreBreakdown(storyPlayer(r,'p1'),r),[{text:'Helped with the murder',points:0},{text:'No team bonus: Alice was caught',points:0}]);
+  assert.deepEqual(scoreBreakdown(storyPlayer(r,'p1'),r),[{text:'Helped with murder, but another Killer was caught',points:0}]);
 });
 test('three-Killer results identify all actual performers and both caught teammates in a tie',()=>{
   const g=storyGame(10);storyReport(g,'p0','p3',true);storyReport(g,'p1','p3',true);storyReport(g,'p2','p3',false);storyVote(g,'p4','p1');storyVote(g,'p5','p2');
@@ -247,10 +247,10 @@ test('other-player awareness details and point labels never address the viewer',
   const g=storyGame();storyVote(g,'p2','p0',false);storyVote(g,'p3','p0',true);
   const r=storyResults(g),ben=storyPlayer(r,'p2'),charlie=storyPlayer(r,'p3');
   assert.deepEqual(resultDetails(ben,r,'p7'),['0 votes received']);
-  assert.ok(scoreBreakdown(ben,r,'p7').some(line=>line.text==='Correctly recognised that nobody tried to murder Ben'));
+  assert.ok(scoreBreakdown(ben,r,'p7').some(line=>line.text==='Correctly recognised that nobody tried to murder them'));
   assert.ok(scoreBreakdown(charlie,r,'p7').some(line=>line.text==='Suspected an attempt, but nobody completed the task on Charlie'));
   assert.deepEqual(resultDetails(ben,r,ben.id),['0 votes received']);
-  assert.ok(scoreBreakdown(ben,r,ben.id).some(line=>line.text==='Correctly recognised that nobody tried to murder you'));
+  assert.ok(scoreBreakdown(ben,r,ben.id).some(line=>line.text==='Correctly recognised that nobody tried to murder them'));
 });
 test('third-person results preserve names and recorded totals across outcome types',()=>{
   const g=storyGame();g.players[0].name='You Know Who';storyReport(g,'p0','p1',true);storyReport(g,'p1',null,false);
