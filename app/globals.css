@@ -584,3 +584,10 @@ input::placeholder{color:#777}
 .results-followup .round-results-wait{font-size:15px;line-height:1.65;color:var(--muted);margin:0}
 .results-followup .results-waiting{margin-top:0}
 .reveal-intro{padding-bottom:8px}
+
+.recent-game-select{position:relative}
+.recent-game-select select{width:100%;min-height:52px;appearance:none;border:1px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);font:inherit;font-size:16px;line-height:1.5;padding:13px 46px 13px 16px}
+.recent-game-select select:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.recent-game-select>svg{position:absolute;right:16px;top:50%;transform:translateY(-50%);pointer-events:none}
+.murder-task-block>.task-change-button,.murder-task-block>.task-change-pending{margin-top:16px}
+.killer-role-card .murder-task-block>.task-change-limit{font-size:15px;line-height:1.65;color:var(--muted);margin-top:16px}

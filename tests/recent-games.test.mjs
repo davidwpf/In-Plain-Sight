@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {RECENT_GAMES_KEY,MAX_RECENT_GAMES,recentGames,rememberRecentGame,forgetRecentGame,parseGameEntry} from '../lib/game/recent-games.mjs';
+import {RECENT_GAMES_KEY,MAX_RECENT_GAMES,recentGames,rememberRecentGame,forgetRecentGame,updateRecentGameStatus,parseGameEntry} from '../lib/game/recent-games.mjs';
 import {rememberPlayerSession,forgetPlayerSession,readPlayerSession,samePlayerSession} from '../lib/game/sessions.mjs';
 const now=1000000,origin='https://game.example';
 function storage(){const map=new Map();return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};}
@@ -28,6 +28,22 @@ test('same codes without player identity cannot restore the wrong four-digit pla
 test('cards expire exactly at game expiry and ended games can remain available until then',()=>{
   const s=storage();rememberRecentGame(game({phase:'ended'}),s,now);assert.equal(recentGames(s,now+999).length,1);
   assert.deepEqual(recentGames(s,now+1000),[]);assert.equal(s.getItem(RECENT_GAMES_KEY),'[]');
+});
+test('updating ended status preserves recent order, player identity and expiry',()=>{
+  const s=storage();rememberRecentGame(game(),s,now);rememberRecentGame(game({code:'DEF567',gameName:'Other game'}),s,now+1);
+  const before=recentGames(s,now+2);
+  updateRecentGameStatus('ABC234',true,s,now+3);
+  const after=recentGames(s,now+4);
+  assert.deepEqual(after,[before[0],{...before[1],ended:true}]);
+  assert.deepEqual(recentGames(s,now+1000),[]);
+});
+test('remembering a player keeps known ended status without storing role or code secrets',()=>{
+  const s=storage();rememberRecentGame({...game(),ended:true},s,now);
+  rememberRecentGame(session({playerName:'Ben'}),s,now+1);
+  assert.equal(recentGames(s,now+1)[0].ended,true);
+  const raw=s.getItem(RECENT_GAMES_KEY);assert.ok(!raw.includes('private-token'));assert.ok(!raw.includes('0123'));
+  assert.equal(updateRecentGameStatus('ABC234',false,s,now+2)[0].ended,false);
+  assert.equal(updateRecentGameStatus('ZZZZZZ',true,s,now+3).length,1);
 });
 test('recent games are deduplicated, newest first, bounded, and isolated when removed',()=>{
   const s=storage();for(let i=0;i<MAX_RECENT_GAMES+3;i++)rememberRecentGame(game({code:'ABCD'+'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(i/32)]+'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[i%32],gameName:'Game '+i}),s,now+i);

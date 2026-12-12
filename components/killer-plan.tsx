@@ -7,11 +7,11 @@ export function KillerPlan({killerCount}:{killerCount:number}){
     </section>
     <section>
       <h4>Complete the task</h4>
-      <p>{solo?'Complete the task on your chosen victim.':killerCount===2?'At least one of you must complete the task on your victim.':'At least one Killer who reports your victim must have completed the task on them.'}</p>
+      <p>{solo?'Report your victim only if you have completed the task on them.':killerCount===2?'At least one of you must complete the task on your victim.':'At least one Killer who reports your victim must have completed the task on them.'}</p>
     </section>
     <section>
       <h4>At Court</h4>
-      <p><b>{solo?'Report your victim.':killerCount===2?'Both Killers must report the same victim.':'At least two Killers must report the same victim.'}</b></p>
+      <p><b>{solo?'Report your kill or that there was no successful murder.':killerCount===2?'Both Killers must report the same victim.':'At least two Killers must report the same victim.'}</b></p>
     </section>
   </div>;
 }

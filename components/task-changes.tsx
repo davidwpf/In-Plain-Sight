@@ -1,4 +1,4 @@
-import {ChevronDown,EyeOff,RefreshCw} from 'lucide-react';
+import {EyeOff,RefreshCw} from 'lucide-react';
 
 export type TaskChangeRequest={id:string;status:'open'|'accepted'|'rejected';total:number;acceptedCount:number;requestedByMe:boolean;myDecision:boolean|null;canRespond:boolean};
 type Task={title:string;instruction:string};
@@ -8,16 +8,9 @@ export function TaskChangeControls({solo,remaining,request,disabled,onRequest,on
     <div role="status"><b>{request.canRespond?'Task change requested':request.total===2?'Waiting for the other Killer':'Waiting for the other Killers'}</b><p>{request.canRespond?'View the request, then accept or reject it.':'Wait for an answer before attempting a murder.'}</p></div>
     <button className="button secondary" onClick={onReview}>View request</button>
   </div>;
-  return <details className="task-options" key={request?.id??'initial'}>
-    <summary><span><RefreshCw size={15} aria-hidden="true"/> Task options</span><span className="task-options-meta">{request?.status==='rejected'?'No more requests':remaining>0?`${remaining} left`:'No change left.'}<ChevronDown size={17} aria-hidden="true"/></span></summary>
-    <div className="task-options-body">
-      {request&&<p className="task-change-status" role="status">{request.status==='accepted'?'All Killers accepted. The task has changed.':'Request rejected. Keep this task for the rest of the round.'}</p>}
-      {request?.status==='rejected'?null:remaining>0?<>
-        <p>{solo?'You can change your task twice per round.':'All Killers must agree. If anyone rejects, this task stays for the rest of the round.'} A new task may be harder, and you cannot go back.</p>
-        <button className="button secondary full" disabled={disabled} onClick={onRequest}><RefreshCw size={15}/>{solo?'Change task':'Request change'} · {remaining} left</button>
-      </>:<p>You have used the two changes for this round.</p>}
-    </div>
-  </details>;
+  if(request?.status==='rejected')return <p className="task-change-limit" role="status">No more requests this round.</p>;
+  if(remaining<1)return <p className="task-change-limit" role="status">No change left.</p>;
+  return <button className="button secondary full task-change-button" disabled={disabled} onClick={onRequest}><RefreshCw size={15}/>{solo?'Change task':'Request change'} · {remaining} left</button>;
 }
 
 export function TaskChangeDialog({request,task,remaining,paused,busy,error,onDecision,onClose,onHide,onDemoDecision}:{request:TaskChangeRequest|null;task:Task;remaining:number;paused:boolean;busy:boolean;error:string;onDecision:(accept:boolean)=>void;onClose:()=>void;onHide:()=>void;onDemoDecision?:(accept:boolean)=>void}){

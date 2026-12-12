@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import {QRCodeSVG} from 'qrcode.react';
-import {roleLabel,scoreBreakdown,resultDetails,resultOutcome,personalResult,roundSummary,pointsLabel} from '../lib/game/presentation.mjs';
+import {roleLabel,killerCountFromSecret,scoreBreakdown,resultDetails,resultOutcome,personalResult,roundSummary,pointsLabel} from '../lib/game/presentation.mjs';
 import {createGamePoller,POLL_REQUEST_TIMEOUT_MS} from '../lib/game/polling.mjs';
 import {DAGGER_HANDLE,DAGGER_PATHS,DAGGER_TRANSFORM} from '../lib/dagger.mjs';
 import {detachNotifications} from '../lib/notifications/client.mjs';
@@ -10,7 +10,7 @@ import {TaskChangeControls,TaskChangeDialog} from '../components/task-changes';
 import {PlayerCode} from '../components/player-code';
 import {PlayerCodeInput} from '../components/player-code-input';
 import {RecentGames} from '../components/recent-games';
-import {RECENT_GAMES_KEY,recentGames,forgetRecentGame,parseGameEntry} from '../lib/game/recent-games.mjs';
+import {RECENT_GAMES_KEY,recentGames,forgetRecentGame,updateRecentGameStatus,parseGameEntry} from '../lib/game/recent-games.mjs';
 import {RoundTask} from '../components/round-task';
 import {MostLikelyQuestionCard,MostLikelyResult} from '../components/most-likely';
 import {RoleScoring} from '../components/role-scoring';
@@ -152,6 +152,7 @@ export default function Home(){
   const [departureAction,setDepartureAction]=useState<'sitOut'|'leave'>('sitOut'),[replacementAdminId,setReplacementAdminId]=useState(''),[adminNotice,setAdminNotice]=useState<number|null>(null);
   const [name,setName]=useState(''),[gameName,setGameName]=useState(''),[gameCode,setGameCode]=useState(''),[passcode,setPasscode]=useState(''),[entryMode,setEntryMode]=useState<'choice'|'login'|'join'>('choice');
   const [gameEntry,setGameEntry]=useState(''),[entryAccess,setEntryAccess]=useState<'invite'|'code'>('invite'),[recent,setRecent]=useState<Any[]>([]);
+  const recentStatusCodes=recent.map(game=>game.code).sort().join(',');
   const [inviteKey,setInviteKey]=useState(''),[entryGameName,setEntryGameName]=useState(''),[entryLoading,setEntryLoading]=useState(false);
   const [roundHours,setRoundHours]=useState(String(DEFAULT_ROUND_MINUTES/60)),[roundMinutes,setRoundMinutes]=useState('0'),[longRoundHours,setLongRoundHours]=useState('25'),[roundNotice,setRoundNotice]=useState<number|null>(null);
   const selectedRoundMinutes=(roundHours==='more'?Number(longRoundHours):Number(roundHours))*60+Number(roundMinutes);
@@ -193,6 +194,27 @@ export default function Home(){
     };
     window.addEventListener('storage',changed);return()=>window.removeEventListener('storage',changed);
   },[]);
+  useEffect(()=>{
+    if(!view||!session||session.demo)return;
+    const storage=browserSessionStorage().remembered,games=recentGames(storage),game=games.find(game=>game.code===view.code);
+    if(game&&game.ended!==(view.phase==='ended'))setRecent(updateRecentGameStatus(view.code,view.phase==='ended',storage));
+  },[view?.code,view?.phase,session?.code,session?.demo]);
+  useEffect(()=>{
+    if(screen!=='home'||!recentStatusCodes)return;
+    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),POLL_REQUEST_TIMEOUT_MS);
+    const checks=recentStatusCodes.split(',').map(async code=>{
+      try{
+        const response=await fetch(`/api/game?preview=1&access=code&code=${encodeURIComponent(code)}`,{cache:'no-store',signal:controller.signal});
+        if(!response.ok)return;
+        const data=await response.json() as {code?:unknown;ended?:unknown}|null;
+        if(controller.signal.aborted||!data||data.code!==code||typeof data.ended!=='boolean')return;
+        const storage=browserSessionStorage().remembered,game=recentGames(storage).find(game=>game.code===code);
+        if(game&&game.ended!==data.ended)setRecent(updateRecentGameStatus(code,data.ended,storage));
+      }catch{}
+    });
+    void Promise.allSettled(checks).then(()=>clearTimeout(timeout));
+    return()=>{clearTimeout(timeout);controller.abort();};
+  },[screen,recentStatusCodes]);
   useEffect(()=>{
     if(!('serviceWorker' in navigator))return;
     const message=(event:MessageEvent)=>{
@@ -331,12 +353,13 @@ export default function Home(){
   const dismissAdminNotice=()=>{try{sessionStorage.setItem(`${STORE}.admin-notice.${v.code}.${me.id}`,String(adminNotice));}catch{}setAdminNotice(null);};
   const clock=phase==='playing'?timeLeft(v.deadline,gameNow):phase==='voting'&&v.voteDeadline?timeLeft(v.voteDeadline,gameNow):null;
   const modern=(v?.roundRulesVersion??1)>=2,penaltyRules=(v?.roundRulesVersion??1)>=3,awarenessRules=(v?.roundRulesVersion??1)>=AWARENESS_RULES_VERSION,killer=v?.secret?.role==='traitor';
-  const twoPlayer=v?.roundMode==='two-player',soloKiller=killer&&(twoPlayer||v?.traitorCount===1);
+  const privateKillerCount=killerCountFromSecret(v?.secret);
+  const twoPlayer=v?.roundMode==='two-player',soloKiller=killer&&privateKillerCount===1;
   const taskChangesRemaining=killer?(v?.secret?.missionChangesRemaining??MAX_MISSION_CHANGES):0;
   const missionRequest=v?.secret?.missionChange??null;
   const hidePrivateTask=()=>{setRevealed(false);setModal(null);setError('');setTaskChangeError('');};
   const showPrivate=()=>{setRevealed(true);polling.current?.checkNow();};
-  const needsParticipation=modern&&killer&&!soloKiller&&v?.traitorCount>1&&!!choice&&choice!=='none';
+  const needsParticipation=modern&&killer&&!soloKiller&&privateKillerCount>1&&!!choice&&choice!=='none';
   const needsAwareness=awarenessRules&&v?.secret?.role==='faithful';
   const asksAwareness=needsAwareness&&choice!=='no-killer';
   const chooseVictim=(id:string)=>{if(id!==choice){setChoice(id);setPerformed(null);setSuspectedAttempt(null);}};
@@ -401,10 +424,11 @@ export default function Home(){
             <div className="secret-details">
               {v.secret.signal&&<section className="recognition-block"><span className="eyebrow">RECOGNITION SIGNAL</span>{v.secret.signal.reply?<><p className="signal-question">“{v.secret.signal.prompt}”</p><p>Reply:</p><blockquote>“{v.secret.signal.reply}”</blockquote><p className="fine">All Killers have the same question and reply.</p></>:<><p className="signal-instruction">{v.secret.signal.prompt}</p><p className="fine">Use this signal to find the other Killers.</p></>}</section>}
               <section className="murder-task-block"><span className="eyebrow">MURDER TASK</span><h3>{v.secret.mission.title}</h3><p className="murder-task-instruction">{v.secret.mission.instruction}</p>
-                <KillerPlan killerCount={v.traitorCount}/>
+                <TaskChangeControls solo={soloKiller} remaining={taskChangesRemaining} request={missionRequest} disabled={busy||v.paused} onRequest={()=>{setError('');setTaskChangeError('');setTaskToChange({round:v.round,missionId:v.secret.mission.id,requestRevision:v.secret.missionChangeRevision??0});setModal('changeMission');polling.current?.checkNow();}} onReview={()=>{setError('');setTaskChangeError('');setModal('missionChange');polling.current?.checkNow();}}/>
+                <KillerPlan killerCount={privateKillerCount}/>
               </section>
             </div>
-            <TaskChangeControls solo={soloKiller} remaining={taskChangesRemaining} request={missionRequest} disabled={busy||v.paused} onRequest={()=>{setError('');setTaskChangeError('');setTaskToChange({round:v.round,missionId:v.secret.mission.id,requestRevision:v.secret.missionChangeRevision??0});setModal('changeMission');polling.current?.checkNow();}} onReview={()=>{setError('');setTaskChangeError('');setModal('missionChange');polling.current?.checkNow();}}/>
+
           </>:<>
             <div className="innocent-note"><span className="eyebrow">AT COURT</span>
               {twoPlayer?<p>Is the other player a Killer? Watch for a murder attempt. At Court, choose them or choose <b>No killer this round</b>.</p>:<p>Watch for suspicious behaviour. At Court, choose a suspected Killer{awarenessRules?' and say whether someone tried to murder you':null}.</p>}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {roleLabel,roleWording} from '../lib/game/presentation.mjs';
+import {roleLabel,roleWording,killerCountFromSecret} from '../lib/game/presentation.mjs';
 test('saved role identifiers and the current name both display as Killer',()=>{
   assert.equal(roleLabel('traitor'),'Killer');assert.equal(roleLabel('killer'),'Killer');assert.equal(roleLabel('faithful'),'Innocent');
 });
@@ -23,7 +23,7 @@ test('Innocent labels and articles work for saved results without rewriting name
 });
 
 import {scoreBreakdown,resultDetails,resultOutcome,personalResult,roundSummary,pointsLabel} from '../lib/game/presentation.mjs';
-import {makeGame,addPlayer,startRound,openVoting,applyAction,finishRound} from '../lib/game/engine.mjs';
+import {makeGame,addPlayer,startRound,openVoting,applyAction,finishRound,publicView} from '../lib/game/engine.mjs';
 const storyNow=1000000;
 function storyGame(count=8,{innocentPair=false,legacy=false}={}){
   const g=makeGame('ABC234','Results test',{id:'p0',name:'Alice'},storyNow);
@@ -38,6 +38,21 @@ const storyVote=(g,id,target,suspectedAttempt=false)=>applyAction(g,id,{type:'ba
 function storyResults(g){if(g.phase==='voting')finishRound(g,storyNow);return g.results;}
 const storyPlayer=(r,id)=>r.players.find(p=>p.id===id);
 const scenarios=[];
+
+test('private Killer instructions work when a two-player round hides its public count',()=>{
+  const g=storyGame(2),id=g.active.find(id=>g.roles[id]==='traitor'),view=publicView(g,id,storyNow);
+  assert.equal(view.traitorCount,null);
+  assert.equal(killerCountFromSecret(view.secret),1);
+  const innocent=g.active.find(id=>g.roles[id]==='faithful');
+  assert.equal(killerCountFromSecret(publicView(g,innocent,storyNow).secret),0);
+});
+test('private Killer instructions distinguish two and three Killers without reading other roles',()=>{
+  for(const [players,expected] of [[6,2],[10,3]]){
+    const g=storyGame(players),id=g.active.find(id=>g.roles[id]==='traitor');
+    assert.equal(killerCountFromSecret(publicView(g,id,storyNow).secret),expected);
+  }
+  assert.equal(killerCountFromSecret(null),0);
+});
 
 test('a murder summary credits performers and keeps an accomplice out of the murderer list',()=>{
   const g=storyGame();storyReport(g,'p0','p2',true);storyReport(g,'p1','p2',false);storyVote(g,'p2','p0');

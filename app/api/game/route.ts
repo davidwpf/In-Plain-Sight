@@ -44,7 +44,7 @@ async function matchingInvite(row:GameRow,key:unknown,byCode=false){if(key!==und
 export async function GET(req:Request){
   try{
     const query=new URL(req.url).searchParams;
-    // Both entry routes expose only the game name, identifier and expiry.
+    // Entry metadata contains no players, roles, ballots or credentials.
     // Explicit code mode also supports entering a shared code from the home hub.
     if(query.get('preview')==='1'){
       const key=query.get('invite');let row:GameRow|null;
@@ -52,7 +52,7 @@ export async function GET(req:Request){
       else{const gameCode=readCode(query.get('code'));row=await db().prepare(query.get('access')==='code'?'SELECT code, state, version, expires_at, invite_hash FROM games WHERE code = ?':'SELECT code, state, version, expires_at, invite_hash FROM games WHERE code = ? AND invite_hash IS NULL').bind(gameCode).first<GameRow>();}
       if(!row||await expired(row))return respond(unavailable());const g=JSON.parse(row.state);
       if(g.schemaVersion!==2)return respond(unavailable());
-      return respond(ok({name:g.name,code:row.code,expiresAt:row.expires_at}));
+      return respond(ok({name:g.name,code:row.code,expiresAt:row.expires_at,ended:g.phase==='ended'}));
     }
     const gameCode=readCode(query.get('code'));return await update(gameCode,async(g,row)=>{const p=await tokenPlayer(req,g);if(!p)return fail('Sign back in with your name and player code.',401);tick(g);return ok(gameView(g,p.id,row.expires_at));});
   }catch(e){return respond(fail(e instanceof Error?e.message:'Could not open the game. Please try again.'));}
