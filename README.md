@@ -15,10 +15,10 @@ A social deduction game for an evening or weekend with friends and family. Every
 | --- | ---: |
 | 2 | 0 or 1, drawn each round |
 | 3–5 | 1 |
-| 6–9 | 2 |
-| 10–30 | 3 |
+| 6–8 | Game Master chooses 1 or 2 |
+| 9–30 | Game Master chooses 1, 2 or 3 |
 
-The count is recalculated at each new deal. Each round uses a fresh weighted draw with the server’s cryptographic random generator. Players with fewer killer turns than expected for the rounds they have played get higher odds. The calculation accounts for each round’s group size and killer count; sitting out adds no opportunities, and new players start with a neutral weight. Weights stay between 25 and 400 around a neutral 100, so everyone remains eligible and consecutive killer turns are still possible. Existing scores and current roles are preserved; the weighting applies at the next deal.
+The Game Master chooses the count before each new deal, from the options allowed by the ready roster. Each round uses a fresh weighted draw with the server’s cryptographic random generator. Players with fewer killer turns than expected for the rounds they have played get higher odds. The calculation accounts for each round’s group size and killer count; sitting out adds no opportunities, and new players start with a neutral weight. Weights stay between 25 and 400 around a neutral 100, so everyone remains eligible and consecutive killer turns are still possible. Existing scores and current roles are preserved; the weighting applies at the next deal.
 
 Invites retain their cryptographically random 256-bit key (`?invite=…`). The six-character Game code is also an intentional shared entry route, displayed in **Show QR code** with a Copy game code button. The homepage lookup accepts that code or a full same-origin invite link, making it possible to paste an invitation inside an installed Home Screen app. `access: "code"` selects code-based discovery, joining and sign-in; it is not an authentication secret. Explicitly supplying an incorrect invite still fails, including in code mode. Both previews return only the Game name, identifier and expiry; roles, players and scores require a player session. Anyone holding the invite or game code can join, so keep both within the group. Old six-character `?game=` / `?room=` links continue working under the same seven-day policy.
 
@@ -26,7 +26,7 @@ QR codes are generated locally from the same invitation URL as Share link and co
 
 ## Two-player rounds
 
-The default round length stays at 60 minutes, chosen before players join. The round type uses the number of ready players at each deal, rather than a fixed game setting. Exactly two active players draw a 25% chance of no killer and a 75% chance of one killer, independently at each new deal. Player-facing rules keep the odds unspecified: there may be one Killer, or both players may be Innocent. When there is a killer, the existing weighted draw selects them. A both-Innocent round uses no murder task or recognition signal and consumes neither task deck. Three or more active players use the existing ratios and group rules.
+The default round length stays at 60 minutes, chosen before players join. The round type uses the number of ready players at each deal, rather than a fixed game setting. Exactly two active players draw a 25% chance of no killer and a 75% chance of one killer, independently at each new deal. Player-facing rules keep the odds unspecified: there may be one Killer, or both players may be Innocent. When there is a killer, the existing weighted draw selects them. A both-Innocent round uses no murder task or recognition signal and consumes neither task deck. Three or more active players use the count chosen before the round, within the ready-roster limits above.
 
 The actual two-player killer count is hidden in `publicView`, including for waiting players and the Game Master, until that round's results. Both roles' private information remains separate. `roundMode` safely identifies the rule set; `traitorCount` is null while an unrevealed two-player round is in progress. `nextTraitorCount` is null for two ready players because the next count has not been drawn. Ending an unfinished round does not disclose its hidden count.
 
@@ -102,7 +102,7 @@ Discarding subtracts each saved signed round delta exactly once, including all b
 
 Only innocent accusations count. “Caught” means the highest accusation total across the whole group, including ties and requiring at least one accusation. Killer reports are never accusations.
 
-### Innocent scoring
+### Innocent scoring with one Killer (and two-player rounds)
 
 | Outcome | Points |
 | --- | ---: |
@@ -156,7 +156,7 @@ A minority report, failed attempt or explicit No murder uses no-confirmed-murder
 
 The mistaken-attack penalties require an actual attacker’s Yes claim. A report naming a killer without completing the task adds no penalty for the reporter or target. Each actual attacker loses 2 extra points; the killer target loses only 1 extra point per round, even with several attackers. No majority is needed for these penalties. They add to other scoring: an escaped mistaken attacker scores -2, a caught mistaken attacker scores -4, and a successful murderer mistakenly targeted by a teammate can score +5 instead of +6. Innocent targets use the awareness scoring above; being targeted is not itself an automatic extra penalty.
 
-Rules are saved per round (`roundRulesVersion: 8`). Version 8 changes a correct Innocent accusation from +4 to +3 in both group and two-player rounds. All other scores stay the same. Version 7 introduces suspected-Killer scoring and the -1 score for a caught accomplice in a successful murder. Version 6 skips the awareness question for No killer votes; version 5 adds two-player rounds; version 4 adds the Innocent awareness question; version 3 adds mistaken-attack penalties; version 2 introduces the performer/accomplice ballot. Games already playing or voting finish their current round under its saved rules, without reopening locked ballots. Their next deal uses the latest scoring. Version 7 and earlier rounds retain the +4 correct-accusation score. Completed histories and recorded scores remain unchanged. Version 5 rounds retain awareness answers already locked with No killer ballots. Unsubmitted No killer ballots can omit the answer and receive no awareness score. Version 4 rounds retain their group rules and awareness scoring. Version 3 rounds retain their ballot and scoring without the awareness question. Version 2 rounds keep the performer/accomplice ballot without mistaken-attack penalties; version 1 keeps the original ballot and scoring. The Game storage schema stays at version 2.
+Rules are saved per round (`roundRulesVersion: 9`). Version 9 adds optional multiple accusations and per-round Killer choices, as described below. Version 8 changes a correct Innocent accusation from +4 to +3 in both group and two-player rounds. All other scores stay the same. Version 7 introduces suspected-Killer scoring and the -1 score for a caught accomplice in a successful murder. Version 6 skips the awareness question for No killer votes; version 5 adds two-player rounds; version 4 adds the Innocent awareness question; version 3 adds mistaken-attack penalties; version 2 introduces the performer/accomplice ballot. Games already playing or voting finish their current round under its saved rules, without reopening locked ballots. Their next deal uses the latest scoring. Version 7 and earlier rounds retain the +4 correct-accusation score. Completed histories and recorded scores remain unchanged. Version 5 rounds retain awareness answers already locked with No killer ballots. Unsubmitted No killer ballots can omit the answer and receive no awareness score. Version 4 rounds retain their group rules and awareness scoring. Version 3 rounds retain their ballot and scoring without the awareness question. Version 2 rounds keep the performer/accomplice ballot without mistaken-attack penalties; version 1 keeps the original ballot and scoring. The Game storage schema stays at version 2.
 
 ## Editable phrases and tasks
 
@@ -290,3 +290,16 @@ Completed rounds save a `murderTask` snapshot for every outcome, including faile
 ## Chosen codes and returning-player checks
 
 `tests/identity.test.mjs` covers four-digit validation, leading zeros, normalised unique names, shared digits under different identities, Game-scoped hashes and legacy six-digit accounts. `tests/recent-games.test.mjs` covers metadata privacy, expiry, limits, unavailable storage, shared-device sign-out and same-origin invite/code parsing. The local-only `node tests/four-digit-login-flow.mjs` checks mixed old/new accounts, Game isolation, stale-token credentials, wrong-name/PIN rejection, throttling and unchanged question, ballot and result persistence. No database migration is required.
+
+
+## Multiple accusations and per-round Killer choices (rules version 9)
+
+The Game Master chooses the number of Killers in the start confirmation, before pressing Start or Start as final round. The current ready roster determines the choices: two players retain the hidden zero-or-one draw; 3–5 players have one Killer; 6–8 players allow one or two; 9–30 allow one, two or three. The previous explicit choice is remembered and clamped to the next ready roster. A forced one-Killer round does not erase the larger preference. Late arrivals, departures and sit-outs affect the next round only. Roles are still drawn randomly with the existing weights. The start action can include the ready IDs to reject a stale roster before assigning roles.
+
+In a version 9 round with multiple Killers, an Innocent selects between one person and the actual number of Killers. Each name can appear only once and must belong to another participant in that round. Unused choices cost nothing. Identifying one, two or three Killers earns +3, +4 or +5 respectively, then each wrongly accused Innocent costs 2 points. Choice order has no effect. One-Killer and two-player rounds keep their single-choice scoring. The murder-attempt answer and most-accusations penalty each apply once per ballot. The halfway timer counts submitted players, not selected names.
+
+Only Innocent accusations contribute to vote totals. Each selected name receives one accusation from that ballot. The highest positive total, including all ties, remains caught; an uncaught Killer with at least one accusation remains suspected. Killer reporting and scoring are unchanged. Awards count every distinct correctly identified Killer, and discarded rounds add no awards or points.
+
+The API stores all selections as `targetIds` alongside the first-choice compatibility field, and results retain `votedForIds` and a scoring breakdown. Only the submitting player can see their choices before results. Invalid, duplicate, self, out-of-round and excessive selections are rejected. Already-started rounds retain their saved rules and single-choice ballots; new rounds use version 9.
+
+Results reveal a saved recognition signal directly below the murder task. A missing historical signal is never inferred from a later round. Summary text names murderers and accomplices separately, describes failed murders in plain English, and distinguishes caught, suspected and unnoticed Killers. Vote counts are visible next to each player's role in the results list; the expanded details do not repeat that tally.

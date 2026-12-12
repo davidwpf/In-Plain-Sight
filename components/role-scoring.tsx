@@ -28,8 +28,8 @@ export function KillerSuccessScores({solo=false}:{solo?:boolean}){
   </>;
 }
 
-export function RoleScoring({killer,solo,twoPlayer,modern,suspicionRules,accusationPoints,awarenessRules,penaltyRules,onRules}:{
-  killer:boolean;solo:boolean;twoPlayer:boolean;modern:boolean;suspicionRules:boolean;accusationPoints:number;awarenessRules:boolean;penaltyRules:boolean;onRules:()=>void;
+export function RoleScoring({killer,solo,twoPlayer,modern,suspicionRules,accusationPoints,accusationLimit=1,awarenessRules,penaltyRules,onRules}:{
+  killer:boolean;solo:boolean;twoPlayer:boolean;modern:boolean;suspicionRules:boolean;accusationPoints:number;accusationLimit?:number;awarenessRules:boolean;penaltyRules:boolean;onRules:()=>void;
 }){
   return <details className="role-rules">
     <summary>Scoring and rules<ChevronDown size={18} aria-hidden="true"/></summary>
@@ -61,7 +61,17 @@ export function RoleScoring({killer,solo,twoPlayer,modern,suspicionRules,accusat
         ]}/>
         <p>Missing your report costs −2, even if you are caught.{penaltyRules&&!solo?' A task completed on another Killer must be reported for the extra penalties to apply. The target loses 1 point once per round.':''}</p>
       </>:<p>This round uses previous scoring rules. See How to play for the current rules.</p>:<>
-        <ScoreTable title="Your vote" rows={[
+        {accusationLimit>1?<>
+          <p>Choose between 1 and {accusationLimit} different suspects.</p>
+          <ScoreTable title="Your accusations" rows={[
+            {label:'Identify one Killer',points:'+3'},
+            {label:'Identify two Killers',points:'+4'},
+            ...(accusationLimit===3?[{label:'Identify three Killers',points:'+5'}]:[]),
+            {label:'Each Innocent you accuse',points:'−2 each'},
+            {label:'Miss the vote',points:'−2'},
+          ]}/>
+          <p>Add the reward for your correct choices, then subtract the penalties for wrong choices.</p>
+        </>:<ScoreTable title="Your vote" rows={[
           {label:'Vote for a Killer',points:`+${accusationPoints}`},
           {label:'Vote for an Innocent',points:'−1'},
           ...(twoPlayer?[
@@ -69,7 +79,7 @@ export function RoleScoring({killer,solo,twoPlayer,modern,suspicionRules,accusat
             {label:'Choose No killer when there is a Killer',points:'−1'},
           ]:[]),
           {label:'Miss the vote',points:modern?'−2':'−1'},
-        ]}/>
+        ]}/>}
         {awarenessRules&&<>
           <ScoreTable title="Murder attempts" rows={[
             {label:'Correctly answer Yes',points:'+1'},

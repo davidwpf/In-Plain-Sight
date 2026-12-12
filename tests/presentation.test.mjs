@@ -57,14 +57,14 @@ test('private Killer instructions distinguish two and three Killers without read
 test('a murder summary credits performers and keeps an accomplice out of the murderer list',()=>{
   const g=storyGame();storyReport(g,'p0','p2',true);storyReport(g,'p1','p2',false);storyVote(g,'p2','p0');
   const r=storyResults(g),story=roundSummary(r);scenarios.push(r);
-  assert.match(story.body,/Ben was murdered by Alice\./);assert.ok(!story.body.includes('Jamie'));
-  assert.match(story.court,/Court caught Alice, a Killer/);
+  assert.match(story.body,/Ben was murdered by Alice\./);assert.match(story.body,/Jamie was an accomplice/);assert.ok(!story.body.includes('murdered by Alice and Jamie'));
+  assert.match(story.court,/Court caught Alice\./);
   assert.match(personalResult(storyPlayer(r,'p2'),r),/You were murdered by Alice/);
 });
 test('a mixed summary distinguishes a successful murder from the separate failed attempt',()=>{
   const g=storyGame(10);storyReport(g,'p0','p3',true);storyReport(g,'p1','p3',false);storyReport(g,'p2','p4',true);storyVote(g,'p5','p2');
   const r=storyResults(g),story=roundSummary(r);scenarios.push(r);
-  assert.match(story.body,/Charlie was murdered by Alice/);assert.match(story.body,/Ben attempted to murder Robin, but the attempt failed/);
+  assert.match(story.body,/Charlie was murdered by Alice/);assert.match(story.body,/Ben failed to murder Robin/);
   assert.ok(!story.body.includes('murdered by Alice and Jamie'));
   assert.match(scoreBreakdown(storyPlayer(r,'p2'),r)[0].text,/No successful murder; caught/);
   assert.match(scoreBreakdown(storyPlayer(r,'p0'),r)[0].text,/^Successful murder$/);
@@ -72,43 +72,43 @@ test('a mixed summary distinguishes a successful murder from the separate failed
 test('a minority completed task cannot turn a different name-only report into an actual attempt',()=>{
   const g=storyGame(10);storyReport(g,'p0','p3',false);storyReport(g,'p1','p3',false);storyReport(g,'p2','p4',true);
   const r=storyResults(g),story=roundSummary(r);scenarios.push(r);
-  assert.match(story.body,/Ben attempted to murder Robin/);
+  assert.match(story.body,/Ben failed to murder Robin/);
   assert.ok(!story.body.includes('attempted to murder Charlie'));
-  assert.match(story.notes.join(' '),/Charlie was named in a murder report/);
+  assert.match(story.body,/Alice and Jamie failed to murder Charlie/);
   assert.match(scoreBreakdown(storyPlayer(r,'p0'),r)[0].text,/^No successful murder$/);
 });
 test('name-only reports never claim the task happened or the target survived an actual attack',()=>{
   const g=storyGame();storyReport(g,'p0','p2',false);storyReport(g,'p1','p2',false);
   const r=storyResults(g),story=roundSummary(r);scenarios.push(r);
-  assert.match(story.body,/Ben was named in a murder report/);
+  assert.match(story.body,/Alice and Jamie failed to murder Ben/);
   assert.ok(!story.body.includes('survived'));assert.ok(!story.body.includes('attempted to murder'));
   assert.match(personalResult(storyPlayer(r,'p2'),r),/nobody confirmed completing/);
 });
 test('a failed completed task is described as an attempt, with the correct target and attacker',()=>{
   const g=storyGame();storyReport(g,'p0','p2',true);storyReport(g,'p1',null,false);
   const r=storyResults(g),story=roundSummary(r);scenarios.push(r);
-  assert.match(story.headline,/Ben lives to accuse another day/);assert.match(story.body,/Alice attempted to murder Ben/);
+  assert.match(story.body,/Alice failed to murder Ben/);
   assert.match(scoreBreakdown(storyPlayer(r,'p0'),r)[0].text,/^No successful murder$/);
 });
 test('friendly fire identifies a fellow Killer without claiming a murder succeeded',()=>{
   const g=storyGame();storyReport(g,'p0','p1',true);storyReport(g,'p1',null,false);
   const r=storyResults(g),story=roundSummary(r);scenarios.push(r);
-  assert.equal(story.body,'Alice tried to murder Jamie, a fellow Killer.');
+  assert.match(story.body,/Alice tried to murder Jamie, a fellow Killer\./);
   assert.ok(!story.body.includes('was murdered'));
   assert.ok(scoreBreakdown(storyPlayer(r,'p0'),r).some(line=>line.text==='Attempted to murder another Killer'&&line.points===-2));
 });
 test('an explicit No murder report is not described as an attempted murder',()=>{
   const g=storyGame();storyReport(g,'p0',null,false);storyReport(g,'p1',null,false);
   const r=storyResults(g);scenarios.push(r);
-  assert.match(roundSummary(r).body,/failed to kill anyone/);
+  assert.match(roundSummary(r).body,/failed to murder any Innocents/);
   assert.equal(scoreBreakdown(storyPlayer(r,'p0'),r)[0].text,'No successful murder');
 });
 test('missing ballots have one scored explanation and no repeated missing-answer labels',()=>{
   const r=storyResults(storyGame());scenarios.push(r);
   assert.deepEqual(scoreBreakdown(storyPlayer(r,'p2'),r),[{text:'Did not vote',points:-2}]);
   assert.deepEqual(resultDetails(storyPlayer(r,'p2'),r),['0 votes received']);
-  assert.match(roundSummary(r).body,/No Killers submitted a murder report/);
-  assert.equal(roundSummary(r).court,'No Innocents submitted a vote.');
+  assert.match(roundSummary(r).body,/Alice and Jamie failed to murder any Innocents/);
+  assert.match(roundSummary(r).court,/No Innocents voted\./);
   assert.ok(!personalResult(storyPlayer(r,'p2'),r).includes('did not vote'));
 });
 test('both Innocent players can correctly choose No killer without displaying a skipped awareness answer',()=>{
@@ -121,7 +121,7 @@ test('both Innocent players can correctly choose No killer without displaying a 
 test('an Innocent tied with a caught Killer does not make the summary say that no Killer was caught',()=>{
   const g=storyGame();storyVote(g,'p2','p0');storyVote(g,'p3','p4');
   const r=storyResults(g),story=roundSummary(r);scenarios.push(r);
-  assert.match(story.court,/Court caught Alice/);assert.match(story.court,/Robin received the joint most votes, but was Innocent/);
+  assert.match(story.court,/Court caught Alice/);assert.match(story.court,/Court caught Robin, an Innocent/);
   assert.ok(!story.court.includes('No Killers were caught'));
 });
 test('a missed vote can still identify the player who received the most accusations',()=>{
@@ -133,7 +133,7 @@ test('the team bonus is explained separately from the task points, including a c
   const r=storyResults(g);scenarios.push(r);
   assert.deepEqual(scoreBreakdown(storyPlayer(r,'p0'),r).map(line=>line.points),[4,2,-1]);
   assert.deepEqual(scoreBreakdown(storyPlayer(r,'p1'),r).map(line=>line.points),[0,2]);
-  assert.match(roundSummary(r).notes.join(' '),/Ben tried to murder Alice, a fellow Killer/);
+  assert.match(roundSummary(r).body,/Ben tried to murder Alice, a fellow Killer/);
 });
 test('saved legacy results use the saved points and original performer information',()=>{
   const g=storyGame(8,{legacy:true});storyReport(g,'p0','p2');storyReport(g,'p1','p2');storyVote(g,'p3','p0');
@@ -280,4 +280,23 @@ test('presentation is stable, does not mutate saved rounds, and explains the exa
     assert.equal(JSON.stringify(r),before);
   }
   assert.equal(pointsLabel(-3),'−3');assert.equal(pointsLabel(4),'+4');assert.equal(pointsLabel(0),'0');
+});
+test('murder and Court summaries separately name the murderer, accomplice and unnoticed escape',()=>{
+ const g=storyGame();storyReport(g,'p0','p2',true);storyReport(g,'p1','p2',false);storyVote(g,'p3','p0');
+ const story=roundSummary(storyResults(g));
+ assert.equal(story.body,'Ben was murdered by Alice. Jamie was an accomplice.');
+ assert.equal(story.court,'Court caught Alice. Jamie got away without suspicion.');
+});
+test('three-Killer summaries credit all performers and distinguish suspected from unnoticed',()=>{
+ const g=storyGame(10);for(const [id,did] of [['p0',true],['p1',true],['p2',false]])storyReport(g,id,'p3',did);
+ storyVote(g,'p4','p0');storyVote(g,'p5','p0');storyVote(g,'p6','p1');
+ const story=roundSummary(storyResults(g));
+ assert.equal(story.body,'Charlie was murdered by Alice and Jamie. Ben was an accomplice.');
+ assert.equal(story.court,'Court caught Alice. Jamie was suspected, but got away. Ben got away without suspicion.');
+});
+test('failed murders use player names and everyday language when nobody submitted a report',()=>{
+ const g=storyGame(10),r=storyResults(g),story=roundSummary(r);
+ assert.equal(story.body,'Alice, Jamie and Ben failed to murder any Innocents.');
+ assert.doesNotMatch(story.body,/submitted|recorded|confirmed|report/);
+ assert.deepEqual(resultDetails(storyPlayer(r,'p0'),r,'p0',false),[]);
 });

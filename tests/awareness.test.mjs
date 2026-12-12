@@ -25,7 +25,7 @@ for(const mode of ['confirmed','failed attempt','name only','no attempt'])for(co
     const points=answer?(completed?1:-1):(completed?-1:0),p=result(g,'p2');
     assert.equal(g.results.rulesVersion,ROUND_RULES_VERSION);
     assert.deepEqual(p.awareness,{answer,taskCompleted:completed,points});
-    assert.equal(p.delta,(correct?3:-1)-(caught?1:0)+points);assert.equal(p.score,p.delta);
+    assert.equal(p.delta,(correct?3:-2)-(caught?1:0)+points);assert.equal(p.score,p.delta);
     assert.equal(p.murdered,mode==='confirmed');assert.equal(p.caught,caught);
     assert.equal(result(g,'p0').awareness,undefined);
   });
@@ -47,7 +47,7 @@ test('Killers cannot submit an awareness answer or change a locked report',()=>{
 });
 test('a locked Innocent ballot preserves both choices and exposes neither to other players',()=>{
   const g=game();accuse(g,'p2','p0',true);report(g,'p0','p2');addPlayer(g,{id:'late',name:'Late'});
-  assert.deepEqual(publicView(g,'p2',now).myBallot,{kind:'accusation',targetId:'p0',suspectedAttempt:true});
+  assert.deepEqual(publicView(g,'p2',now).myBallot,{kind:'accusation',targetId:'p0',targetIds:['p0'],suspectedAttempt:true});
   assert.throws(()=>accuse(g,'p2','p1',false),/locked/);
   for(const id of ['p1','p3','late']){
     const v=publicView(g,id,now);assert.equal(v.myBallot,null);assert.equal(v.results,null);assert.equal(v.me.score,0);

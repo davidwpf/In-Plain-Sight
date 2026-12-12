@@ -573,6 +573,10 @@ input::placeholder{color:#777}
 .killer-score-table thead th{font-weight:600}
 .killer-score-table tbody th{font-weight:400}
 .rules .killer-score-table tr>:not(:first-child),.role-rules-body .killer-score-table tr>:not(:first-child){text-align:center;font-variant-numeric:tabular-nums}
+.accusation-check{border-radius:3px}
+.ballot-selection-help,.ballot-selection-count{font-size:15px;line-height:1.65;color:var(--muted);margin:12px 0}
+.accusation-list .ballot:disabled:not(.selected){opacity:.5}
+.result-vote-count{display:inline-block;margin-left:9px;font-size:14px;color:var(--muted);font-weight:400;white-space:nowrap}
 
 /* Separate the Killer's next steps and put the result facts first. */
 .killer-plan{display:grid;gap:10px;margin-top:18px}

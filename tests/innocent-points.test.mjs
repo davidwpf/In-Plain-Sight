@@ -31,7 +31,7 @@ for(const version of [2,3,4,5,6,7])test(`an already-started version ${version} r
   assert.equal(g.results.rulesVersion,version);assert.equal(result(g,'p2').delta,4);
   const saved=structuredClone(g.results),scores=g.players.map(p=>p.score);
   applyAction(g,'p0',{type:'nextRound',round:1,expectedFinalRound:null,asFinal:false},now+1,n=>n-1);
-  assert.equal(g.roundRulesVersion,8);assert.deepEqual(g.history[0],saved);assert.deepEqual(g.players.map(p=>p.score),scores);
+  assert.equal(g.roundRulesVersion,ROUND_RULES_VERSION);assert.deepEqual(g.history[0],saved);assert.deepEqual(g.players.map(p=>p.score),scores);
   openVoting(g);const innocent=g.active.find(id=>g.roles[id]==='faithful'),killer=g.active.find(id=>g.roles[id]==='traitor');
   accuse(g,innocent,killer);finish(g);assert.equal(result(g,innocent).delta,3);
   assert.deepEqual(g.history[0],saved);
