@@ -591,3 +591,12 @@ input::placeholder{color:#777}
 .recent-game-select>svg{position:absolute;right:16px;top:50%;transform:translateY(-50%);pointer-events:none}
 .murder-task-block>.task-change-button,.murder-task-block>.task-change-pending{margin-top:16px}
 .killer-role-card .murder-task-block>.task-change-limit{font-size:15px;line-height:1.65;color:var(--muted);margin-top:16px}
+
+/* Put lobby access on the page and label the actual murder outcome. */
+.lobby-panel .lobby-invite-actions{margin-bottom:14px}
+.lobby-panel>p:not(.ready-summary){font-size:16px;line-height:1.65}
+.lobby-game-code{width:min(100%,380px);margin:0 0 18px}
+.lobby-game-code+.lobby-players{margin-top:0}
+.round-story .murder-outcome-title{display:flex;align-items:center;gap:6px;font-size:15px;line-height:1.5;font-weight:600;letter-spacing:0;margin:0 0 8px;color:var(--ink)}
+.round-story .murder-outcome-title.has-murder{color:#b42318}
+.murder-outcome-title .mark{width:22px;height:22px;flex-shrink:0;color:inherit}
