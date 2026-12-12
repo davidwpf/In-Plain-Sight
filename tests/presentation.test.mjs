@@ -93,7 +93,7 @@ test('a failed completed task is described as an attempt, with the correct targe
 test('friendly fire identifies a fellow Killer without claiming a murder succeeded',()=>{
   const g=storyGame();storyReport(g,'p0','p1',true);storyReport(g,'p1',null,false);
   const r=storyResults(g),story=roundSummary(r);scenarios.push(r);
-  assert.match(story.body,/Alice tried to murder Jamie, a fellow Killer/);assert.match(story.body,/Killers cannot be murdered/);
+  assert.equal(story.body,'Alice tried to murder Jamie, a fellow Killer.');
   assert.ok(!story.body.includes('was murdered'));
   assert.ok(scoreBreakdown(storyPlayer(r,'p0'),r).some(line=>line.text==='Attempted to murder another Killer'&&line.points===-2));
 });
