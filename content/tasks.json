@@ -1,10 +1,6 @@
 {
   "recognition": [
     {
-      "id": "pickle",
-      "prompt": "Say “pickle” during a conversation."
-    },
-    {
       "id": "banana",
       "prompt": "Say “banana” during a conversation."
     },
@@ -77,10 +73,6 @@
       "prompt": "Say “Would you believe it?”"
     },
     {
-      "id": "i-reckon-so",
-      "prompt": "Say “I reckon so”."
-    },
-    {
       "id": "pretend-coughs",
       "prompt": "Give two small, pretend coughs."
     },
@@ -89,16 +81,8 @@
       "prompt": "Pretend to sneeze."
     },
     {
-      "id": "clear-throat",
-      "prompt": "Clear your throat twice."
-    },
-    {
-      "id": "exaggerated-sigh",
-      "prompt": "Give an exaggerated sigh."
-    },
-    {
       "id": "yawn-and-stretch",
-      "prompt": "Yawn and stretch your arms."
+      "prompt": "Yawn."
     },
     {
       "id": "whistle",
@@ -107,10 +91,6 @@
     {
       "id": "tap-knee",
       "prompt": "Tap your knee twice."
-    },
-    {
-      "id": "tap-chest",
-      "prompt": "Tap your chest twice."
     },
     {
       "id": "scratch-head",
@@ -135,15 +115,27 @@
     {
       "id": "rub-chin",
       "prompt": "Rub your chin as though thinking."
+    },
+    {
+      "id": "fair-play",
+      "prompt": "Say “Fair play”."
+    },
+    {
+      "id": "cross-fingers",
+      "prompt": "Cross your fingers."
+    },
+    {
+      "id": "touch-nose",
+      "prompt": "Touch the tip of your nose."
     }
   ],
   "murders": [
     {
-      "id": "removable-sticker",
-      "title": "Sticker",
-      "kind": "prop",
-      "difficulty": "medium",
-      "instruction": "Put a sticker on your chosen person’s clothing."
+      "id": "make-heart",
+      "title": "Make a heart",
+      "kind": "action",
+      "difficulty": "easy",
+      "instruction": "Make a heart shape with your hands while your chosen person is looking at you."
     },
     {
       "id": "hold-object",
@@ -181,11 +173,11 @@
       "instruction": "Get your chosen person to follow you into another room."
     },
     {
-      "id": "fold-paper",
-      "title": "Fold some paper",
-      "kind": "prop",
+      "id": "finger-gun",
+      "title": "Finger gun",
+      "kind": "action",
       "difficulty": "easy",
-      "instruction": "Get your chosen person to fold a piece of paper."
+      "instruction": "Point a finger gun at your chosen person and say “bang”."
     },
     {
       "id": "read-aloud",
@@ -417,6 +409,13 @@
       "kind": "action",
       "difficulty": "medium",
       "instruction": "Make binoculars with your hands and look through them at your chosen person, while they are looking at you."
+    },
+    {
+      "id": "imaginary-photograph",
+      "title": "Imaginary photograph",
+      "kind": "action",
+      "difficulty": "easy",
+      "instruction": "Point an imaginary camera at your chosen person and say “Click!” while they are looking at you."
     }
   ]
 }
