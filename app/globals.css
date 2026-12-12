@@ -566,6 +566,13 @@ input::placeholder{color:#777}
 .role-score-table tbody th{text-align:left;font-weight:400;color:var(--ink);overflow-wrap:anywhere}
 .role-score-table tbody td{text-align:right;font-weight:600;white-space:nowrap;color:var(--ink);padding-left:16px;font-variant-numeric:tabular-nums}
 .role-rules-body .role-score-table+p{font-size:15px;line-height:1.65;margin-top:-8px}
+.killer-score-table{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:18px}
+.killer-score-table caption{text-align:left;font-size:15px;font-weight:600;padding-bottom:7px}
+.rules .killer-score-table th,.rules .killer-score-table td,.role-rules-body .killer-score-table th,.role-rules-body .killer-score-table td{font-size:15px;line-height:1.6;padding:9px 8px;border-bottom:1px solid var(--border);vertical-align:top;white-space:normal;overflow-wrap:anywhere}
+.killer-score-table tr>:first-child{width:52%;text-align:left;padding-left:0}
+.killer-score-table thead th{font-weight:600}
+.killer-score-table tbody th{font-weight:400}
+.rules .killer-score-table tr>:not(:first-child),.role-rules-body .killer-score-table tr>:not(:first-child){text-align:center;font-variant-numeric:tabular-nums}
 
 /* Separate the Killer's next steps and put the result facts first. */
 .killer-plan{display:grid;gap:10px;margin-top:18px}

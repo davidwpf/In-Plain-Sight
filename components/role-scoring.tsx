@@ -10,13 +10,36 @@ function ScoreTable({title,rows}:{title:string;rows:ScoreRow[]}){
   </table>;
 }
 
-export function RoleScoring({killer,solo,twoPlayer,modern,awarenessRules,penaltyRules,onRules}:{
-  killer:boolean;solo:boolean;twoPlayer:boolean;modern:boolean;awarenessRules:boolean;penaltyRules:boolean;onRules:()=>void;
+export function KillerSuccessScores({solo=false}:{solo?:boolean}){
+  const rows=[
+    {label:solo?'No votes against you':'No votes against you; no Killer caught',did:'+6',didNot:'+2'},
+    ...(!solo?[{label:'No votes against you; another Killer caught',did:'+4',didNot:'0'}]:[]),
+    {label:'You are suspected, but not caught',did:'+2',didNot:'0'},
+    {label:'You are caught',did:'+1',didNot:'−1'},
+    {label:'No Innocents submit a vote',did:'+4',didNot:'0'},
+  ];
+  return <>
+    <table className="role-score-table killer-score-table">
+      <caption>Successful murder</caption>
+      <thead><tr><th scope="col">What happened</th><th scope="col">{solo?'Points':'You did the task'}</th>{!solo&&<th scope="col">You did not</th>}</tr></thead>
+      <tbody>{rows.map(row=><tr key={row.label}><th scope="row">{row.label}</th><td>{row.did}</td>{!solo&&<td>{row.didNot}</td>}</tr>)}</tbody>
+    </table>
+    <p><b>Caught:</b> you receive the most votes from Innocents, including a tie. <b>Suspected:</b> at least one Innocent votes for you, but someone else receives more votes.</p>
+  </>;
+}
+
+export function RoleScoring({killer,solo,twoPlayer,modern,suspicionRules,awarenessRules,penaltyRules,onRules}:{
+  killer:boolean;solo:boolean;twoPlayer:boolean;modern:boolean;suspicionRules:boolean;awarenessRules:boolean;penaltyRules:boolean;onRules:()=>void;
 }){
   return <details className="role-rules">
     <summary>Scoring and rules<ChevronDown size={18} aria-hidden="true"/></summary>
     <div className="role-rules-body">
       {killer?modern?<>
+        {suspicionRules?<>
+          <p>These points apply only if a murder succeeds and you report that victim.</p>
+          <KillerSuccessScores solo={solo}/>
+          <p>The first row includes a +2 team bonus. You need no votes against you, no Killer caught, and at least one Innocent vote.</p>
+        </>:<>
         <ScoreTable title="Murder points" rows={[
           {label:'Complete a successful murder and escape',points:'+4'},
           {label:'Complete a successful murder but get caught',points:'+1'},
@@ -24,8 +47,9 @@ export function RoleScoring({killer,solo,twoPlayer,modern,awarenessRules,penalty
         ]}/>
         <ScoreTable title="Team bonus" rows={[{label:'No Killer is caught',points:'+2'}]}/>
         <p>Only if you report the successful murder and at least one Innocent votes.</p>
+        </>}
         <ScoreTable title="If your report does not lead to a murder" rows={[
-          {label:'You escape',points:'0'},
+          {label:suspicionRules?'You are not caught, even if suspected':'You escape',points:'0'},
           {label:'You are caught',points:'−2'},
         ]}/>
         <ScoreTable title="Penalties" rows={[

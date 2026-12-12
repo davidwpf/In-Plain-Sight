@@ -160,28 +160,28 @@ test('a caught murderer sees their victim, without listing the players who voted
 test('escaped murderers name the victim and retain their separately displayed team bonus',()=>{
   const g=storyGame();storyReport(g,'p0','p2',true);storyReport(g,'p1','p2',false);storyVote(g,'p3','p4');
   const r=storyResults(g);scenarios.push(r);
-  assert.equal(resultOutcome(storyPlayer(r,'p0'),r),'You murdered Ben and were not caught.');
-  assert.equal(resultOutcome(storyPlayer(r,'p1'),r),'You helped with the murder of Ben. Alice completed the task. You were not caught.');
+  assert.equal(resultOutcome(storyPlayer(r,'p0'),r),'You murdered Ben. You received no votes.');
+  assert.equal(resultOutcome(storyPlayer(r,'p1'),r),'You helped with the murder of Ben. Alice completed the task. You received no votes.');
   assert.deepEqual(scoreBreakdown(storyPlayer(r,'p0'),r).map(l=>l.points),[4,2]);
   assert.deepEqual(scoreBreakdown(storyPlayer(r,'p1'),r).map(l=>l.points),[0,2]);
 });
 test('an escaped murderer names the caught accomplice and explains the missing team bonus',()=>{
   const g=storyGame();storyReport(g,'p0','p2',true);storyReport(g,'p1','p2',false);storyVote(g,'p3','p1');
   const r=storyResults(g);scenarios.push(r);
-  assert.equal(resultOutcome(storyPlayer(r,'p0'),r),'You murdered Ben and were not caught. Jamie was caught.');
+  assert.equal(resultOutcome(storyPlayer(r,'p0'),r),'You murdered Ben. You received no votes. Jamie was caught.');
   assert.equal(resultOutcome(storyPlayer(r,'p1'),r),'You helped with the murder of Ben. Alice completed the task. You were caught.');
   assert.deepEqual(scoreBreakdown(storyPlayer(r,'p0'),r)[1],{text:'No team bonus: Jamie was caught',points:0});
 });
 test('an escaped accomplice names the caught murderer without taking credit for completing the task',()=>{
   const g=storyGame();storyReport(g,'p0','p2',true);storyReport(g,'p1','p2',false);storyVote(g,'p3','p0');
   const r=storyResults(g);scenarios.push(r);
-  assert.equal(resultOutcome(storyPlayer(r,'p1'),r),'You helped with the murder of Ben. Alice completed the task. You were not caught, but Alice was.');
+  assert.equal(resultOutcome(storyPlayer(r,'p1'),r),'You helped with the murder of Ben. Alice completed the task. You received no votes. Alice was caught.');
   assert.deepEqual(scoreBreakdown(storyPlayer(r,'p1'),r),[{text:'Helped with the murder',points:0},{text:'No team bonus: Alice was caught',points:0}]);
 });
 test('three-Killer results identify all actual performers and both caught teammates in a tie',()=>{
   const g=storyGame(10);storyReport(g,'p0','p3',true);storyReport(g,'p1','p3',true);storyReport(g,'p2','p3',false);storyVote(g,'p4','p1');storyVote(g,'p5','p2');
   const r=storyResults(g);scenarios.push(r);
-  assert.equal(resultOutcome(storyPlayer(r,'p0'),r),'You murdered Charlie and were not caught. Jamie and Ben were caught.');
+  assert.equal(resultOutcome(storyPlayer(r,'p0'),r),'You murdered Charlie. You received no votes. Jamie and Ben were caught.');
   assert.equal(resultOutcome(storyPlayer(r,'p2'),r),'You helped with the murder of Charlie. Alice and Jamie completed the task. You were caught. You were tied for the most votes.');
   assert.match(resultOutcome(storyPlayer(r,'p1'),r),/You murdered Charlie, but you were caught\. You were tied for the most votes\./);
   assert.deepEqual(scoreBreakdown(storyPlayer(r,'p0'),r)[1],{text:'No team bonus: Jamie and Ben were caught',points:0});
@@ -238,7 +238,7 @@ test('another player’s result names them while the viewer’s own result stays
   const g=storyGame();storyReport(g,'p0','p2',true);storyReport(g,'p1','p2',false);storyVote(g,'p3','p0');
   const r=storyResults(g),murderer=storyPlayer(r,'p0'),accomplice=storyPlayer(r,'p1'),voter=storyPlayer(r,'p3');
   assert.equal(resultOutcome(murderer,r,'p7'),'Alice murdered Ben, but Alice was caught.');
-  assert.equal(resultOutcome(accomplice,r,'p7'),'Jamie helped with the murder of Ben. Alice completed the task. Jamie was not caught, but Alice was.');
+  assert.equal(resultOutcome(accomplice,r,'p7'),'Jamie helped with the murder of Ben. Alice completed the task. Jamie received no votes. Alice was caught.');
   assert.equal(resultOutcome(voter,r,'p7'),'Charlie correctly identified Alice as a Killer. Alice was caught.');
   assert.equal(resultOutcome(murderer,r,murderer.id),resultOutcome(murderer,r));
   assert.equal(resultOutcome(murderer,r),'You murdered Ben, but you were caught.');

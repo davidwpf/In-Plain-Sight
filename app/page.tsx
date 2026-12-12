@@ -13,7 +13,7 @@ import {RecentGames} from '../components/recent-games';
 import {RECENT_GAMES_KEY,recentGames,forgetRecentGame,updateRecentGameStatus,parseGameEntry} from '../lib/game/recent-games.mjs';
 import {RoundTask} from '../components/round-task';
 import {MostLikelyQuestionCard,MostLikelyResult} from '../components/most-likely';
-import {RoleScoring} from '../components/role-scoring';
+import {RoleScoring,KillerSuccessScores} from '../components/role-scoring';
 import {KillerPlan} from '../components/killer-plan';
 import {TAB_SESSION_KEY,DEVICE_SESSION_KEY,browserSessionStorage,readPlayerSession,rememberPlayerSession,forgetPlayerSession,rememberedPlayerForGame,samePlayerSession} from '../lib/game/sessions.mjs';
 import {ArrowLeft,ArrowRight,Bell,Check,CheckCheck,ChevronDown,Clock,Copy,Crown,Eye,EyeOff,Flag,HelpCircle,Hourglass,KeyRound,Link as LinkIcon,LoaderCircle,LogOut,MoreHorizontal,Pause,Play,QrCode,RefreshCw,Shield,Skull,Sparkles,Swords,Trophy,Users,Vote,X} from 'lucide-react';
@@ -98,12 +98,12 @@ function Rules(){return <div className="rules">
   </div></details>
   <details className="rules-section"><summary>Killer points<ChevronDown size={18} aria-hidden="true"/></summary><div className="rules-section-body">
     <p>If a murder succeeds and you reported that victim, your points depend on whether you did the task yourself.</p>
-    <table className="killer-scoring"><thead><tr><th>What happened</th><th>You did the task</th><th>You did not</th></tr></thead><tbody><tr><td>No Killer is caught</td><td>+6</td><td>+2</td></tr><tr><td>Another Killer is caught, but you escape</td><td>+4</td><td>0</td></tr><tr><td>You are caught</td><td>+1</td><td>0</td></tr><tr><td>No Innocents vote</td><td>+4</td><td>0</td></tr></tbody></table>
-    <p>The first row includes a <b>+2 team bonus</b>. You get it only if no Killer is caught and at least one Innocent votes. A No killer vote counts too.</p>
+    <KillerSuccessScores/>
+    <p>The first row includes a <b>+2 team bonus</b>. You get it only if you receive no votes, no Killer is caught, and at least one Innocent votes. A No killer vote counts too. If you are suspected, use the suspected row even when no Killer is caught.</p>
     <p>If several Killers do the task on the person who was murdered, each gets the full points for doing it.</p>
     <h4>If you do not help with a successful murder</h4>
     <p>This includes a failed attempt, reporting a different victim or choosing No murder.</p>
-    <table><tbody><tr><td>You escape</td><td>0</td></tr><tr><td>You are caught</td><td>−2</td></tr><tr><td>You miss your report</td><td>−2</td></tr></tbody></table>
+    <table><tbody><tr><td>You are not caught, even if suspected</td><td>0</td></tr><tr><td>You are caught</td><td>−2</td></tr><tr><td>You miss your report</td><td>−2</td></tr></tbody></table>
     <p>Missing your report costs −2, even if you are caught. There is no extra penalty for being caught.</p>
     <h4>Targeting another Killer by mistake</h4>
     <table><tbody><tr><td>You do the task on another Killer</td><td>−2 extra</td></tr><tr><td>Another Killer does the task on you</td><td>−1 extra</td></tr></tbody></table>
@@ -435,7 +435,7 @@ export default function Home(){
             </div>
           </>}
           {v.secret.mostLikely&&<MostLikelyQuestionCard key={`${v.code}:${me.id}:${v.round}:${v.secret.mostLikely.question.id}`} data={v.secret.mostLikely} players={roundChoices} busy={busy} paused={v.paused} error={mostLikelyError} onClearError={()=>setMostLikelyError('')} onAnswer={target=>act({type:'mostLikelyAnswer',round:v.round,questionId:v.secret.mostLikely.question.id,target})}/>}
-          <RoleScoring killer={killer} solo={soloKiller} twoPlayer={twoPlayer} modern={modern} awarenessRules={awarenessRules} penaltyRules={penaltyRules} onRules={openRules}/>
+          <RoleScoring killer={killer} solo={soloKiller} twoPlayer={twoPlayer} modern={modern} suspicionRules={(v.roundRulesVersion??1)>=7} awarenessRules={awarenessRules} penaltyRules={penaltyRules} onRules={openRules}/>
           <button className="text-button full hide-secret role-hide-action" onClick={()=>setRevealed(false)}><EyeOff size={16}/> Hide role</button>
         </>}
       </section>}
