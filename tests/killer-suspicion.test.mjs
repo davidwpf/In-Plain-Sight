@@ -27,8 +27,8 @@ function assertPresentation(g){
 const outcomes=[
   ['unnoticed, no Killer caught',['p7'],6,2,false,false],
   ['unnoticed, another Killer caught',['p1'],4,0,false,false],
-  ['suspected, another Killer caught',['p0','p1','p1'],2,0,false,true],
-  ['suspected, an Innocent caught',['p0','p7','p7'],2,0,false,true],
+  ['suspected, another Killer caught',['p0','p1','p1'],4,0,false,true],
+  ['suspected, an Innocent caught',['p0','p7','p7'],4,0,false,true],
   ['caught',['p0','p0','p1'],1,-1,true,false],
   ['tied with another Killer',['p0','p1'],1,-1,true,false],
   ['tied with an Innocent',['p0','p7'],1,-1,true,false],
@@ -64,7 +64,7 @@ for(let mask=1;mask<8;mask++)for(const [label,targets,statuses] of splits){
     targets.forEach((target,i)=>vote(g,`p${i+3}`,target));finish(g);
     for(let i=0;i<3;i++){
       const p=result(g,`p${i}`),did=!!(mask&(1<<i));
-      const points={caught:did?1:-1,suspected:did?2:0,unnoticed:did?4:0};
+      const points={caught:did?1:-1,suspected:did?4:0,unnoticed:did?4:0};
       assert.equal(p.delta,points[statuses[i]]);
       assert.equal(p.caught,statuses[i]==='caught');assert.equal(p.suspected,statuses[i]==='suspected');
     }
@@ -93,7 +93,7 @@ test('missing reports keep the single missed-report penalty, even when suspected
 test('mistaken-target penalties still add to the suspected murderer score',()=>{
   const g=game(10);report(g,'p0','p3');report(g,'p1','p3',false);report(g,'p2','p0');
   vote(g,'p3','p0');vote(g,'p4','p9');vote(g,'p5','p9');finish(g);
-  assert.equal(result(g,'p0').delta,1);assert.equal(result(g,'p0').penalties.traitorTarget,-1);
+  assert.equal(result(g,'p0').delta,3);assert.equal(result(g,'p0').penalties.traitorTarget,-1);
   assert.equal(result(g,'p2').delta,-2);assert.equal(result(g,'p2').penalties.mistakenAttack,-2);
   assertPresentation(g);
 });
@@ -105,7 +105,7 @@ test('suspicion is only public after Court results, and a correct accusation ear
     assert.ok(v.players.every(p=>p.role===undefined&&p.suspected===undefined&&p.votes===undefined));
   }
   finish(g);assert.equal(result(g,'p3').delta,3);assert.equal(result(g,'p0').suspected,true);
-  assert.equal(publicView(g,'p3',now).results.players.find(p=>p.id==='p0').delta,2);
+  assert.equal(publicView(g,'p3',now).results.players.find(p=>p.id==='p0').delta,4);
 });
 test('two-player murder scores remain +6 for No killer, +1 for caught, and +4 for no vote',()=>{
   for(const target of [null,'p0',undefined]){
@@ -117,7 +117,7 @@ test('two-player murder scores remain +6 for No killer, +1 for caught, and +4 fo
 test('a solo Killer can be suspected without being caught in a group round',()=>{
   const g=game(5);report(g,'p0','p1');vote(g,'p1','p0');vote(g,'p2','p4');vote(g,'p3','p4');finish(g);
   assert.equal(result(g,'p0').suspected,true);assert.equal(result(g,'p0').caught,false);
-  assert.equal(result(g,'p0').delta,2);assertPresentation(g);
+  assert.equal(result(g,'p0').delta,4);assertPresentation(g);
 });
 test('an unnoticed murderer keeps the team bonus when a teammate is only suspected',()=>{
   const g=game();report(g,'p0','p2');report(g,'p1','p2',false);

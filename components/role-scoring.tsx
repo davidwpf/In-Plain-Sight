@@ -10,11 +10,11 @@ function ScoreTable({title,rows}:{title:string;rows:ScoreRow[]}){
   </table>;
 }
 
-export function KillerSuccessScores({solo=false}:{solo?:boolean}){
+export function KillerSuccessScores({solo=false,suspectedPoints=4}:{solo?:boolean;suspectedPoints?:number}){
   const rows=[
     {label:solo?'No votes against you':'No votes against you; no Killer caught',did:'+6',didNot:'+2'},
     ...(!solo?[{label:'No votes against you; another Killer caught',did:'+4',didNot:'0'}]:[]),
-    {label:'You are suspected, but not caught',did:'+2',didNot:'0'},
+    {label:'You are suspected, but not caught',did:`+${suspectedPoints}`,didNot:'0'},
     {label:'You are caught',did:'+1',didNot:'−1'},
     {label:'No Innocents submit a vote',did:'+4',didNot:'0'},
   ];
@@ -28,8 +28,8 @@ export function KillerSuccessScores({solo=false}:{solo?:boolean}){
   </>;
 }
 
-export function RoleScoring({killer,solo,twoPlayer,modern,suspicionRules,accusationPoints,accusationLimit=1,awarenessRules,penaltyRules,onRules}:{
-  killer:boolean;solo:boolean;twoPlayer:boolean;modern:boolean;suspicionRules:boolean;accusationPoints:number;accusationLimit?:number;awarenessRules:boolean;penaltyRules:boolean;onRules:()=>void;
+export function RoleScoring({killer,solo,twoPlayer,modern,suspicionRules,suspectedPoints=4,revealRules=false,accusationPoints,accusationLimit=1,awarenessRules,penaltyRules,onRules}:{
+  killer:boolean;solo:boolean;twoPlayer:boolean;modern:boolean;suspicionRules:boolean;suspectedPoints?:number;revealRules?:boolean;accusationPoints:number;accusationLimit?:number;awarenessRules:boolean;penaltyRules:boolean;onRules:()=>void;
 }){
   return <details className="role-rules">
     <summary>Scoring and rules<ChevronDown size={18} aria-hidden="true"/></summary>
@@ -37,7 +37,7 @@ export function RoleScoring({killer,solo,twoPlayer,modern,suspicionRules,accusat
       {killer?modern?<>
         {suspicionRules?<>
           <p>These points apply only if a murder succeeds and you report that victim.</p>
-          <KillerSuccessScores solo={solo}/>
+          <KillerSuccessScores solo={solo} suspectedPoints={suspectedPoints}/>
           <p>The first row includes a +2 team bonus. You need no votes against you, no Killer caught, and at least one Innocent vote.</p>
         </>:<>
         <ScoreTable title="Murder points" rows={[
@@ -54,12 +54,14 @@ export function RoleScoring({killer,solo,twoPlayer,modern,suspicionRules,accusat
         ]}/>
         <ScoreTable title="Penalties" rows={[
           {label:'Miss your murder report',points:'−2'},
+          ...(revealRules&&!solo?[{label:'Reveal the other Killers',points:'−2 extra'}]:[]),
           ...(penaltyRules&&!solo?[
             {label:'Do the task on another Killer',points:'−2 extra'},
             {label:'Another Killer does the task on you',points:'−1 extra'},
           ]:[]),
         ]}/>
         <p>Missing your report costs −2, even if you are caught.{penaltyRules&&!solo?' A task completed on another Killer must be reported for the extra penalties to apply. The target loses 1 point once per round.':''}</p>
+        {revealRules&&!solo&&<p>Revealing the other Killers costs you 2 points once per round, deducted with the Court results. This applies even if the murder fails or you are caught.</p>}
       </>:<p>This round uses previous scoring rules. See How to play for the current rules.</p>:<>
         {accusationLimit>1?<>
           <p>Choose between 1 and {accusationLimit} different suspects.</p>
