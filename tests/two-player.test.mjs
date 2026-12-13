@@ -88,7 +88,7 @@ test('a missing Innocent vote cannot award the killer an escape bonus',()=>{
 });
 test('accusing the other player requires an awareness answer, while No killer rejects performer claims',()=>{
   const g=game(false);openVoting(g);
-  for(const answer of [undefined,null,0,'false'])assert.throws(()=>applyAction(g,'p0',{type:'ballot',target:'p1',suspectedAttempt:answer},now),/Choose Yes or No/);
+  for(const answer of [undefined,null,0,'false'])assert.throws(()=>applyAction(g,'p0',{type:'ballot',target:'p1',suspectedAttempt:answer},now),/Choose who you think tried/);
   assert.throws(()=>applyAction(g,'p0',{type:'ballot',target:null,suspectedAttempt:false,performed:true},now),/Innocent/);
   assert.deepEqual(g.ballots,{});assert.equal(g.voteDeadline,null);
 });
@@ -164,7 +164,7 @@ test('repeated finish requests do not score a No killer ballot twice',()=>{
 test('No killer accepts an omitted answer and awards no awareness points, even for a completed murder',()=>{
   const g=game(true);openVoting(g);applyAction(g,'p1',{type:'ballot',target:null},now);report(g,'p1');
   assert.equal(result(g,'p1').delta,-1);assert.equal(result(g,'p1').murdered,true);
-  assert.deepEqual(result(g,'p1').awareness,{answer:null,taskCompleted:true,points:0,skipped:true});
+  assert.deepEqual(result(g,'p1').awareness,{answer:null,taskCompleted:true,points:0,selectedAttackerIds:[],matchedAttackerIds:[],incorrectAttackerIds:[],skipped:true});
 });
 for(const staleAnswer of [false,true])test(`an older form sending a No killer awareness answer (${staleAnswer}) is safely ignored`,()=>{
   const g=game(false);openVoting(g);vote(g,'p0',null,staleAnswer);applyAction(g,'p1',{type:'ballot',target:null},now);

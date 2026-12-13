@@ -28,8 +28,8 @@ export function KillerSuccessScores({solo=false,suspectedPoints=4}:{solo?:boolea
   </>;
 }
 
-export function RoleScoring({killer,solo,twoPlayer,modern,suspicionRules,suspectedPoints=4,revealRules=false,accusationPoints,accusationLimit=1,awarenessRules,penaltyRules,onRules}:{
-  killer:boolean;solo:boolean;twoPlayer:boolean;modern:boolean;suspicionRules:boolean;suspectedPoints?:number;revealRules?:boolean;accusationPoints:number;accusationLimit?:number;awarenessRules:boolean;penaltyRules:boolean;onRules:()=>void;
+export function RoleScoring({killer,solo,twoPlayer,modern,suspicionRules,suspectedPoints=4,revealRules=false,accusationPoints,accusationLimit=1,awarenessRules,penaltyRules,targetedAwareness=false,onRules}:{
+  killer:boolean;solo:boolean;twoPlayer:boolean;modern:boolean;suspicionRules:boolean;suspectedPoints?:number;revealRules?:boolean;accusationPoints:number;accusationLimit?:number;awarenessRules:boolean;penaltyRules:boolean;targetedAwareness?:boolean;onRules:()=>void;
 }){
   return <details className="role-rules">
     <summary>Scoring and rules<ChevronDown size={18} aria-hidden="true"/></summary>
@@ -61,7 +61,7 @@ export function RoleScoring({killer,solo,twoPlayer,modern,suspicionRules,suspect
           ]:[]),
         ]}/>
         <p>Missing your report costs −2, even if you are caught.{penaltyRules&&!solo?' A task completed on another Killer must be reported for the extra penalties to apply. The target loses 1 point once per round.':''}</p>
-        {revealRules&&!solo&&<p>Revealing the other Killers costs you 2 points once per round, deducted with the Court results. This applies even if the murder fails or you are caught.</p>}
+        {revealRules&&!solo&&<p>Revealing the other Killers costs you 2 points once per round, deducted at the Court results. This applies even if the murder fails or you are caught.</p>}
       </>:<p>This round uses previous scoring rules. See How to play for the current rules.</p>:<>
         {accusationLimit>1?<>
           <p>Choose between 1 and {accusationLimit} different suspects.</p>
@@ -83,11 +83,17 @@ export function RoleScoring({killer,solo,twoPlayer,modern,suspicionRules,suspect
           {label:'Miss the vote',points:modern?'−2':'−1'},
         ]}/>}
         {awarenessRules&&<>
-          <ScoreTable title="Murder attempts" rows={[
+          <ScoreTable title="Murder attempts" rows={targetedAwareness?[
+            {label:'Correctly name at least one attacker, with no wrong names',points:'+1'},
+            {label:'Include a wrong attacker',points:'−1'},
+            {label:'Choose Nobody when someone did the task on you',points:'−1'},
+            {label:'Correctly choose Nobody',points:'0'},
+          ]:[
             {label:'Correctly answer Yes',points:'+1'},
             {label:'Answer incorrectly',points:'−1'},
             {label:'Correctly answer No',points:'0'},
           ]}/>
+          {targetedAwareness&&<p>Choose from the people you accused. Naming one real attacker is enough, but every name you select must have completed the task on you. The bonus is awarded once.</p>}
           {twoPlayer&&<p>Choosing No killer this round skips this question, with no extra points or penalties.</p>}
         </>}
         {!twoPlayer&&<ScoreTable title="Other penalties" rows={[

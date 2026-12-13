@@ -6,7 +6,7 @@ const now=1000000;
 function game(count=8){
   const g=makeGame('ABC234','Awareness',{id:'p0',name:'Alice'},now);
   for(let i=1;i<count;i++)addPlayer(g,{id:`p${i}`,name:`Player ${i}`});
-  startRound(g,now,n=>n-1);openVoting(g);return g;
+  startRound(g,now,n=>n-1);g.roundRulesVersion=10;openVoting(g);return g;
 }
 const report=(g,id,target,performed=true)=>applyAction(g,id,{type:'ballot',target,...(target?{performed}:{})},now);
 const accuse=(g,id,target,suspectedAttempt)=>applyAction(g,id,{type:'ballot',target,suspectedAttempt},now);
@@ -23,7 +23,7 @@ for(const mode of ['confirmed','failed attempt','name only','no attempt'])for(co
     accuse(g,'p3',caught?'p2':'p0',false);accuse(g,'p4',caught?'p2':'p0',false);
     finishRound(g,now);
     const points=answer?(completed?1:-1):(completed?-1:0),p=result(g,'p2');
-    assert.equal(g.results.rulesVersion,ROUND_RULES_VERSION);
+    assert.equal(g.results.rulesVersion,10);
     assert.deepEqual(p.awareness,{answer,taskCompleted:completed,points});
     assert.equal(p.delta,(correct?3:-2)-(caught?1:0)+points);assert.equal(p.score,p.delta);
     assert.equal(p.murdered,mode==='confirmed');assert.equal(p.caught,caught);
@@ -99,5 +99,5 @@ for(const version of [1,2,3])for(const phase of ['playing','voting'])test(`saved
   const saved=structuredClone(g.results),scores=g.players.map(p=>p.score);
   nextRound(g,now+5000,n=>n-1);assert.equal(g.roundRulesVersion,ROUND_RULES_VERSION);assert.deepEqual(g.history[0],saved);assert.deepEqual(g.players.map(p=>p.score),scores);
   openVoting(g);const innocent=g.active.find(id=>g.roles[id]==='faithful'),killer=g.active.find(id=>g.roles[id]==='traitor');
-  assert.throws(()=>applyAction(g,innocent,{type:'ballot',target:killer},now+5000),/Choose Yes or No/);
+  assert.throws(()=>applyAction(g,innocent,{type:'ballot',target:killer},now+5000),/Choose/);
 });

@@ -218,7 +218,7 @@ test('murdered players get a named attacker and awareness outcome without implyi
   for(const noticed of [true,false]){
     const g=storyGame(3);storyReport(g,'p0','p1');storyVote(g,'p1','p2',noticed);
     const r=storyResults(g);scenarios.push(r);
-    assert.equal(personalResult(storyPlayer(r,'p1'),r),`You were murdered by Alice. You ${noticed?'spotted':'did not spot'} the attempt on your life.`);
+    assert.equal(personalResult(storyPlayer(r,'p1'),r),`You were murdered by Alice. ${noticed?'Your suspected attackers included an incorrect name.':'You did not spot the attempt on your life.'}`);
     assert.doesNotMatch(personalResult(storyPlayer(r,'p1'),r),/identified Alice|suspected Alice/);
   }
 });
@@ -237,7 +237,7 @@ test('names are displayed verbatim, including apostrophes, without rewriting rol
 test('another player’s result names them while the viewer’s own result stays personal',()=>{
   const g=storyGame();storyReport(g,'p0','p2',true);storyReport(g,'p1','p2',false);storyVote(g,'p3','p0');
   const r=storyResults(g),murderer=storyPlayer(r,'p0'),accomplice=storyPlayer(r,'p1'),voter=storyPlayer(r,'p3');
-  assert.equal(resultOutcome(murderer,r,'p7'),'Alice murdered Ben, but Alice was caught.');
+  assert.equal(resultOutcome(murderer,r,'p7'),'Alice murdered Ben, but they were caught.');
   assert.equal(resultOutcome(accomplice,r,'p7'),'Jamie helped with the murder of Ben. Alice completed the task. Jamie received no votes. Alice was caught.');
   assert.equal(resultOutcome(voter,r,'p7'),'Charlie correctly identified Alice as a Killer. Alice was caught.');
   assert.equal(resultOutcome(murderer,r,murderer.id),resultOutcome(murderer,r));
@@ -248,7 +248,7 @@ test('other-player awareness details and point labels never address the viewer',
   const r=storyResults(g),ben=storyPlayer(r,'p2'),charlie=storyPlayer(r,'p3');
   assert.deepEqual(resultDetails(ben,r,'p7'),['0 votes received']);
   assert.ok(scoreBreakdown(ben,r,'p7').some(line=>line.text==='Correctly recognised that nobody tried to murder them'));
-  assert.ok(scoreBreakdown(charlie,r,'p7').some(line=>line.text==='Suspected an attempt, but nobody completed the task on Charlie'));
+  assert.ok(scoreBreakdown(charlie,r,'p7').some(line=>line.text==='Incorrectly identified Alice as an attacker'));
   assert.deepEqual(resultDetails(ben,r,ben.id),['0 votes received']);
   assert.ok(scoreBreakdown(ben,r,ben.id).some(line=>line.text==='Correctly recognised that nobody tried to murder them'));
 });
