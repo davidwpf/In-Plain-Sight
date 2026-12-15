@@ -1,3 +1,4 @@
+import {startConfirmedRound} from './confirmed-round.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {makeGame,addPlayer,applyAction,publicView} from '../lib/game/engine.mjs';
@@ -8,6 +9,7 @@ function game(phase='lobby'){
   addPlayer(g,{id:'b',name:'Ben',loginHash:'ben-code',tokenHashes:['ben-token']});
   addPlayer(g,{id:'c',name:'Charlie'});
   if(phase!=='lobby')applyAction(g,'a',{type:'start',round:g.round,expectedFinalRound:g.finalRound??null,asFinal:false},now,n=>n-1);
+  if(phase!=='lobby')g.roundRulesVersion=11;
   if(['voting','results'].includes(phase))applyAction(g,'a',{type:'roundtable'},now);
   if(phase==='results')applyAction(g,'a',{type:'finishVoting'},now);
   return g;
@@ -44,7 +46,7 @@ test('the new admin can manage every phase using their existing player identity'
   applyAction(g,'b',{type:'start',round:g.round,expectedFinalRound:g.finalRound??null,asFinal:false},now,n=>n-1);assert.deepEqual(g.active,['b','c']);
   applyAction(g,'b',{type:'pause'},now);applyAction(g,'b',{type:'resume'},now);
   applyAction(g,'b',{type:'roundtable'},now);applyAction(g,'b',{type:'finishVoting'},now);
-  applyAction(g,'b',{type:'nextRound',round:g.round,expectedFinalRound:g.finalRound??null,asFinal:false},now,n=>n-1);assert.equal(g.round,2);
+  startConfirmedRound(g,'b',{type:'nextRound',round:g.round,expectedFinalRound:g.finalRound??null,asFinal:false},now,n=>n-1);assert.equal(g.round,2);
   applyAction(g,'b',{type:'end'},now);assert.equal(g.phase,'ended');
 });
 

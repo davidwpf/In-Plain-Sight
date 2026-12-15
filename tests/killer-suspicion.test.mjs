@@ -4,7 +4,7 @@ import {makeGame,addPlayer,startRound,openVoting,applyAction,finishRound,publicV
 import {scoreBreakdown,resultOutcome} from '../lib/game/presentation.mjs';
 
 const now=1800000000000;
-function game(count=8,version=ROUND_RULES_VERSION){
+function game(count=8,version=11){
   const g=makeGame('ABC234','Suspected Killers',{id:'p0',name:'Alex'},now);
   for(let i=1;i<count;i++)addPlayer(g,{id:`p${i}`,name:`Player ${i}`});
   startRound(g,now,n=>n-1);g.roundRulesVersion=version;openVoting(g);return g;

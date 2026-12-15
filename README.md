@@ -30,7 +30,7 @@ The default round length stays at 60 minutes, chosen before players join. The ro
 
 The actual two-player killer count is hidden in `publicView`, including for waiting players and the Game Master, until that round's results. Both roles' private information remains separate. `roundMode` safely identifies the rule set; `traitorCount` is null while an unrevealed two-player round is in progress. `nextTraitorCount` is null for two ready players because the next count has not been drawn. Ending an unfinished round does not disclose its hidden count.
 
-Innocents can accuse the other player or choose **No killer this round**. Correctly naming the killer earns +3; correctly choosing No killer earns +2; either wrong choice earns -1; missing the ballot costs -2. There is no most-accusations penalty for Innocents in two-player rounds. The attacker question lets them name the other player or choose Nobody tried to murder me, adding +1 for a correctly identified completed task, -1 for a wrong name or missed attempt, or 0 for correctly choosing Nobody. Choosing No killer skips that question and adds no awareness bonus or penalty. A No killer vote is an explicit submitted accusation ballot with a null target, not a missing vote. It counts towards the halfway timer and a successful killer's +2 escape bonus. Killer task/report and scoring rules stay the same: a solo killer naming a victim confirms carrying out the task.
+Either correct verdict earns +3, a wrong verdict costs 1 and a missed ballot costs 2. Choosing No killer skips the attacker question. A completed and reported solo task earns +3, plus 1 if the Innocent chose No killer. There is no most-accusations penalty for a two-player Innocent.
 
 New arrivals wait until the next deal. Sit-outs and **Leave game** also affect the next deal; neither changes existing roles or ballots mid-round. Leave marks only that player as left and not ready, preserves their name, code and scores, and returns the device to the entrance screen. Signing back in marks them as present but does not automatically make them ready: choose **Play next round** to return. Switching player does not mark anyone as sitting out. If fewer than two players are ready, results stay visible and the next round cannot start until at least two are ready.
 
@@ -102,63 +102,27 @@ Discarding subtracts each saved signed round delta exactly once, including all b
 
 Only innocent accusations count. “Caught” means the highest accusation total across the whole group, including ties and requiring at least one accusation. Killer reports are never accusations.
 
-### Innocent scoring with one Killer (and two-player rounds)
+### Innocents
 
-| Outcome | Points |
-| --- | ---: |
-| Correctly accuse any killer | +3 |
-| Accuse an innocent | -1 |
-| Miss the vote | -2 |
-| Receive the most accusations | -1 extra, once |
+One accusation earns +3 if correct or −1 if wrong. With several accusations, one, two or three correctly identified Killers earn +3, +4 or +5 in total. Deduct 2 for each wrong name on a multiple accusation. Missing the vote costs 2. In groups of three or more, the Innocents tied for most votes each lose 1 extra point. Being murdered has no separate penalty.
 
-Being murdered does not prevent voting. There is no automatic murder penalty; the separate awareness question below scores whether the player noticed a completed task. The most-accusations penalty adds to the vote score: a correct vote becomes +2, a wrong vote becomes -2 and a missed vote becomes -3. With no accusations, nobody gets this penalty. Correctly accusing a Killer and spotting an attempt earns +4 before any most-accusations penalty.
+The attacker question adds 1 per correctly selected performer and deducts 1 per wrong selection. Only accused people are eligible. A matching report without personal completion does not qualify. Choosing nobody earns 0 if correct and −1 if any task was completed on the voter, even if the overall murder failed. The attempts spotted award counts correct names independently of deductions.
 
-### Spotting a murder attempt
+### Killers in groups of three or more
 
-Innocents answer **Who do you think tried to murder you this round?** after choosing their suspects. They can select one or more of those accused players, or the exclusive **Nobody tried to murder me** option.
-
-| Answer and outcome | Points |
-| --- | ---: |
-| At least one named attacker, and every selected name completed the task on you | +1 |
-| Include any name who did not complete the task on you | -1 |
-| Choose Nobody, but someone completed the task on you | -1 |
-| Correctly choose Nobody | 0 |
-
-Naming one actual attacker is enough; identifying every attacker is not required. Adding a wrong name loses 1 point even when another selected name is correct. An unrelated attack cannot earn a bonus. A completed task is established by an active Killer’s final report naming the player with `performed: true`. Confirmed murders and failed attempts both count without needing a majority. A matching accomplice who did not perform the task is not an attacker. Naming someone without performing the task does not count. Nobody loses 1 point when any attack happened, including one by an unaccused Killer.
-
-The answer adds only one bonus or penalty to the accusation score and any most-accusations penalty. A missing ballot receives only the existing -2 missed-vote penalty. No killer this round skips the question with no extra points or penalty. Only the submitting player can see their answer before results. The server validates that names are distinct and drawn from the accusations without consulting roles or reports, so validation cannot reveal a Killer. The locked ballot and results preserve the chosen, matching and incorrect attacker IDs across reconnects. Awards count only correct answers. Versions 4–10 retain their previous Yes/No scoring and saved history.
-
-### Killer scoring
-
-Only reporters naming the confirmed victim qualify for confirmed-murder scoring. At least one of those reporters must say they personally completed the task. If nobody did, there is no confirmed murder. A completed task on a minority target cannot validate the majority target.
-
-| Confirmed murder outcome | Personally completed the task | Accomplice |
+| Confirmed victim reported | Did the task | Accomplice |
 | --- | ---: | ---: |
-| No votes against you, no Killer caught, and at least one Innocent vote submitted | +6 | +2 |
-| No votes against you, but another Killer is caught | +4 | 0 |
-| Suspected, but not caught | +4 | 0 |
-| Caught, including a tie for the most votes | +1 | -1 |
-| No innocent votes submitted | +4 | 0 |
+| No votes against you, no Killer caught, at least one Innocent voted | +6 | +3 |
+| No votes against you, a teammate caught | +4 | +2 |
+| Suspected below the highest vote total | +3 | +1 |
+| Caught, including a tie | +1 | −1 |
+| No Innocents voted | +4 | +1 |
 
-Only Innocent accusations count. A player is caught with the most positive votes across all participants, including ties. A Killer is suspected when at least one Innocent accuses them but someone else receives more votes. Caught takes priority over suspected. Suspected scoring takes priority even if the leading player is an Innocent and no Killer is caught.
+An unsuccessful report earns 0 if uncaught or −2 if caught. Missing a report costs 2. Buying a teammate reveal costs 2 once. Doing the task on another Killer costs that performer 2 extra points. The target has no penalty. Two-player task rewards are described above. Completed and underway rounds retain their saved rules.
 
-The totals include a +2 team bonus only when the player receives no accusations, no Killer is caught, and at least one Innocent vote was submitted. A two-player No killer vote counts as a submitted vote. An unnoticed Killer still qualifies if a teammate is suspected but nobody is caught. No Innocent votes means no escape bonus. Each matching performer earns their own full murderer score; points are not divided. A caught murderer scores more than an escaped accomplice for the same murder.
+### Next-round attendance
 
-### Other killer outcomes
-
-| Outcome | Points |
-| --- | ---: |
-| No confirmed murder credited to their report; not caught, even if suspected | 0 |
-| No confirmed murder credited to their report; caught | -2 |
-| Misses the report | -2, with no additional caught penalty |
-| Personally completes the task on another killer | -2 extra |
-| Is a killer targeted by another killer who completed the task | -1 extra, once per round |
-
-A minority report, failed attempt or explicit No murder uses no-confirmed-murder scoring. No murder is a valid submission; a missing report incurs the base -2 penalty. The separate -1 penalty for being targeted by a killer can still apply. Attempt and victim blurbs name only those who said they actually performed the task. Results reveal each killer’s report and Yes/No claim after voting, and distinguish murderers from accomplices.
-
-The mistaken-attack penalties require an actual attacker’s Yes claim. A report naming a killer without completing the task adds no penalty for the reporter or target. Each actual attacker loses 2 extra points; the killer target loses only 1 extra point per round, even with several attackers. No majority is needed for these penalties. They add to other scoring: an escaped mistaken attacker scores -2, a caught mistaken attacker scores -4, and a successful murderer mistakenly targeted by a teammate can score +5 instead of +6. Innocent targets use the awareness scoring above; being targeted is not itself an automatic extra penalty.
-
-Rules are saved per round (`roundRulesVersion: 11`). Version 11 ties the murder-attempt bonus to explicitly named attackers from the player’s accusations. Version 10 raises a successful suspected murderer from +2 to +4 and adds a private, two-point reveal of the other Killers. Version 9 adds optional multiple accusations and per-round Killer choices, as described below. Version 8 changes a correct Innocent accusation from +4 to +3 in both group and two-player rounds. All other scores stay the same. Version 7 introduces suspected-Killer scoring and the -1 score for a caught accomplice in a successful murder. Version 6 skips the awareness question for No killer votes; version 5 adds two-player rounds; version 4 adds the Innocent awareness question; version 3 adds mistaken-attack penalties; version 2 introduces the performer/accomplice ballot. Games already playing or voting finish their current round under its saved rules, without reopening locked ballots. Their next deal uses the latest scoring. Version 7 and earlier rounds retain the +4 correct-accusation score. Completed histories and recorded scores remain unchanged. Version 5 rounds retain awareness answers already locked with No killer ballots. Unsubmitted No killer ballots can omit the answer and receive no awareness score. Version 4 rounds retain their group rules and awareness scoring. Version 3 rounds retain their ballot and scoring without the awareness question. Version 2 rounds keep the performer/accomplice ballot without mistaken-attack penalties; version 1 keeps the original ballot and scoring. The Game storage schema stays at version 2.
+After results, the Game Master opens a two-minute check. Each player can confirm or sit out, including late arrivals. Missing the check means sitting out for that round. Closing early or reaching the deadline locks the list without dealing. Reopening preserves existing replies. With at least two confirmed players the Game Master chooses Start or Start as final round. Players can finish the game without another check.
 
 ## Editable phrases and tasks
 

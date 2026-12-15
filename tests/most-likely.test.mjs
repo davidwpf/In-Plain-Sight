@@ -1,3 +1,4 @@
+import {startConfirmedRound} from './confirmed-round.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {makeGame,addPlayer,startRound,openVoting,finishRound,applyAction,publicView,tick,VOTE_MS} from '../lib/game/engine.mjs';
@@ -18,7 +19,7 @@ const answer=(g,id,target=killers(g).find(other=>other!==id)??g.active.find(othe
 function nextRound(g,rng=fixed){
   if(g.phase==='playing')openVoting(g);
   if(g.phase==='voting')finishRound(g,now);
-  applyAction(g,g.adminId,{type:'nextRound',round:g.round,expectedFinalRound:g.finalRound??null,asFinal:false},now,rng);
+  startConfirmedRound(g,g.adminId,{type:'nextRound',round:g.round,expectedFinalRound:g.finalRound??null,asFinal:false},now,rng);
 }
 function rejectWithoutChange(g,id,action,pattern){
   const before=clone(g);assert.throws(()=>applyAction(g,id,action,now,fixed),pattern);assert.deepEqual(g,before);

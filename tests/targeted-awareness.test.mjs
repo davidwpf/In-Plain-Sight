@@ -7,7 +7,7 @@ const now=1800000000000;
 function game(count=9,killers){
  const g=makeGame('ABC234','Named attackers',{id:'p0',name:'Alice'},now);
  for(let i=1;i<count;i++)addPlayer(g,{id:`p${i}`,name:['Alice','Ben','Charlie','Sam','Grace','Jamie','Isla','Harper','Robin'][i]??`Player ${i}`});
- startRound(g,now,n=>n-1,killers);openVoting(g);return g;
+ startRound(g,now,n=>n-1,killers);g.roundRulesVersion=11;openVoting(g);return g;
 }
 const vote=(g,id,targets,attackers)=>applyAction(g,id,{type:'ballot',round:g.round,...(g.traitorCount>1?{targets}:{target:targets[0]??null}),suspectedAttackerIds:attackers},now);
 const report=(g,id,target,performed=true)=>applyAction(g,id,{type:'ballot',round:g.round,target,performed:target?performed:false},now);

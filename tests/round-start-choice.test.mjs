@@ -5,7 +5,7 @@ const now=1800000000000;
 function game(n=3){const g=makeGame('ABC234','Start choice',{id:'p0',name:'Alex'},now);for(let i=1;i<n;i++)addPlayer(g,{id:`p${i}`,name:`Player ${i}`});return g;}
 const choice=(g,asFinal)=>({type:g.round?'nextRound':'start',round:g.round,expectedFinalRound:g.finalRound??null,asFinal});
 const start=(g,final=false)=>applyAction(g,'p0',choice(g,final),now+10,n=>n-1);
-const complete=g=>{applyAction(g,'p0',{type:'roundtable'},now+20);applyAction(g,'p0',{type:'finishVoting'},now+21);};
+const complete=g=>{g.roundRulesVersion=11;applyAction(g,'p0',{type:'roundtable'},now+20);applyAction(g,'p0',{type:'finishVoting'},now+21);};
 const snapshot=g=>JSON.parse(JSON.stringify(g));
 for(const phase of ['lobby','results'])for(const savedPlan of [false,true])test(`an older direct start cannot bypass confirmation in ${phase}, saved plan ${savedPlan}`,()=>{
  const g=game();if(phase==='results'){start(g);complete(g);}if(savedPlan)g.finalRound=g.round+1;

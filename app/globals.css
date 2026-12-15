@@ -621,3 +621,7 @@ input::placeholder{color:#777}
 .attacker-option.selected{background:#111;color:#fff;border-color:#111}
 .attacker-option.selected input{accent-color:#fff}
 .attacker-option:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:3px}
+
+.attendance-panel { margin-top: 1rem; padding: 1.25rem; overflow-wrap: anywhere; }
+.attendance-panel p { margin: .75rem 0; }
+.attendance-buttons { display: flex; gap: .5rem; flex-wrap: wrap; }

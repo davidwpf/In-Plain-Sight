@@ -6,7 +6,7 @@ function completed(){
  const g=makeGame('ABC234','Manual rounds',{id:'admin',name:'Alex'},now,90);
  addPlayer(g,{id:'sam',name:'Sam'});addPlayer(g,{id:'jo',name:'Jo'});
  applyAction(g,'admin',{type:'start',round:g.round,expectedFinalRound:g.finalRound??null,asFinal:false},now,()=>0);
- applyAction(g,'admin',{type:'roundtable'},now+1000);
+ g.roundRulesVersion=11;applyAction(g,'admin',{type:'roundtable'},now+1000);
  applyAction(g,'admin',{type:'finishVoting'},now+2000);
  return g;
 }
@@ -26,7 +26,7 @@ test('only an admin can start the next round and requests must name the complete
 test('duplicate and stale start requests cannot deal twice or skip future results',()=>{
  const g=completed(),action={type:'nextRound',round:1,expectedFinalRound:null,asFinal:false};applyAction(g,'admin',action,now+day,()=>0);const deadline=g.deadline;
  assert.throws(()=>applyAction(g,'admin',action,now+day+1),/after the results/);assert.equal(g.round,2);assert.equal(g.deadline,deadline);
- applyAction(g,'admin',{type:'roundtable'},now+day+2);applyAction(g,'admin',{type:'finishVoting'},now+day+3);const saved=structuredClone(g);
+ g.roundRulesVersion=11;applyAction(g,'admin',{type:'roundtable'},now+day+2);applyAction(g,'admin',{type:'finishVoting'},now+day+3);const saved=structuredClone(g);
  assert.throws(()=>applyAction(g,'admin',action,now+day+4),/moved on/);assert.deepEqual(g,saved);
 });
 test('readiness changes during the discussion apply when the admin starts',()=>{

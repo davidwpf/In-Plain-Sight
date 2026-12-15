@@ -29,7 +29,7 @@ function storyGame(count=8,{innocentPair=false,legacy=false}={}){
   const g=makeGame('ABC234','Results test',{id:'p0',name:'Alice'},storyNow);
   const names=['Alice','Jamie','Ben','Charlie','Robin','Sam','Grace','Noah','Isla','Alex'];
   for(let i=1;i<count;i++)addPlayer(g,{id:`p${i}`,name:names[i]});
-  startRound(g,storyNow,innocentPair?()=>0:n=>n-1);
+  startRound(g,storyNow,innocentPair?()=>0:n=>n-1);g.roundRulesVersion=11;
   if(legacy)g.roundRulesVersion=1;
   openVoting(g);return g;
 }

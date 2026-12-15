@@ -1,7 +1,8 @@
+import {startConfirmedRound} from './confirmed-round.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {makeGame,addPlayer,startRound,openVoting,finishRound,tick,drawTraitors,traitorWeights,traitorCountFor,applyAction,publicView} from '../lib/game/engine.mjs';
-const nextRound=(g,at,rng)=>applyAction(g,g.adminId,{type:'nextRound',round:g.round,expectedFinalRound:g.finalRound??null,asFinal:false},at,rng);
+const nextRound=(g,at,rng)=>startConfirmedRound(g,g.adminId,{type:'nextRound',round:g.round,expectedFinalRound:g.finalRound??null,asFinal:false},at,rng);
 const base=1000000;
 function lobby(count){
   const g=makeGame('ABC234','Random roles',{id:'p0',name:'Player 0'},base);

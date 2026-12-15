@@ -1,10 +1,11 @@
+import {startConfirmedRound} from './confirmed-round.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {makeGame,addPlayer,applyAction,publicView,maximumKillerCount} from '../lib/game/engine.mjs';
 const now=1800000000000;
 function lobby(count){const g=makeGame('ABC234','Round choices',{id:'p0',name:'Alex'},now);for(let i=1;i<count;i++)addPlayer(g,{id:`p${i}`,name:`Player ${i}`});return g;}
 const action=(g,killerCount)=>({type:g.phase==='lobby'?'start':'nextRound',round:g.round,expectedFinalRound:g.finalRound??null,asFinal:false,readyIds:g.players.filter(p=>p.nextActive).map(p=>p.id),...(killerCount!==undefined?{killerCount}:{})});
-const start=(g,killerCount)=>applyAction(g,g.adminId,action(g,killerCount),now,n=>n-1);
+const start=(g,killerCount)=>startConfirmedRound(g,g.adminId,action(g,killerCount),now,n=>n-1);
 const complete=g=>{applyAction(g,g.adminId,{type:'roundtable'},now);applyAction(g,g.adminId,{type:'finishVoting'},now);};
 for(let count=3;count<=30;count++)for(let choice=1;choice<=(count<6?1:count<9?2:3);choice++)test(`${count} ready players can start with ${choice} Killer(s)`,()=>{
  const g=lobby(count);start(g,choice);

@@ -6,7 +6,7 @@ const now=1800000000000;
 function game(count=3){const g=makeGame('ABC234','The finish',{id:'p0',name:'Alex'},now);for(let i=1;i<count;i++)addPlayer(g,{id:`p${i}`,name:`Player ${i}`});return g;}
 const mark=(g,enabled=true,id='p0',at=now+1)=>applyAction(g,id,{type:'setFinalRound',round:g.round,expectedFinalRound:g.finalRound??null,enabled},at);
 const start=g=>applyAction(g,'p0',{type:g.round?'nextRound':'start',round:g.round,expectedFinalRound:g.finalRound??null,asFinal:g.finalRound===g.round+1||g.finalRound===g.round&&g.results?.review?.status==='discarded'},now+10,n=>n-1);
-const complete=g=>{applyAction(g,'p0',{type:'roundtable'},now+20);applyAction(g,'p0',{type:'finishVoting'},now+21);};
+const complete=g=>{g.roundRulesVersion=11;applyAction(g,'p0',{type:'roundtable'},now+20);applyAction(g,'p0',{type:'finishVoting'},now+21);};
 const restore=g=>JSON.parse(JSON.stringify(g));
 
 test('the admin can mark the first round as final before anyone joins',()=>{

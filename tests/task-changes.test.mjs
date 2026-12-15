@@ -1,3 +1,4 @@
+import {startConfirmedRound} from './confirmed-round.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {makeGame,addPlayer,startRound,openVoting,finishRound,applyAction,publicView,CONTENT,MAX_MISSION_CHANGES} from '../lib/game/engine.mjs';
@@ -10,7 +11,7 @@ function fixture(count=3,rng=n=>n-1){
 const killer=g=>g.active.find(id=>g.roles[id]==='traitor');
 const change=g=>({type:'changeMission',round:g.round,missionId:g.mission.id});
 const replace=g=>applyAction(g,killer(g),change(g),now,()=>0);
-function nextRound(g,rng=n=>n-1){openVoting(g);finishRound(g,now);applyAction(g,g.adminId,{type:'nextRound',round:g.round,expectedFinalRound:g.finalRound??null,asFinal:false},now,rng);}
+function nextRound(g,rng=n=>n-1){openVoting(g);finishRound(g,now);startConfirmedRound(g,g.adminId,{type:'nextRound',round:g.round,expectedFinalRound:g.finalRound??null,asFinal:false},now,rng);}
 
 test('the editable library uses distinct task IDs, instructions and supported metadata',()=>{
   for(const key of ['recognition','murders']){
@@ -129,6 +130,6 @@ test('the final task is saved as the murder method, while scoring and roles are 
   assert.equal(g.results.murderedId,victim);assert.deepEqual(g.results.murderMethod,method);
   assert.equal(g.results.players.find(p=>p.id===id).delta,1);
   assert.equal(g.results.players.find(p=>p.id===victim).delta,4);
-  applyAction(g,g.adminId,{type:'nextRound',round:g.round,expectedFinalRound:g.finalRound??null,asFinal:false},now,n=>n-1);replace(g);
+  startConfirmedRound(g,g.adminId,{type:'nextRound',round:g.round,expectedFinalRound:g.finalRound??null,asFinal:false},now,n=>n-1);replace(g);
   assert.deepEqual(g.history[0].murderMethod,method);
 });

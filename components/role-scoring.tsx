@@ -104,3 +104,40 @@ export function RoleScoring({killer,solo,twoPlayer,modern,suspicionRules,suspect
     </div>
   </details>;
 }
+
+export function CurrentScores({killer,twoPlayer=false,solo=false,limit=3,allModes=false}:{killer:boolean;twoPlayer?:boolean;solo?:boolean;limit?:number;allModes?:boolean}){
+  if(!killer)return <>
+    <ScoreTable title="Accusations" rows={[
+      {label:'Name one person: correct / wrong',points:'+3 / −1'},
+      ...(limit>1?[{label:'Name several: find one, two or three Killers',points:'+3 / +4 / +5'},{label:'Each wrong name on a multiple accusation',points:'−2'}]:[]),
+      ...(twoPlayer||allModes?[{label:'Two players: choose No killer, correct / wrong',points:'+3 / −1'}]:[]),
+      {label:'Miss your vote',points:'−2'},
+      ...(!twoPlayer?[{label:'Most votes against you, including ties (3+ players)',points:'−1'}]:[]),
+    ]}/>
+    <ScoreTable title="Murder attempts" rows={[
+      {label:'Each named suspect who did the task on you',points:'+1'},
+      {label:'Each named suspect who did not',points:'−1'},
+      {label:'Choose nobody when someone did the task on you',points:'−1'},
+      {label:'Correctly choose nobody',points:'0'},
+    ]}/>
+    <p>Choose from the people you accused. Count the people who personally did the task, even if the murder failed. Missing another attacker costs nothing when you name someone.</p>
+  </>;
+  return <>
+    {(!twoPlayer||allModes)&&<><table className="role-score-table killer-score-table"><caption>Successful murder{allModes?' (3+ players)':''}</caption>
+      <thead><tr><th>Court outcome</th><th>You did the task</th>{!solo&&<th>Accomplice</th>}</tr></thead>
+      <tbody>{[
+        ['No votes against you, no Killer caught, at least one Innocent voted','+6','+3'],
+        ...(!solo?[['No votes against you, another Killer caught','+4','+2']]:[]),
+        ['You received votes, but someone received more','+3','+1'],
+        ['You were caught, including a tie for most votes','+1','−1'],
+        ['No Innocents voted','+4','+1'],
+      ].map(([label,did,helped])=><tr key={label}><th scope="row">{label}</th><td>{did}</td>{!solo&&<td>{helped}</td>}</tr>)}</tbody></table>
+      <p>These totals apply to each Killer who reports the confirmed victim. An accomplice reported that person but did not personally complete the task.</p></>}
+    {(twoPlayer||allModes)&&<p><b>Two players:</b> complete and report the task for +3. Earn 1 more if the Innocent voted No killer.</p>}
+    <ScoreTable title="Other outcomes" rows={[
+      {label:'No successful murder: uncaught / caught',points:'0 / −2'},
+      {label:'Miss your report, even if caught',points:'−2'},
+      ...(!solo?[{label:'Buy the teammate reveal (once)',points:'−2 extra'},{label:'Personally do the task on another Killer',points:'−2 extra'}]:[]),
+    ]}/>
+  </>;
+}

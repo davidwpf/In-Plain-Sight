@@ -1,3 +1,4 @@
+import {startConfirmedRound} from './confirmed-round.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {makeGame,addPlayer,startRound,applyAction,publicView,openVoting,finishRound,CONTENT,tick} from '../lib/game/engine.mjs';
@@ -11,7 +12,7 @@ const ask=(g,id=team(g)[0])=>applyAction(g,id,askAction(g),now,()=>{throw new Er
 const answer=(g,id,accept=true)=>applyAction(g,id,replyAction(g,accept),now,n=>n-1);
 function agree(g,requester=team(g)[0]){ask(g,requester);for(const id of team(g).filter(id=>id!==requester))answer(g,id);}
 const snapshot=g=>JSON.parse(JSON.stringify(g));
-function next(g,count=team(g).length){openVoting(g);finishRound(g,now);applyAction(g,g.adminId,{type:'nextRound',round:g.round,expectedFinalRound:g.finalRound??null,asFinal:false},now,n=>n-1);assert.equal(team(g).length,count);}
+function next(g,count=team(g).length){openVoting(g);finishRound(g,now);startConfirmedRound(g,g.adminId,{type:'nextRound',round:g.round,expectedFinalRound:g.finalRound??null,asFinal:false},now,n=>n-1);assert.equal(team(g).length,count);}
 
 for(const count of [6,10,30])test(`${count} players: all Killers must accept before the shared task changes`,()=>{
  const g=game(count),ids=team(g),old=snapshot(g.mission),fixed=snapshot({roles:g.roles,players:g.players,deadline:g.deadline,signal:g.signal,history:g.history});
@@ -147,6 +148,6 @@ test('accepted task changes leave scoring unchanged and preserve the final metho
  const g=game(),ids=team(g),victim=innocent(g);agree(g);const method=snapshot(g.mission);openVoting(g);
  for(const [index,id] of ids.entries())applyAction(g,id,{type:'ballot',target:victim,performed:index===0},now);
  applyAction(g,victim,{type:'ballot',target:ids[0],suspectedAttempt:true},now);finishRound(g,now);
- assert.equal(g.results.murderedId,victim);assert.deepEqual(g.results.murderMethod,method);assert.equal(g.results.players.find(p=>p.id===ids[0]).delta,1);assert.equal(g.results.players.find(p=>p.id===ids[1]).delta,0);assert.equal(g.results.players.find(p=>p.id===victim).delta,4);
- assert.ok(!JSON.stringify(g.history).includes('missionChangeRequest'));const saved=snapshot(g.history);applyAction(g,g.adminId,{type:'nextRound',round:1,expectedFinalRound:null,asFinal:false},now,n=>n-1);agree(g);assert.deepEqual(g.history,saved);
+ assert.equal(g.results.murderedId,victim);assert.deepEqual(g.results.murderMethod,method);assert.equal(g.results.players.find(p=>p.id===ids[0]).delta,1);assert.equal(g.results.players.find(p=>p.id===ids[1]).delta,2);assert.equal(g.results.players.find(p=>p.id===victim).delta,4);
+ assert.ok(!JSON.stringify(g.history).includes('missionChangeRequest'));const saved=snapshot(g.history);startConfirmedRound(g,g.adminId,{type:'nextRound',round:1,expectedFinalRound:null,asFinal:false},now,n=>n-1);agree(g);assert.deepEqual(g.history,saved);
 });

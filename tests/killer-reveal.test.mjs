@@ -1,3 +1,4 @@
+import {startConfirmedRound} from './confirmed-round.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {makeGame,addPlayer,startRound,openVoting,finishRound,applyAction,publicView,tick,KILLER_REVEAL_COST,ROUND_RULES_VERSION} from '../lib/game/engine.mjs';
@@ -103,7 +104,7 @@ test('a discarded round refunds the complete saved score, including the reveal c
 });
 test('new rounds reset purchases and names while preserving completed scores and history',()=>{
  const g=game();reveal(g);successful(g,true,'clean');const saved=structuredClone(g.results);
- applyAction(g,'p0',{type:'nextRound',round:1,expectedFinalRound:null,asFinal:false},now,n=>n-1);
+ startConfirmedRound(g,'p0',{type:'nextRound',round:1,expectedFinalRound:null,asFinal:false},now,n=>n-1);
  assert.deepEqual(g.killerReveals,{});assert.deepEqual(g.history[0],saved);assert.equal(g.players[0].score,4);
  for(const id of g.active){const v=publicView(g,id,now);if(v.secret.killerReveal){assert.equal(v.secret.killerReveal.used,false);assert.deepEqual(v.secret.killerReveal.others,[]);}}
  assert.throws(()=>reveal(g,'p0',1));
@@ -117,9 +118,9 @@ test('joining, leaving next round and changing the task do not reset or widen a 
  applyAction(g,'p1',{type:'respondMissionChange',round:1,missionId:g.mission.id,requestId:g.missionChangeRequest.id,accept:true},now);
  assert.equal(publicView(g,'p0',now).secret.killerReveal.used,true);assert.equal(g.players[0].score,0);
 });
-for(const version of [7,8,9,ROUND_RULES_VERSION])test(`saved rules version ${version} uses its own suspicion score`,()=>{
+for(const version of [7,8,9,11,ROUND_RULES_VERSION])test(`saved rules version ${version} uses its own suspicion score`,()=>{
  const g=game();g.roundRulesVersion=version;successful(g,true,'suspected');
- assert.equal(result(g).delta,version>=10?4:2);
+ assert.equal(result(g).delta,version>=12?3:version>=10?4:2);
  if(version<10){assert.equal(result(g).killerRevealCost,undefined);assert.equal(publicView(g,'p0',now).secret,null);}
 });
 for(const choice of [1,2,3])test(`a nine-player round offers the reveal according to its chosen ${choice} Killers`,()=>{
@@ -127,11 +128,11 @@ for(const choice of [1,2,3])test(`a nine-player round offers the reveal accordin
  if(choice===1){assert.equal(v.secret.killerReveal,undefined);assert.throws(()=>reveal(g));}
  else{reveal(g);assert.equal(publicView(g,'p0',now).secret.killerReveal.others.length,choice-1);}
 });
-test('mistaken-target penalties and the reveal cost stack without changing the murder reward',()=>{
+test('the buyer pays for the reveal but is not penalised for being targeted',()=>{
  const g=game(9);reveal(g);openVoting(g);
  report(g,'p0','p3',true);report(g,'p1','p3',false);report(g,'p2','p0',true);vote(g,'p4','p8');finish(g);
- assert.equal(result(g).delta,3);assert.equal(result(g).penalties.traitorTarget,-1);
- assert.equal(scoreBreakdown(result(g),g.results).reduce((sum,line)=>sum+line.points,0),3);
+ assert.equal(result(g).delta,4);assert.equal(result(g).penalties.traitorTarget,0);
+ assert.equal(scoreBreakdown(result(g),g.results).reduce((sum,line)=>sum+line.points,0),4);
 });
 test('a caught mistaken attacker still pays every distinct penalty exactly once',()=>{
  const g=game();reveal(g);openVoting(g);report(g,'p0','p1',true);report(g,'p1',null,false);vote(g,'p2','p0');finish(g);
