@@ -625,3 +625,9 @@ input::placeholder{color:#777}
 .attendance-panel { margin-top: 1rem; padding: 1.25rem; overflow-wrap: anywhere; }
 .attendance-panel p { margin: .75rem 0; }
 .attendance-buttons { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+.attendance-roster { display: grid; gap: .8rem; margin: 1rem 0; }
+.attendance-roster h3 { font: inherit; font-weight: 600; margin: 0; }
+.attendance-roster ul { list-style: none; padding: 0; margin: .25rem 0 0; }
+.attendance-roster li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; border-bottom: 1px solid #ddd; min-height: 2rem; }
+.attendance-roster button { min-height: 44px; flex-shrink: 0; }

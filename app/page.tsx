@@ -458,7 +458,11 @@ export default function Home(){
         <h2 id="check-title">{check.open?'Playing next round?':'Attendance confirmed'}</h2>
         {check.open?<><p>{timeLeft(check.deadline,gameNow)} left to answer. If you miss the check, you sit out this round.</p>
           <div className="attendance-buttons">{[true,false].map(ready=><button key={String(ready)} aria-pressed={check.myAnswer===ready} className={'button '+(check.myAnswer===ready?'primary':'secondary')} disabled={busy||v.paused||gameNow>=check.deadline} onClick={()=>attend(ready)}>{ready?'I’m playing':'Sit out this round'}</button>)}</div></>:<p>{me.nextActive?'You are playing next round.':'You are sitting out next round.'} {v.readyCount} confirmed.</p>}
-        {me.isAdmin&&<>{[true,false,null].map(answer=>{const names=players.filter((p:Any)=>!p.left&&(check.answers[p.id]??null)===answer).map((p:Any)=>p.name);return names.length?<p key={String(answer)}><b>{answer===true?'Playing':answer===false?'Sitting out':'No answer'}</b> · {names.join(', ')}</p>:null;})}
+        {me.isAdmin&&<><div className="attendance-roster">{(check.open?[true,null,false]:[true,false]).map(answer=>{
+          const group=players.filter((p:Any)=>!p.left&&(check.open?(check.answers[p.id]??null)===answer:p.nextActive===answer));
+          const label=answer===true?'Ready':answer===false?'Sitting out':'Waiting for a reply';
+          return <section key={label}><h3>{label} ({group.length})</h3>{group.length>0&&<ul>{group.map((p:Any)=><li key={p.id}><span>{p.name}</span>{answer===null&&p.id!==me.id&&<button className="text-button" aria-label={`Sit out ${p.name}`} disabled={busy||v.paused||gameNow>=check.deadline} onClick={()=>act({type:'sitOutUnanswered',...attendanceArgs,playerId:p.id})}>Sit out</button>}</li>)}</ul>}</section>;
+        })}</div>
         <button className="button secondary" disabled={busy||v.paused||reviewOpen} onClick={()=>check.open?(missing?(setClosingCheck({round:v.round,check:check.id,missing}),setModal('finishCheck')):act({type:'finishAttendance',...attendanceArgs})):openCheck()}>{check.open?'Finish check':'Reopen check'}</button></>}
       </section>}</>}
       {phase==='ended'&&<section className="ended-panel finish-panel"><GameFinish summary={v.finishSummary} me={me.id}/><div className="finish-actions"><button className="button primary full" onClick={()=>{setName(me.name);setGameName('');setPasscode('');resetRoundLength();setModal('create');}}>Create another game <ArrowRight size={16}/></button></div></section>}

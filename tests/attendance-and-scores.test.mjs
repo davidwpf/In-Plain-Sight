@@ -87,3 +87,13 @@ test('Attendance handover, leaving, early finish and fresh replies each round',(
   openVoting(g);results(g);send(g,'p1',{type:'openAttendance',check:0});
   assert.equal(publicView(g,'p0').attendance.myAnswer,null);assert.equal(publicView(g,'p1').readyCount,0);
 });
+test('only the Game Master can sit out a pending player, and their own reply takes priority',()=>{
+  const g=deal();results(g);send(g,'p0',{type:'openAttendance',check:0});
+  const action={type:'sitOutUnanswered',check:1,playerId:'p2'};
+  assert.throws(()=>send(g,'p1',action),/Game Master/);
+  send(g,'p0',action);assert.equal(publicView(g,'p2').attendance.myAnswer,false);
+  send(g,'p2',{type:'ready',check:1,ready:true});
+  assert.throws(()=>send(g,'p0',action),/already answered/);
+  assert.equal(publicView(g,'p0').readyCount,1);
+  assert.throws(()=>send(g,'p0',{...action,playerId:'p3'},now+120000),/no longer open/);
+});
