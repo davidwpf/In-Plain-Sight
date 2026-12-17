@@ -18,12 +18,13 @@ test('role-card and full-rules point values use the saved round version',()=>{
   for(let version=1;version<=7;version++)assert.equal(correctAccusationPoints(version),4);
   assert.equal(correctAccusationPoints(8),3);
 });
-for(const count of [2,3,6,10,30])test(`a correct accusation earns +3 in a new ${count}-player round`,()=>{
+for(const count of [2,3,6,10,30])test(`a correct accusation earns the expected points in a new ${count}-player round`,()=>{
   const g=game(count),innocent=g.active.find(id=>g.roles[id]==='faithful'),killer=g.active.find(id=>g.roles[id]==='traitor');
   openVoting(g);accuse(g,innocent,killer);finish(g);
-  assert.equal(result(g,innocent).delta,3);assert.equal(result(g,innocent).score,3);
-  assert.match(result(g,innocent).reason,/\(\+3\)/);
-  assert.equal(scoreBreakdown(result(g,innocent),g.results)[0].points,3);
+  const points=count===2?2:3;
+  assert.equal(result(g,innocent).delta,points);assert.equal(result(g,innocent).score,points);
+  assert.ok(result(g,innocent).reason.includes(`(+${points})`));
+  assert.equal(scoreBreakdown(result(g,innocent),g.results)[0].points,points);
 });
 for(const version of [2,3,4,5,6,7])test(`an already-started version ${version} round still earns +4`,()=>{
   const g=game(6,version);applyAction(g,'p0',{type:'roundtable'},now);

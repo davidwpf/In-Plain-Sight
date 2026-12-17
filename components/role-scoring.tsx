@@ -1,3 +1,4 @@
+import {DUEL_SCORING_RULES_VERSION} from '../lib/game/engine.mjs';
 import {ChevronDown} from 'lucide-react';
 
 type ScoreRow={label:string;points:string};
@@ -105,12 +106,14 @@ export function RoleScoring({killer,solo,twoPlayer,modern,suspicionRules,suspect
   </details>;
 }
 
-export function CurrentScores({killer,twoPlayer=false,solo=false,limit=3,allModes=false}:{killer:boolean;twoPlayer?:boolean;solo?:boolean;limit?:number;allModes?:boolean}){
+export function CurrentScores({killer,twoPlayer=false,solo=false,limit=3,allModes=false,rulesVersion=DUEL_SCORING_RULES_VERSION}:{killer:boolean;twoPlayer?:boolean;solo?:boolean;limit?:number;allModes?:boolean;rulesVersion?:number}){
+  const duelPoints=rulesVersion>=DUEL_SCORING_RULES_VERSION?2:3;
   if(!killer)return <>
     <ScoreTable title="Accusations" rows={[
-      {label:'Name one person: correct / wrong',points:'+3 / −1'},
+      {label:allModes?'Group game: name one person, correct / wrong':'Name one person: correct / wrong',points:`+${twoPlayer?duelPoints:3} / −1`},
+      ...(allModes?[{label:'Two players: accuse the other player, correct / wrong',points:`+${duelPoints} / −1`}]:[]),
       ...(limit>1?[{label:'Name several: find one, two or three Killers',points:'+3 / +4 / +5'},{label:'Each wrong name on a multiple accusation',points:'−2'}]:[]),
-      ...(twoPlayer||allModes?[{label:'Two players: choose No killer, correct / wrong',points:'+3 / −1'}]:[]),
+      ...(twoPlayer||allModes?[{label:'Two players: choose No killer, correct / wrong',points:`+${duelPoints} / −1`}]:[]),
       {label:'Miss your vote',points:'−2'},
       ...(!twoPlayer?[{label:'Most votes against you, including ties (3+ players)',points:'−1'}]:[]),
     ]}/>
@@ -133,7 +136,7 @@ export function CurrentScores({killer,twoPlayer=false,solo=false,limit=3,allMode
         ['No Innocents voted','+4','+1'],
       ].map(([label,did,helped])=><tr key={label}><th scope="row">{label}</th><td>{did}</td>{!solo&&<td>{helped}</td>}</tr>)}</tbody></table>
       <p>These totals apply to each Killer who reports the confirmed victim. An accomplice reported that person but did not personally complete the task.</p></>}
-    {(twoPlayer||allModes)&&<p><b>Two players:</b> complete and report the task for +3. Earn 1 more if the Innocent voted No killer.</p>}
+    {(twoPlayer||allModes)&&(rulesVersion>=DUEL_SCORING_RULES_VERSION?<ScoreTable title="Two players" rows={[{label:'Complete and report the task, uncaught / caught',points:'+3 / −1'}]}/>:<p><b>Two players:</b> complete and report the task for +3. Earn 1 more if the Innocent voted No killer.</p>)}
     <ScoreTable title="Other outcomes" rows={[
       {label:'No successful murder: uncaught / caught',points:'0 / −2'},
       {label:'Miss your report, even if caught',points:'−2'},

@@ -8,6 +8,5 @@ export function startConfirmedRound(g,actor,action,now,rng){
   applyAction(g,actor,{type:'openAttendance',round,check:g.attendance?.id??0},now);
   const check=g.attendance.id;
   for(const [id,playing] of ready)applyAction(g,id,{type:'ready',ready:playing,round,check},now);
-  applyAction(g,actor,{type:'finishAttendance',round,check},now);
   return applyAction(g,actor,{...action,check},now,rng);
 }

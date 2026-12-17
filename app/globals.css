@@ -631,3 +631,5 @@ input::placeholder{color:#777}
 .attendance-roster ul { list-style: none; padding: 0; margin: .25rem 0 0; }
 .attendance-roster li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; border-bottom: 1px solid #ddd; min-height: 2rem; }
 .attendance-roster button { min-height: 44px; flex-shrink: 0; }
+
+.attendance-controls { margin-top: .75rem; }

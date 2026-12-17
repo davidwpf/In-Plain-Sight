@@ -30,7 +30,7 @@ The default round length stays at 60 minutes, chosen before players join. The ro
 
 The actual two-player killer count is hidden in `publicView`, including for waiting players and the Game Master, until that round's results. Both roles' private information remains separate. `roundMode` safely identifies the rule set; `traitorCount` is null while an unrevealed two-player round is in progress. `nextTraitorCount` is null for two ready players because the next count has not been drawn. Ending an unfinished round does not disclose its hidden count.
 
-Either correct verdict earns +3, a wrong verdict costs 1 and a missed ballot costs 2. Choosing No killer skips the attacker question. A completed and reported solo task earns +3, plus 1 if the Innocent chose No killer. There is no most-accusations penalty for a two-player Innocent.
+Either correct verdict earns +2, a wrong verdict costs 1 and a missed ballot costs 2. Choosing No killer skips the attacker question. A completed and reported solo task earns +3 if the Killer escapes or −1 if caught. Reporting no completed task earns 0 if the Killer escapes or −2 if caught. There is no most-accusations penalty for a two-player Innocent.
 
 New arrivals wait until the next deal. Sit-outs and **Leave game** also affect the next deal; neither changes existing roles or ballots mid-round. Leave marks only that player as left and not ready, preserves their name, code and scores, and returns the device to the entrance screen. Signing back in marks them as present but does not automatically make them ready: choose **Play next round** to return. Switching player does not mark anyone as sitting out. If fewer than two players are ready, results stay visible and the next round cannot start until at least two are ready.
 
@@ -122,7 +122,7 @@ An unsuccessful report earns 0 if uncaught or −2 if caught. Missing a report c
 
 ### Next-round attendance
 
-After results, the Game Master opens a two-minute check. Each player can confirm or sit out, including late arrivals. Missing the check means sitting out for that round. Closing early or reaching the deadline locks the list without dealing. Reopening preserves existing replies. With at least two confirmed players the Game Master chooses Start or Start as final round. Players can finish the game without another check.
+After results, **Start next round** opens attendance for everyone. Players can confirm or sit out, including late arrivals. The Game Master can sit out absent players, undo that choice, or mark waiting players ready. With at least two confirmed players, **Continue to round setup** opens the Killer count and the choice of **Start** or **Start as final round**. Unanswered players sit out when roles are dealt. The Game Master can finish the game without opening another setup.
 
 ## Editable phrases and tasks
 
