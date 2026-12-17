@@ -82,14 +82,18 @@ test('Only the Game Master can sit out another player or opt in the waiting grou
   assert.throws(()=>send(g,'p1',{type:'optInWaiting',check:1}),/Game Master/);
   send(g,'p2',{type:'ready',check:1,ready:true});
   send(g,'p0',action);assert.equal(publicView(g,'p2').attendance.myAnswer,false);
-  assert.throws(()=>send(g,'p2',{type:'ready',check:1,ready:true}),/sitting out/);
   send(g,'p3',{type:'ready',check:1,ready:false});
   send(g,'p0',{type:'optInWaiting',check:1});
   assert.equal(publicView(g,'p0').readyCount,4);
-  send(g,'p0',{...action,sitOut:false});
-  assert.equal(publicView(g,'p2').attendance.myAnswer,null);
   send(g,'p2',{type:'ready',check:1,ready:true});
-  assert.equal(publicView(g,'p0').readyCount,5);
+  const view=publicView(g,'p0');
+  assert.equal(view.readyCount,5);
+  assert.equal(view.attendance.answers.p2,true);
+  assert.ok(!view.attendance.excluded.includes('p2'));
+  assert.equal(view.attendance.answers.p3,false);
+  send(g,'p0',{type:'nextRound',check:1,asFinal:false,expectedFinalRound:null});
+  assert.ok(g.active.includes('p2'));
+  assert.throws(()=>applyAction(g,'p2',{type:'ready',round:1,check:1,ready:true},now),/attendance check has ended/);
 });
 test('Attendance handover, leaving, and fresh replies in the following round',()=>{
   const g=deal();results(g);send(g,'p0',{type:'openAttendance',check:0});

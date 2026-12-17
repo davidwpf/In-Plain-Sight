@@ -122,7 +122,7 @@ An unsuccessful report earns 0 if uncaught or −2 if caught. Missing a report c
 
 ### Next-round attendance
 
-After results, **Start next round** opens attendance for everyone. Players can confirm or sit out, including late arrivals. The Game Master can sit out absent players, undo that choice, or mark waiting players ready. With at least two confirmed players, **Start Game** opens the Killer count and the choice of **Start** or **Start as final round**. Unanswered players sit out when roles are dealt. The Game Master can finish the game without opening another setup.
+After results, **Start next round** opens attendance for everyone. Players can confirm or sit out, including late arrivals. The Game Master can sit out absent players or mark waiting players ready. A player who was sat out can opt in before the next round starts. With at least two confirmed players, **Start Game** opens the Killer count and the choice of **Start** or **Start as final round**. Unanswered players sit out when roles are dealt. The Game Master can finish the game without opening another setup.
 
 ## Editable phrases and tasks
 

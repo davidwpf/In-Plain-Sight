@@ -120,7 +120,7 @@ function Rules(){return <div className="rules">
   </div></details>
   <details className="rules-section"><summary>Game Master controls and ending the game<ChevronDown size={18} aria-hidden="true"/></summary><div className="rules-section-body">
     <p>Creating a game makes you the Game Master. You play too. Sign in with your own name and player code to use these controls:</p>
-    <ul><li><b>Start next round</b> opens attendance. The Game Master can sit out an absent player or mark waiting players ready. Choose <b>Start Game</b>, then <b>Start</b> or <b>Start as final round</b>.</li><li><b>Call court:</b> open voting early.</li><li><b>Finish voting:</b> show results with the answers received so far. Players who have not answered get the missed-vote or missed-report penalty.</li><li><b>Pause / Resume:</b> pause or restart the timers and voting.</li><li><b>End game:</b> finish when the group is ready. Completed scores stay. An unfinished round earns no points.</li></ul>
+    <ul><li><b>Start next round</b> opens attendance. The Game Master can sit out an absent player or mark waiting players ready. A player who was sat out can still choose to play before the next round starts. Choose <b>Start Game</b>, then <b>Start</b> or <b>Start as final round</b>.</li><li><b>Call court:</b> open voting early.</li><li><b>Finish voting:</b> show results with the answers received so far. Players who have not answered get the missed-vote or missed-report penalty.</li><li><b>Pause / Resume:</b> pause or restart the timers and voting.</li><li><b>End game:</b> finish when the group is ready. Completed scores stay. An unfinished round earns no points.</li></ul>
     <p>There is no countdown between rounds. Start again when everyone is ready.</p>
     <p>You can stay Game Master while sitting out, or pass control to another player. Before leaving, choose another Game Master or end the game. There is one Game Master at a time. Player codes stay the same.</p>
     <h4>The final round</h4>
@@ -157,7 +157,7 @@ export default function Home(){
   const attendanceKey=view?.attendance?`${view.code}:${view.round}:${view.me.id}:${view.attendance.id}`:'';
   useEffect(()=>{
     if(screen==='game'&&view?.phase==='results'&&!view.me.isAdmin&&!view.players.find((player:Any)=>player.id===view.me.id)?.left&&!view.paused&&view.dispute?.status!=='open'&&
-       view.attendance?.open&&view.attendance.myAnswer===null&&!modal&&attendanceKey!==dismissedAttendance){
+       view.attendance?.open&&(view.attendance.myAnswer===null||view.attendance.excluded?.includes(view.me.id))&&!modal&&attendanceKey!==dismissedAttendance){
       setModal('attendance');
     }
   },[screen,view,attendanceKey,dismissedAttendance,modal]);
@@ -322,6 +322,7 @@ export default function Home(){
       else{const res=await fetch('/api/game',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${session.token}`},body:JSON.stringify({...action,code:session.code})});const data:Any=await res.json();if(!res.ok)throw new Error(data.error);if(current.current?.token!==actingSession?.token)return false;accept(data);}
       if(questionAction){setRevealed(false);return true;}
       if(['requestMissionChange','respondMissionChange'].includes(action.type))return true;
+      if(modal==='attendance'&&view.me.isAdmin&&['ready','optInWaiting','setAttendanceSitOut'].includes(action.type))return true;
       if(action.type==='setFinalRound'){notify(action.enabled?'The next round will be the final round.':'The game can carry on after this round.');}if(action.type==='disputeVote'){notify('Your dispute vote is saved.');}if(action.type==='changeMission'){setTaskToChange(null);notify('Murder task changed.');}if(action.type==='ballot'){setRevealed(false);notify('Your answers are saved.');}if(action.type==='leave'){entrance(session.code,v.inviteKey||'',v.name);notify('You have left the game. Use your name and player code to return.');return true;}if(action.newAdminId)notify(`${v.players.find((p:Any)=>p.id===action.newAdminId)?.name||'The chosen player'} is now the Game Master.`);setModal(null);return true;
     }catch(e){if(!(questionAction||action.type==='revealKillers')||current.current===actingSession)(questionAction?setMostLikelyError:taskAction?setTaskChangeError:setError)(e instanceof Error?e.message:'Something went wrong. Try again.');return false;}finally{setBusy(false);pending.current=false;if(questionAction||['requestMissionChange','respondMissionChange'].includes(action.type))polling.current?.checkNow();}
   }
@@ -360,8 +361,12 @@ export default function Home(){
   const check=v?.attendance;
   const attendanceArgs=phase==='results'?{round:v.round,check:check?.id??0}:{};
   const missing=players.filter((p:Any)=>!p.left&&!Object.hasOwn(check?.answers??{},p.id)).length;
-  const openCheck=()=>act({type:'openAttendance',round:v.round,check:check?.id??0});
-  const attend=(ready:boolean)=>ready||!me.isAdmin?act({type:'ready',ready,...attendanceArgs}):openDeparture('sitOut');
+  const openCheck=async()=>{
+    setError('');
+    if(check?.open||await act({type:'openAttendance',round:v.round,check:check?.id??0}))setModal('attendance');
+  };
+  const attend=(ready:boolean)=>act({type:'ready',ready,...attendanceArgs});
+  const markWaitingReady=()=>act({type:'optInWaiting',...attendanceArgs});
   const changeReadiness=()=>{if(busy)return;if(me.nextActive&&me.isAdmin)openDeparture('sitOut');else void act({type:'ready',ready:!me.nextActive});};
   const dismissAdminNotice=()=>{try{sessionStorage.setItem(`${STORE}.admin-notice.${v.code}.${me.id}`,String(adminNotice));}catch{}setAdminNotice(null);};
   const clock=phase==='playing'?timeLeft(v.deadline,gameNow):phase==='voting'&&v.voteDeadline?timeLeft(v.voteDeadline,gameNow):null;
@@ -403,10 +408,10 @@ export default function Home(){
   const attendanceVisible=phase==='results'&&!finalResults&&check?.open&&!players.find((p:Any)=>p.id===me.id)?.left;
   const attendanceDisabled=busy||v?.paused||reviewOpen;
   const sittingOut=check?.excluded?.includes(me?.id);
-  const attendanceChoices=attendanceVisible&&(sittingOut?<p>The Game Master marked you as sitting out this round.</p>:<div className="attendance-buttons">
+  const attendanceChoices=attendanceVisible&&<div className="attendance-buttons">
     <button className={`button ${check.myAnswer===true?'primary':'secondary'}`} aria-pressed={check.myAnswer===true} disabled={attendanceDisabled} onClick={()=>attend(true)}>I’m playing</button>
     <button className={`button ${check.myAnswer===false?'primary':'secondary'}`} aria-pressed={check.myAnswer===false} disabled={attendanceDisabled} onClick={()=>attend(false)}>Sit out this round</button>
-  </div>);
+  </div>;
   const attendanceRoster=attendanceVisible&&<div className="attendance-roster">{[true,null,false].map(answer=>{
     const group=players.filter((p:Any)=>!p.left&&(check.answers[p.id]??null)===answer);
     const label=answer===true?'Ready':answer===false?'Sitting out':'Waiting for a reply';
@@ -421,7 +426,7 @@ export default function Home(){
       })}</ul>}
     </section>;
   })}</div>;
-  const resultsWaitText=reviewOpen?'Waiting for the dispute vote before continuing.':finalResults?me?.isAdmin?'Finish the game when everyone has seen the results.':'Waiting for the Game Master to finish the game.':check?'Waiting for the Game Master to start the next round.':'Waiting for the Game Master to open next-round setup.';
+  const resultsWaitText=reviewOpen?'Waiting for the dispute vote before continuing.':finalResults?me?.isAdmin?'Finish the game when everyone has seen the results.':'Waiting for the Game Master to finish the game.':'Waiting for the Game Master to start next round.';
   const disputePanel=<DisputePanel view={v} now={now+offset} busy={busy} open={()=>{setError('');setModal('openDispute');}} vote={(choice:'keep'|'discard')=>{setError('');setDisputeChoice(choice);setModal('disputeVote');}}/>;
   const finalPlanStale=!finalPlan||finalPlan.round!==v?.round||finalPlan.expectedFinalRound!==(v?.finalRound??null);
   const closeModal=()=>{if(!busy){if(modal==='attendance')setDismissedAttendance(attendanceKey);setModal(null);setTaskToChange(null);setError('');}};
@@ -445,23 +450,13 @@ export default function Home(){
       {canInvite&&phase!=='lobby'&&<section className="game-invite-actions" aria-label="Invite players"><button className="button secondary" onClick={()=>setModal('invite')}><QrCode size={16}/> Show QR code</button><button className="button secondary" onClick={shareInvite}><LinkIcon size={14}/> Share link</button></section>}
       {me.isAdmin&&phase!=='ended'&&<><section className="admin-toolbar" aria-label="Game Master controls"><span className="admin-toolbar-label"><Crown size={14}/> Game Master</span><div className={`admin-toolbar-actions ${['playing','voting'].includes(phase)||v.paused?'three-actions':'two-actions'}`}>
         {phase==='lobby'?<button className="button primary" disabled={busy||v.readyCount<MIN_PLAYERS||v.paused} onClick={openRoundStart}><Play size={14}/> Start game</button>:<>
-          {phase==='results'&&(finalResults?<button className="button primary" disabled={busy||v.paused||reviewOpen} onClick={()=>{setError('');setModal('finishGame');}}><Trophy size={14}/> Finish game</button>:<button className="button primary" disabled={busy||v.paused||reviewOpen} onClick={check?.open?()=>document.getElementById('check-title')?.focus():openCheck}><Play size={14}/> Start next round</button>)}
+          {phase==='results'&&(finalResults?<button className="button primary" disabled={busy||v.paused||reviewOpen} onClick={()=>{setError('');setModal('finishGame');}}><Trophy size={14}/> Finish game</button>:<button className="button primary" disabled={busy||v.paused||reviewOpen} onClick={openCheck}><Play size={14}/> Start next round</button>)}
           {phase==='playing'&&<button className="button secondary" disabled={busy||v.paused} onClick={()=>setModal('roundtable')}><Vote size={14}/> Call court</button>}
           {phase==='voting'&&<button className="button secondary" disabled={busy||v.paused} onClick={()=>setModal('finishVoting')}><CheckCheck size={14}/> Finish voting</button>}
           {(phase!=='results'||v.paused)&&<button className="button secondary" disabled={busy} onClick={()=>act({type:v.paused?'resume':'pause'})}>{v.paused?<Play size={14}/>:<Pause size={14}/>} {v.paused?'Resume':'Pause'}</button>}
         </>}
         {finalResults?<button className="button secondary" disabled={busy||reviewOpen} onClick={cancelFinal}>Keep playing</button>:<button className="button secondary end-game" disabled={busy||reviewOpen} onClick={()=>setModal('end')}>End game</button>}
       </div></section>{reviewOpen&&<p className="admin-dispute-note">Wait for the dispute vote to finish before starting another round or ending the game.</p>}</>}
-      {attendanceVisible&&me.isAdmin&&<section className="panel attendance-panel" aria-labelledby="check-title">
-        <h2 id="check-title" tabIndex={-1}>Playing next round?</h2>
-        {attendanceChoices}
-        <div className="attendance-buttons attendance-controls">
-          {missing>0&&<button className="button secondary" disabled={attendanceDisabled} onClick={()=>act({type:'optInWaiting',...attendanceArgs})}>Mark waiting players ready</button>}
-          <button className="button primary" disabled={attendanceDisabled||v.readyCount<MIN_PLAYERS} onClick={openRoundStart}>Start Game</button>
-        </div>
-        {v.readyCount<MIN_PLAYERS&&<p className="fine">At least two players need to be ready.</p>}
-        {attendanceRoster}
-      </section>}
       {attendanceVisible&&!me.isAdmin&&<button className="button secondary" onClick={()=>{setError('');setModal('attendance');}}>Playing next round?</button>}
       {v.finalRound&&phase!=='ended'&&<div className="final-round-banner" role="status"><Flag size={17}/><div><b>{isFinalRound?'Final round':`Round ${v.finalRound} will be the final round`}</b><span>{discardedFinal?'This round did not count. Start a fresh round or finish with the earlier scores.':isFinalRound?phase==='results'?'Check the results before the Game Master finishes the game.':'One last round. Every point counts.':phase==='lobby'?'The game will finish after its first round.':phase==='results'?'The next round will be the last. The Game Master starts it when everyone is ready.':'Finish this round as usual. The next round will be the last.'}</span></div>{me.isAdmin&&!finalResults&&<button className="text-button" disabled={busy||reviewOpen} onClick={cancelFinal}>{isFinalRound?'Keep playing':'Cancel plan'}</button>}</div>}
       {phase==='lobby'&&<section className="panel lobby-panel"><div className="round-icon"><Users size={29}/></div><h2>Waiting for players</h2><p>{me.isAdmin?'Invite everyone, then start when they are ready.':'Share access to the game.'}</p><div className="lobby-invite-actions"><button className="button secondary" disabled={!canInvite} onClick={()=>setModal('invite')}><QrCode size={16}/> Show QR code</button><button className="button secondary" disabled={!canInvite} onClick={shareInvite}><LinkIcon size={14}/> Share link</button></div>{canInvite&&<div className="shared-game-code lobby-game-code"><span>GAME CODE</span><strong>{v.code}</strong><button className="button secondary full" onClick={()=>copy(v.code,'Game code copied.')}>Copy game code</button></div>}<div className="lobby-players">{players.map((p:Any)=><span key={p.id} className={p.nextActive?'':'sitting-out'}><span className="avatar">{initials(p.name)}</span>{p.name}</span>)}</div><p className="ready-summary"><b>{v.readyCount} ready</b>{v.readyCount>=MIN_PLAYERS?(v.readyCount===2?' · two-player rules: 0 or 1 Killer':v.readyCount>=6?' · choose Killers before starting':' · 1 Killer in the first round'):' · at least 2 needed'}</p>{!me.isAdmin&&<span className="waiting-pill"><span className="live-dot"/> Waiting for the Game Master</span>}{!me.nextActive&&<button className="text-button" disabled={busy} onClick={()=>act({type:'ready',ready:true})}>I am ready to play</button>}</section>}
@@ -508,7 +503,25 @@ export default function Home(){
       modal==='switchPlayer'?<div className="confirmation exit-code-dialog"><p>Save your code to return as <b>{me.name}</b> in <b>{v.name}</b>. Switching players keeps your place in the game.</p><PlayerCode code={session.passcode} demo={session.demo} onCopy={copyPlayerCode}/><button className="button primary full" disabled={busy} onClick={()=>entrance(session.code,v.inviteKey||'',v.name)}>Continue</button><button className="button secondary full" disabled={busy} onClick={closeModal}>Cancel</button></div>:
       modal==='players'?<><p className="modal-description">{phase==='lobby'?'Ready players join when the Game Master starts.':'Changes apply to the next round.'}</p><div className="roster">{players.map((p:Any)=><div key={p.id}><span className="avatar">{initials(p.name)}</span><div><b>{p.name}{p.id===me.id&&<small> YOU</small>}{p.isAdmin&&<small> GAME MASTER</small>}</b><span>{p.left?'Left the game':phase==='lobby'?(p.nextActive?'Ready to play':'Sitting out'):p.active?'In this round':'Waiting for the next round'}{!p.left&&!p.nextActive&&phase!=='lobby'?' · sitting out next':''}</span></div><strong>{p.score}<small>PTS</small></strong></div>)}</div>{!['results','ended'].includes(phase)&&<button className="button secondary full" disabled={busy} onClick={changeReadiness}>{me.nextActive?'Sit out next round':'Play next round'}</button>}</>:
       modal==='scores'?<><p className="leaderboard-note fine">Highest total first. Rounds played includes finished rounds that count towards your score.</p><Scoreboard players={scoreList} me={me.id}/>{v.history.length>0&&<div className="past-rounds"><label htmlFor="past-round">Past round</label><select id="past-round" value={historyRound??v.history[v.history.length-1].round} onChange={e=>setHistoryRound(Number(e.target.value))}>{[...v.history].reverse().map((h:Any)=><option value={h.round} key={h.round}>Round {h.round}{h.review?.status==='discarded'?' · Discarded':''}</option>)}</select><Results results={results||v.history[v.history.length-1]} me={me.id}/></div>}{!v.history.length&&<p className="fine">Scores appear after the first round.</p>}</>:
-      modal==='attendance'?<>{attendanceChoices}{attendanceRoster}{error&&<p className="form-error" role="alert">{error}</p>}</>:
+      modal==='attendance'?attendanceVisible?<div className="attendance-dialog">
+        {me.isAdmin?check.myAnswer===null?<div className="attendance-buttons">
+          <button className="button secondary" disabled={attendanceDisabled} onClick={()=>attend(true)}>I’m playing</button>
+          <button className="button secondary" disabled={attendanceDisabled} onClick={()=>attend(false)}>Sit out this round</button>
+          <button className="button secondary" disabled={attendanceDisabled||missing===0} onClick={markWaitingReady}>Mark waiting players ready</button>
+        </div>:<>
+          <button className="button primary full" disabled={attendanceDisabled||v.readyCount<MIN_PLAYERS} onClick={openRoundStart}>Start Game</button>
+          {v.readyCount<MIN_PLAYERS&&<p className="fine">At least two players need to be ready.</p>}
+        </>:<>
+          {sittingOut&&<p className="fine">The Game Master marked you as sitting out. If you are ready, choose I’m playing.</p>}
+          {attendanceChoices}
+        </>}
+        {attendanceRoster}
+        {me.isAdmin&&check.myAnswer!==null&&<div className="attendance-footer">
+          {missing>0&&<button className="text-button" disabled={attendanceDisabled} onClick={markWaitingReady}>Mark waiting players ready</button>}
+          <button className="text-button" disabled={attendanceDisabled} onClick={()=>attend(check.myAnswer!==true)}>{check.myAnswer?'Sit out this round':'I’m playing'}</button>
+        </div>}
+        {error&&<p className="form-error" role="alert">{error}</p>}
+      </div>:null:
       modal==='roundStart'?<div className="confirmation round-start-choice"><p>Choose how to start <b>Round {(roundToStart?.round??v.round)+1}</b>.</p>{discardedFinal&&<p className="fine">The discarded round does not count. New roles will be drawn.</p>}<p>{v.readyCount} players ready.</p>{phase==='results'&&missing>0&&<p className="fine">{missing} {missing===1?'player has':'players have'} yet to reply and will sit out if you start now.</p>}{v.readyCount>=6?<><label htmlFor="round-killer-count">Killers this round</label><select id="round-killer-count" value={chosenRoundKillers} disabled={busy} onChange={e=>{setRoundKillerChoice(Number(e.target.value));setError('');}}>{Array.from({length:maximumRoundKillers},(_,i)=><option key={i+1} value={i+1}>{i+1} {i===0?'Killer':'Killers'}</option>)}</select><p className="fine">Agree on the number together. You can choose again before the next round.</p></>:<p className="fine">{v.readyCount===2?'There may be one Killer, or you could both be Innocent.':'There will be one Killer.'}</p>}<div className="round-start-buttons"><button className="button primary full" disabled={busy||!!startRoundHint} onClick={()=>act(startRoundAction(false))}><Play size={16}/> Start</button><button className="button secondary full" disabled={busy||!!startRoundHint} onClick={()=>act(startRoundAction(true))}><Flag size={16}/> Start as final round</button></div>{startRoundHint&&<p className="form-error" role="status">{startRoundHint}</p>}{error&&<p className="form-error" role="alert">{error}</p>}</div>:
       modal==='finalPlan'?<div className="confirmation"><p>Play another round?</p><p className="fine">The game will stay open. Choose Start next round when everyone is ready.</p>{finalPlanStale&&<p className="form-error" role="alert">The round has changed. Go back and choose again.</p>}{error&&<p className="form-error" role="alert">{error}</p>}<button className="button primary full" disabled={busy||finalPlanStale||!me.isAdmin||phase==='ended'} onClick={()=>act({type:'setFinalRound',...finalPlan})}>Keep playing <Play size={16}/></button><button className="text-button full" disabled={busy} onClick={closeModal}>Go back</button></div>:
       modal==='finishGame'?<div className="confirmation"><p>Finish the game and confirm the final scores?</p><p className="fine">Check the results together first. Finishing is final: you cannot play more rounds or dispute these results afterwards.</p>{error&&<p className="form-error" role="alert">{error}</p>}<button className="button primary full" disabled={busy||!finalResults||reviewOpen||!me.isAdmin} onClick={()=>act({type:'finishGame',round:v.round})}><Trophy size={16}/> Confirm finish</button><button className="text-button full" disabled={busy} onClick={closeModal}>Review results</button></div>:
@@ -576,17 +589,11 @@ function RoundStory({results}:{results:Any}){
   if(results.review?.status==='discarded')return null;
   const story=roundSummary(results);
   const hasMurder=!!results.murderedId||results.players.some((player:Any)=>player.murdered);
-  return <div className="round-story">
-    <section className="story-outcome" aria-label="Murder outcome">
-      <h3 className={`murder-outcome-title${hasMurder?' has-murder':''}`}>{hasMurder&&<Mark/>}{hasMurder?'Murder':'No Murder'}</h3>
-      <p className="story-body">{story.body}</p>
-      {story.notes.map((note:string,i:number)=><p className="story-note" key={i}>{note}</p>)}
-    </section>
-    <section className="story-court" aria-label="Court outcome">
-      <span className="eyebrow">Court</span>
-      <p>{story.court}</p>
-    </section>
-  </div>;
+  return <section className="round-story" aria-label="Round outcome">
+    <h3 className={`murder-outcome-title${hasMurder?' has-murder':''}`}>{hasMurder&&<Mark/>}{hasMurder?'Murder':'No Murder'}</h3>
+    <p className="story-body">{story.body}</p>
+    {story.notes.map((note:string,i:number)=><p className="story-note" key={i}>{note}</p>)}
+  </section>;
 }
 function Results({results,me,showMurderSummary=true}:{results:Any;me:string;showMurderSummary?:boolean}){
   if(!results)return null;

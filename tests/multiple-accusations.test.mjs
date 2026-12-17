@@ -40,7 +40,7 @@ test('each accusation is counted once and split votes keep the existing caught a
  assert.deepEqual(['p0','p1','p2'].map(id=>p(g,id).votes),[3,2,1]);
  assert.deepEqual(['p0','p1','p2'].map(id=>p(g,id).caught),[true,false,false]);
  assert.deepEqual(['p0','p1','p2'].map(id=>p(g,id).suspected),[false,true,true]);
- assert.match(roundSummary(g.results).court,/Alex.*caught|Court caught Alex/);
+ assert.match(roundSummary(g.results).body,/Alex.*caught|Court caught Alex/);
 });
 test('a positive tie can catch several Killers; untouched players are never caught',()=>{
  const g=game();cast(g,'p3',['p0','p1']);cast(g,'p4',['p0','p1']);finish(g);

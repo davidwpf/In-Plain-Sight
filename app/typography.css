@@ -46,11 +46,11 @@ button,input,select,textarea{font-family:var(--sans)}
 .site-shell :is(.role-reveal h2,.killer-role-card .role-reveal h2){font-size:var(--text-role);line-height:1.15;letter-spacing:-1px}
 .site-shell :is(.secret-details h3,.secret-details .signal-instruction,.secret-details .signal-question,.secret-details blockquote,.killer-role-card .recognition-block .signal-instruction,.killer-role-card .secret-details h3,.killer-role-card .secret-details .signal-question,.killer-role-card .secret-details blockquote,.most-likely-question legend,.most-likely-question h3,.most-likely-result h3,.rules h3,.submission-heading h2,.final-standings h2,.game-awards h2,.recent-games h2){font-size:var(--text-section);line-height:1.4;letter-spacing:-.35px;font-weight:400}
 .site-shell :is(.reveal-intro h2,.game-heading h1.round-heading){font-size:2.5rem;line-height:1.15;letter-spacing:-1px}
-.site-shell :is(.round-story .story-body,.round-story .story-court>p){font-size:1.25rem;line-height:1.5;font-weight:550;letter-spacing:-.15px}
+.site-shell .round-story .story-body{font-size:1.25rem;line-height:1.5;font-weight:550;letter-spacing:-.15px}
 .site-shell .round-story .story-note{font-size:var(--text-body);line-height:1.65}
 
 /* Labels and status details use one size, with badges reserved for metadata. */
-.site-shell :is(.eyebrow,.private-heading>.eyebrow,.secret-details .eyebrow,.killer-role-card .secret-details .eyebrow,.ballot-intro>.eyebrow,.clock-panel .eyebrow,.results-list-heading>.eyebrow,.my-result>.eyebrow,.modal-top>.eyebrow,.round-task>.eyebrow,.most-likely-question>.eyebrow,.most-likely-result>.eyebrow,.player-code-reminder>.eyebrow,.round-story .story-outcome>.eyebrow,.round-story .story-court>.eyebrow,.shared-game-code>span,.round-story .murder-outcome-title){font-size:var(--text-small);line-height:1.5;letter-spacing:.06em}
+.site-shell :is(.eyebrow,.private-heading>.eyebrow,.secret-details .eyebrow,.killer-role-card .secret-details .eyebrow,.ballot-intro>.eyebrow,.clock-panel .eyebrow,.results-list-heading>.eyebrow,.my-result>.eyebrow,.modal-top>.eyebrow,.round-task>.eyebrow,.most-likely-question>.eyebrow,.most-likely-result>.eyebrow,.player-code-reminder>.eyebrow,.shared-game-code>span,.round-story .murder-outcome-title){font-size:var(--text-small);line-height:1.5;letter-spacing:.06em}
 .site-shell :is(.player-identity,.game-heading .game-name,.game-code-link,.lobby-players>span,.waiting-pill,.result-row .result-role,.past-rounds .result-role,.result-vote-count,.result-row .result-points>span,.results-list-heading>span:last-child,.submission-status,.submission-heading>span,.next-round b,.leaderboard .rank,.roster div>div>span,.round-notice,.hero-facts){font-size:var(--text-small);line-height:1.5}
 .site-shell :is(.role-reveal>p,.killer-role-card .role-reveal>p){font-size:var(--text-small);line-height:1.5}
 .site-shell :is(.avatar,.player-identity .avatar,.lobby-players .avatar,.ballot .avatar,.result-person .avatar,.past-rounds .result-person .avatar,.leaderboard .avatar,.roster .avatar,.submission-panel .avatar){font-size:var(--text-small)}
@@ -69,6 +69,5 @@ button,input,select,textarea{font-family:var(--sans)}
 }
 
 /* Results share matching labels and instruction text, with outcomes first. */
-.site-shell :is(.round-story .murder-outcome-title,.round-story .story-court>.eyebrow,.round-task>.eyebrow){font-size:var(--text-small);line-height:1.5;font-weight:600;letter-spacing:0;text-transform:none}
-.site-shell .round-story .story-court>.eyebrow{color:var(--ink)}
+.site-shell :is(.round-story .murder-outcome-title,.round-task>.eyebrow){font-size:var(--text-small);line-height:1.5;font-weight:600;letter-spacing:0;text-transform:none}
 .site-shell .round-task h3{font-size:var(--text-body);line-height:1.5;font-weight:600;letter-spacing:0}

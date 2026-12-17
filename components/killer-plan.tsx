@@ -1,7 +1,5 @@
 export function KillerPlan({killerCount}:{killerCount:number}){
-  if(killerCount===1){
-    return <p className="fine killer-report-note">Report the task if you completed it, even if you think you were caught.</p>;
-  }
+  if(killerCount===1)return null;
 
   return <div className="killer-plan">
     <section>
@@ -11,7 +9,7 @@ export function KillerPlan({killerCount}:{killerCount:number}){
     <section>
       <h4>At Court</h4>
       <p><b>{killerCount===2?'Both Killers must report the same victim.':'At least two Killers must report the same victim.'}</b></p>
-      <p>Say whether you did the task yourself, even if you think you were caught.</p>
+      <p>Say whether you did the task yourself.</p>
     </section>
   </div>;
 }
