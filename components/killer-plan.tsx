@@ -1,18 +1,17 @@
 export function KillerPlan({killerCount}:{killerCount:number}){
-  const solo=killerCount===1;
+  if(killerCount===1){
+    return <p className="fine killer-report-note">Report the task if you completed it, even if you think you were caught.</p>;
+  }
+
   return <div className="killer-plan">
     <section>
-      <h4>Your victim</h4>
-      <p>Choose one victim for this round. Keep your victim secret until results.</p>
-    </section>
-    <section>
-      <h4>Complete the task</h4>
-      <p>{solo?'Report your victim only if you have completed the task on them.':<><b>Any or all of you can complete the task on your chosen victim.</b> Each Killer who completes it can earn more points. More attempts may attract more suspicion.</>}</p>
+      <h4>Choose one victim together</h4>
+      <p>Keep your choice secret until results. <b>Any or all of you can do the task on that person.</b> Each Killer who completes it can earn more points. Extra attempts may draw suspicion.</p>
     </section>
     <section>
       <h4>At Court</h4>
-      <p><b>{solo?'Report your kill or that there was no successful murder.':killerCount===2?'Both Killers must report the same victim.':'At least two Killers must report the same victim.'}</b></p>
-      {!solo&&<p>Each Killer reports whether they personally completed the task.</p>}
+      <p><b>{killerCount===2?'Both Killers must report the same victim.':'At least two Killers must report the same victim.'}</b></p>
+      <p>Say whether you did the task yourself, even if you think you were caught.</p>
     </section>
   </div>;
 }

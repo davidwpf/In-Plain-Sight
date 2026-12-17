@@ -579,10 +579,12 @@ input::placeholder{color:#777}
 .result-vote-count{display:inline-block;margin-left:9px;font-size:14px;color:var(--muted);font-weight:400;white-space:nowrap}
 
 /* Separate the Killer's next steps and put the result facts first. */
+.secret-details p.killer-report-note{margin:12px 0 0}
 .killer-plan{display:grid;gap:10px;margin-top:18px}
 .killer-role-card .killer-plan>section{border:1px solid var(--border);background:#f5f5f5;padding:14px 16px}
 .killer-role-card .killer-plan h4{font-size:15px;line-height:1.6;font-weight:600;margin:0 0 5px;color:var(--ink)}
 .killer-role-card .killer-plan p{font-size:15px;line-height:1.65;color:var(--ink);margin:0}
+.killer-role-card .killer-plan p+p{margin-top:6px}
 .killer-plan b{font-weight:650}
 .round-story{border:0;background:transparent;padding:0;display:grid;gap:12px}
 .round-story .story-outcome,.round-story .story-court{background:#f5f5f5;border:1px solid var(--border);padding:16px 18px}
