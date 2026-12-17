@@ -1,6 +1,8 @@
 # Editing recognition signals and murder tasks
 
-Edit `tasks.json` in this folder. The library contains 32 recognition signals and 41 distinct murder tasks. These are site content, separate from admin controls and player settings.
+Edit `tasks.json` in this folder. The library contains 32 recognition signals and 48 distinct murder tasks. These are site content, separate from admin controls and player settings.
+
+Open Season includes every entry. Add `"seated": true` to a signal or task only if players can do it from their seats in Close Quarters. Leave the field out for Open Season only.
 
 There are two independent lists. Add an entry by copying an existing one and changing its `id` and wording. Every entry needs a unique `id` within its list. Keep the JSON commas and quotation marks valid.
 

@@ -68,7 +68,7 @@ export async function POST(req:Request){
       for(let i=0;i<5;i++){
         const gameCode=code(),token=crypto.randomUUID()+crypto.randomUUID(),inviteKey=makeInviteKey(),expiresAt=Date.now()+GAME_RETENTION_MS;
         const player={id:crypto.randomUUID(),name,tokenHashes:[await hashSecret(token)]};
-        const g:any=makeGame(gameCode,gameName,player,Date.now(),roundMinutes);g.authSalt=crypto.randomUUID();g.inviteKey=inviteKey;
+        const g:any=makeGame(gameCode,gameName,player,Date.now(),roundMinutes,body.gameType);g.authSalt=crypto.randomUUID();g.inviteKey=inviteKey;
         const login=await playerLogin(g,body,name,true);g.players[0].loginHash=login.loginHash;if('loginVersion' in login)g.players[0].loginVersion=login.loginVersion;
         const r=await db().prepare('INSERT OR IGNORE INTO games (code, state, version, expires_at, invite_hash) VALUES (?, ?, 0, ?, ?)').bind(gameCode,JSON.stringify(g),expiresAt,await hashSecret(inviteKey)).run();
         if(r.meta.changes===1)return respond(ok({token,passcode:login.passcode,view:gameView(g,player.id,expiresAt)},201));

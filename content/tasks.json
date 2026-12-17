@@ -2,131 +2,163 @@
   "recognition": [
     {
       "id": "banana",
-      "prompt": "Say “banana” during a conversation."
+      "prompt": "Say “banana” during a conversation.",
+      "seated": true
     },
     {
       "id": "penguin",
-      "prompt": "Say “penguin” during a conversation."
+      "prompt": "Say “penguin” during a conversation.",
+      "seated": true
     },
     {
       "id": "crikey",
-      "prompt": "Say “crikey”."
+      "prompt": "Say “crikey”.",
+      "seated": true
     },
     {
       "id": "blimey",
-      "prompt": "Say “blimey”."
+      "prompt": "Say “blimey”.",
+      "seated": true
     },
     {
       "id": "marvellous",
-      "prompt": "Say “marvellous”."
+      "prompt": "Say “marvellous”.",
+      "seated": true
     },
     {
       "id": "nonsense",
-      "prompt": "Say “nonsense”."
+      "prompt": "Say “nonsense”.",
+      "seated": true
     },
     {
       "id": "apparently",
-      "prompt": "Say “apparently”."
+      "prompt": "Say “apparently”.",
+      "seated": true
     },
     {
       "id": "fair-enough",
-      "prompt": "Say “Fair enough”."
+      "prompt": "Say “Fair enough”.",
+      "seated": true
     },
     {
       "id": "thatll-do",
-      "prompt": "Say “That’ll do”."
+      "prompt": "Say “That’ll do”.",
+      "seated": true
     },
     {
       "id": "could-be-worse",
-      "prompt": "Say “Could be worse”."
+      "prompt": "Say “Could be worse”.",
+      "seated": true
     },
     {
       "id": "here-we-go",
-      "prompt": "Say “Here we go”."
+      "prompt": "Say “Here we go”.",
+      "seated": true
     },
     {
       "id": "happy-days",
-      "prompt": "Say “Happy days”."
+      "prompt": "Say “Happy days”.",
+      "seated": true
     },
     {
       "id": "typical",
-      "prompt": "Say “Typical”."
+      "prompt": "Say “Typical”.",
+      "seated": true
     },
     {
       "id": "nice-one",
-      "prompt": "Say “Nice one”."
+      "prompt": "Say “Nice one”.",
+      "seated": true
     },
     {
       "id": "there-you-go",
-      "prompt": "Say “There you go”."
+      "prompt": "Say “There you go”.",
+      "seated": true
     },
     {
       "id": "fancy-that",
-      "prompt": "Say “Fancy that”."
+      "prompt": "Say “Fancy that”.",
+      "seated": true
     },
     {
       "id": "well-well-well",
-      "prompt": "Say “Well, well, well”."
+      "prompt": "Say “Well, well, well”.",
+      "seated": true
     },
     {
       "id": "would-you-believe-it",
-      "prompt": "Say “Would you believe it?”"
+      "prompt": "Say “Would you believe it?”",
+      "seated": true
     },
     {
       "id": "pretend-coughs",
-      "prompt": "Give two small, pretend coughs."
+      "prompt": "Give two small, pretend coughs.",
+      "seated": true
     },
     {
       "id": "pretend-sneeze",
-      "prompt": "Pretend to sneeze."
+      "prompt": "Pretend to sneeze.",
+      "seated": true
     },
     {
       "id": "yawn-and-stretch",
-      "prompt": "Yawn."
+      "prompt": "Yawn.",
+      "seated": true
     },
     {
       "id": "whistle",
-      "prompt": "Whistle a few notes."
+      "prompt": "Whistle a few notes.",
+      "seated": true
     },
     {
       "id": "tap-knee",
-      "prompt": "Tap your knee twice."
+      "prompt": "Tap your knee twice.",
+      "seated": true
     },
     {
       "id": "scratch-head",
-      "prompt": "Scratch the back of your head."
+      "prompt": "Scratch the back of your head.",
+      "seated": true
     },
     {
       "id": "rub-hands",
-      "prompt": "Rub your hands together."
+      "prompt": "Rub your hands together.",
+      "seated": true
     },
     {
       "id": "hand-on-head",
-      "prompt": "Rest a hand on top of your head."
+      "prompt": "Rest a hand on top of your head.",
+      "seated": true
     },
     {
       "id": "hands-on-hips",
-      "prompt": "Put both hands on your hips."
+      "prompt": "Put both hands on your hips.",
+      "seated": true
     },
     {
       "id": "thumbs-up",
-      "prompt": "Give a thumbs-up during a conversation."
+      "prompt": "Give a thumbs-up during a conversation.",
+      "seated": true
     },
     {
       "id": "rub-chin",
-      "prompt": "Rub your chin as though thinking."
+      "prompt": "Rub your chin as though thinking.",
+      "seated": true
     },
     {
       "id": "fair-play",
-      "prompt": "Say “Fair play”."
+      "prompt": "Say “Fair play”.",
+      "seated": true
     },
     {
       "id": "cross-fingers",
-      "prompt": "Cross your fingers."
+      "prompt": "Cross your fingers.",
+      "seated": true
     },
     {
       "id": "touch-nose",
-      "prompt": "Touch the tip of your nose."
+      "prompt": "Touch the tip of your nose.",
+      "seated": true
     }
   ],
   "murders": [
@@ -135,7 +167,8 @@
       "title": "Make a heart",
       "kind": "action",
       "difficulty": "easy",
-      "instruction": "Make a heart shape with your hands while your chosen person is looking at you."
+      "instruction": "Make a heart shape with your hands while your chosen person is looking at you.",
+      "seated": true
     },
     {
       "id": "hold-object",
@@ -177,98 +210,112 @@
       "title": "Finger gun",
       "kind": "action",
       "difficulty": "easy",
-      "instruction": "Point a finger gun at your chosen person and say “bang”."
+      "instruction": "Point a finger gun at your chosen person and say “bang”.",
+      "seated": true
     },
     {
       "id": "read-aloud",
       "title": "Read aloud",
       "kind": "spoken",
       "difficulty": "easy",
-      "instruction": "Get your chosen person to read something aloud."
+      "instruction": "Get your chosen person to read something aloud.",
+      "seated": true
     },
     {
       "id": "tell-joke",
       "title": "Tell a joke",
       "kind": "spoken",
       "difficulty": "medium",
-      "instruction": "Get your chosen person to tell you a joke."
+      "instruction": "Get your chosen person to tell you a joke.",
+      "seated": true
     },
     {
       "id": "sing-song",
       "title": "Sing a few words",
       "kind": "spoken",
       "difficulty": "medium",
-      "instruction": "Get your chosen person to sing a few words of a song."
+      "instruction": "Get your chosen person to sing a few words of a song.",
+      "seated": true
     },
     {
       "id": "say-thank-you",
       "title": "Say thank you",
       "kind": "spoken",
       "difficulty": "easy",
-      "instruction": "Get your chosen person to say “thank you” to you."
+      "instruction": "Get your chosen person to say “thank you” to you.",
+      "seated": true
     },
     {
       "id": "answer-number",
       "title": "Answer with a number",
       "kind": "spoken",
       "difficulty": "easy",
-      "instruction": "Get your chosen person to answer a question with a number."
+      "instruction": "Get your chosen person to answer a question with a number.",
+      "seated": true
     },
     {
       "id": "finish-phrase",
       "title": "Finish a phrase",
       "kind": "spoken",
       "difficulty": "medium",
-      "instruction": "Get your chosen person to finish a familiar phrase you start."
+      "instruction": "Get your chosen person to finish a familiar phrase you start.",
+      "seated": true
     },
     {
       "id": "wave-back",
       "title": "Wave back",
       "kind": "action",
       "difficulty": "easy",
-      "instruction": "Get your chosen person to wave back at you."
+      "instruction": "Get your chosen person to wave back at you.",
+      "seated": true
     },
     {
       "id": "clap-hands",
       "title": "Clap their hands",
       "kind": "action",
       "difficulty": "easy",
-      "instruction": "Get your chosen person to clap their hands."
+      "instruction": "Get your chosen person to clap their hands.",
+      "seated": true
     },
     {
       "id": "copy-gesture",
       "title": "Copy a gesture",
       "kind": "action",
       "difficulty": "medium",
-      "instruction": "Get your chosen person to copy a gesture you make."
+      "instruction": "Get your chosen person to copy a gesture you make.",
+      "seated": true
     },
     {
       "id": "explain-something",
       "title": "Explain how",
       "kind": "spoken",
       "difficulty": "easy",
-      "instruction": "Get your chosen person to explain how to do something."
+      "instruction": "Get your chosen person to explain how to do something.",
+      "seated": true
     },
     {
       "id": "say-dont-know",
       "title": "Say I don’t know",
       "kind": "spoken",
       "difficulty": "easy",
-      "instruction": "Get your chosen person to say “I don’t know”."
+      "instruction": "Get your chosen person to say “I don’t know”.",
+      "seated": true
     },
     {
       "id": "say-cheers",
       "title": "Say cheers",
       "kind": "spoken",
       "difficulty": "easy",
-      "instruction": "Get your chosen person to say “cheers” to you."
+      "instruction": "Get your chosen person to say “cheers” to you.",
+      "seated": true
     },
     {
       "id": "bless-you",
       "title": "Bless you",
       "kind": "spoken",
       "difficulty": "easy",
-      "instruction": "Pretend to sneeze and get your chosen person to say “bless you”."
+      "instruction": "Pretend to sneeze and get your chosen person to say “bless you”.",
+      "seated": true
     },
     {
       "id": "high-five",
@@ -289,7 +336,8 @@
       "title": "Look over there",
       "kind": "action",
       "difficulty": "easy",
-      "instruction": "Get your chosen person to look at something you point to."
+      "instruction": "Get your chosen person to look at something you point to.",
+      "seated": true
     },
     {
       "id": "swap-places",
@@ -303,56 +351,64 @@
       "title": "Say What?",
       "kind": "spoken",
       "difficulty": "easy",
-      "instruction": "Get your chosen person to say “What?” to you."
+      "instruction": "Get your chosen person to say “What?” to you.",
+      "seated": true
     },
     {
       "id": "say-please",
       "title": "Say please",
       "kind": "spoken",
       "difficulty": "easy",
-      "instruction": "Get your chosen person to say “please” to you."
+      "instruction": "Get your chosen person to say “please” to you.",
+      "seated": true
     },
     {
       "id": "nod-agreement",
       "title": "Nod in agreement",
       "kind": "action",
       "difficulty": "easy",
-      "instruction": "Get your chosen person to nod in answer to a question."
+      "instruction": "Get your chosen person to nod in answer to a question.",
+      "seated": true
     },
     {
       "id": "make-choice",
       "title": "Make a choice",
       "kind": "spoken",
       "difficulty": "easy",
-      "instruction": "Offer your chosen person two options and get them to choose one."
+      "instruction": "Offer your chosen person two options and get them to choose one.",
+      "seated": true
     },
     {
       "id": "ask-question",
       "title": "Ask a question",
       "kind": "spoken",
       "difficulty": "easy",
-      "instruction": "Get your chosen person to ask you a question."
+      "instruction": "Get your chosen person to ask you a question.",
+      "seated": true
     },
     {
       "id": "rock-paper-scissors",
       "title": "Rock, paper, scissors",
       "kind": "action",
       "difficulty": "easy",
-      "instruction": "Get your chosen person to play a round of rock, paper, scissors with you."
+      "instruction": "Get your chosen person to play a round of rock, paper, scissors with you.",
+      "seated": true
     },
     {
       "id": "join-countdown",
       "title": "Join the countdown",
       "kind": "spoken",
       "difficulty": "easy",
-      "instruction": "Get your chosen person to join you in counting down from five."
+      "instruction": "Get your chosen person to join you in counting down from five.",
+      "seated": true
     },
     {
       "id": "give-thumbs-up",
       "title": "Thumbs-up",
       "kind": "action",
       "difficulty": "easy",
-      "instruction": "Get your chosen person to give you a thumbs-up."
+      "instruction": "Get your chosen person to give you a thumbs-up.",
+      "seated": true
     },
     {
       "id": "shake-hands",
@@ -366,14 +422,16 @@
       "title": "Take a photograph",
       "kind": "action",
       "difficulty": "easy",
-      "instruction": "Get your chosen person to take a photograph of you."
+      "instruction": "Get your chosen person to take a photograph of you.",
+      "seated": true
     },
     {
       "id": "whisper-something",
       "title": "Whisper something",
       "kind": "spoken",
       "difficulty": "easy",
-      "instruction": "Get your chosen person to whisper something."
+      "instruction": "Get your chosen person to whisper something.",
+      "seated": true
     },
     {
       "id": "pat-on-back",
@@ -401,21 +459,77 @@
       "title": "Watching you",
       "kind": "action",
       "difficulty": "medium",
-      "instruction": "Point to your own eyes, then point at your chosen person."
+      "instruction": "Point to your own eyes, then point at your chosen person.",
+      "seated": true
     },
     {
       "id": "binoculars",
       "title": "Binoculars",
       "kind": "action",
       "difficulty": "medium",
-      "instruction": "Make binoculars with your hands and look through them at your chosen person, while they are looking at you."
+      "instruction": "Make binoculars with your hands and look through them at your chosen person, while they are looking at you.",
+      "seated": true
     },
     {
       "id": "imaginary-photograph",
       "title": "Imaginary photograph",
       "kind": "action",
       "difficulty": "easy",
-      "instruction": "Point an imaginary camera at your chosen person and say “Click!” while they are looking at you."
+      "instruction": "Point an imaginary camera at your chosen person and say “Click!” while they are looking at you.",
+      "seated": true
+    },
+    {
+      "id": "special-delivery",
+      "title": "Special delivery",
+      "kind": "action",
+      "difficulty": "easy",
+      "instruction": "Deliver an object to your chosen person on behalf of someone else."
+    },
+    {
+      "id": "back-to-back",
+      "title": "Back to back",
+      "kind": "action",
+      "difficulty": "easy",
+      "instruction": "Stand back to back with your chosen person."
+    },
+    {
+      "id": "the-shadow",
+      "title": "The shadow",
+      "kind": "action",
+      "difficulty": "easy",
+      "instruction": "Walk directly behind your chosen person for five consecutive steps."
+    },
+    {
+      "id": "the-wink",
+      "title": "The wink",
+      "kind": "action",
+      "difficulty": "easy",
+      "instruction": "Wink at your chosen person while they are looking at you.",
+      "seated": true
+    },
+    {
+      "id": "the-verdict",
+      "title": "The verdict",
+      "kind": "spoken",
+      "difficulty": "easy",
+      "instruction": "Get your chosen person to agree or disagree with something you say.",
+      "seated": true
+    },
+    {
+      "id": "air-guitar",
+      "title": "Air guitar",
+      "kind": "action",
+      "difficulty": "easy",
+      "instruction": "Play an imaginary guitar while your chosen person is looking at you.",
+      "seated": true
+    },
+    {
+      "id": "the-accusation",
+      "title": "The accusation",
+      "kind": "spoken",
+      "difficulty": "easy",
+      "instruction": "Get your chosen person to say another player’s name.",
+      "seated": true
     }
   ]
 }
