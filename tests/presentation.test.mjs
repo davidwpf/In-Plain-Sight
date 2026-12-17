@@ -67,7 +67,7 @@ test('a mixed summary distinguishes a successful murder from the separate failed
   assert.match(story.body,/Alice murdered Charlie/);assert.match(story.notes.join(' '),/Ben tried to murder Robin/);
   assert.doesNotMatch(story.body,/Alice and Jamie murdered/);
   assert.match(scoreBreakdown(storyPlayer(r,'p2'),r)[0].text,/No successful murder; caught/);
-  assert.match(scoreBreakdown(storyPlayer(r,'p0'),r)[0].text,/^Successful murder$/);
+  assert.match(scoreBreakdown(storyPlayer(r,'p0'),r)[0].text,/^Completed the task$/);
 });
 test('a minority completed task cannot turn a different name-only report into an actual attempt',()=>{
   const g=storyGame(10);storyReport(g,'p0','p3',false);storyReport(g,'p1','p3',false);storyReport(g,'p2','p4',true);
@@ -100,14 +100,14 @@ test('friendly fire identifies a fellow Killer without claiming a murder succeed
 test('an explicit No murder report is not described as an attempted murder',()=>{
   const g=storyGame();storyReport(g,'p0',null,false);storyReport(g,'p1',null,false);
   const r=storyResults(g);scenarios.push(r);
-  assert.match(roundSummary(r).body,/Alice and Jamie reported no murder/);
+  assert.match(roundSummary(r).body,/Alice and Jamie failed to complete a murder/);
   assert.equal(scoreBreakdown(storyPlayer(r,'p0'),r)[0].text,'No successful murder');
 });
 test('missing ballots have one scored explanation and no repeated missing-answer labels',()=>{
   const r=storyResults(storyGame());scenarios.push(r);
   assert.deepEqual(scoreBreakdown(storyPlayer(r,'p2'),r),[{text:'Did not vote',points:-2}]);
   assert.deepEqual(resultDetails(storyPlayer(r,'p2'),r),['0 votes received']);
-  assert.match(roundSummary(r).body,/Alice and Jamie sent no murder reports/);
+  assert.match(roundSummary(r).body,/Alice and Jamie failed to complete a murder/);
   assert.match(roundSummary(r).body,/No Innocents voted, so Court caught nobody/);
   assert.ok(!personalResult(storyPlayer(r,'p2'),r).includes('did not vote'));
 });
@@ -153,7 +153,7 @@ test('a caught murderer sees their victim, without listing the players who voted
   const g=storyGame();storyReport(g,'p0','p2',true);storyReport(g,'p1','p2',false);storyVote(g,'p3','p0');
   const r=storyResults(g),p=storyPlayer(r,'p0');scenarios.push(r);
   assert.equal(resultOutcome(p,r),'You murdered Ben, but you were caught.');
-  assert.deepEqual(scoreBreakdown(p,r),[{text:'Successful murder, but caught',points:1}]);
+  assert.deepEqual(scoreBreakdown(p,r),[{text:'Completed the task, but caught',points:1}]);
   assert.doesNotMatch(JSON.stringify([resultOutcome(p,r),resultDetails(p,r)]),/Charlie|voted for you|caught by/);
 });
 test('escaped murderers name the victim and retain their separately displayed team bonus',()=>{
@@ -293,7 +293,7 @@ test('three-Killer summaries credit all performers and distinguish suspected fro
 });
 test('failed murders use player names and everyday language when nobody submitted a report',()=>{
  const g=storyGame(10),r=storyResults(g),story=roundSummary(r);
- assert.equal(story.body,'Alice, Jamie and Ben sent no murder reports. No Innocents voted, so Court caught nobody.');
+ assert.equal(story.body,'Alice, Jamie and Ben failed to complete a murder. No Innocents voted, so Court caught nobody.');
  assert.deepEqual(resultDetails(storyPlayer(r,'p0'),r,'p0',false),[]);
 });
 
@@ -330,4 +330,62 @@ test('no completed task, a fellow Killer target and a solo round do not blame co
  }
  const g=storyGame();storyReport(g,'p0','p1',true);storyReport(g,'p1',null,false);
  assert.doesNotMatch(roundSummary(storyResults(g)).body,/reported different victims|Only one Killer reported/);
+});
+
+
+test('a shared task can be a successful murder and a spotted attempt in the same round',()=>{
+  const g=storyGame();g.roundRulesVersion=13;
+  storyReport(g,'p0','p2',true);storyReport(g,'p1','p2',true);
+  applyAction(g,'p2',{type:'ballot',targets:['p1'],suspectedAttackerIds:['p1']},storyNow);
+  storyVote(g,'p3','p1');
+  const r=storyResults(g);
+  assert.deepEqual(roundSummary(r),{
+    title:'Murder and attempted murder',hasMurder:true,
+    body:'Alice murdered Ben. Ben spotted Jamie’s attempt. Court caught Jamie. Alice got away without suspicion.',notes:[],
+  });
+  const victim=storyPlayer(r,'p2'), spotted=storyPlayer(r,'p1'), unspotted=storyPlayer(r,'p0');
+  assert.equal(personalResult(victim,r),'You were murdered by Alice. You spotted the attempt by Jamie.');
+  assert.match(resultOutcome(spotted,r),/completed the task on Ben, who spotted the attempt/);
+  assert.deepEqual([unspotted.delta,spotted.delta,victim.delta],[4,1,4]);
+  assert.deepEqual(scoreBreakdown(spotted,r),[{text:'Completed the task, but caught',points:1}]);
+  assert.deepEqual(r.murdererIds,['p0','p1']);
+});
+test('spotting every performer gives an attempt-only card while retaining completed-task points',()=>{
+  const g=storyGame();g.roundRulesVersion=13;
+  storyReport(g,'p0','p2',true);storyReport(g,'p1','p2',true);
+  applyAction(g,'p2',{type:'ballot',targets:['p0','p1'],suspectedAttackerIds:['p0','p1']},storyNow);
+  const r=storyResults(g),story=roundSummary(r);
+  assert.equal(story.title,'Attempted murder');assert.equal(story.hasMurder,false);
+  assert.match(story.body,/Ben spotted attempts by Alice and Jamie/);
+  assert.doesNotMatch(story.body,/murdered Ben/);
+  assert.equal(personalResult(storyPlayer(r,'p2'),r),'You spotted attempts by Alice and Jamie.');
+  assert.deepEqual([storyPlayer(r,'p0').delta,storyPlayer(r,'p1').delta,storyPlayer(r,'p2').delta],[1,1,6]);
+});
+test('the attempt note distinguishes explicit No from a skipped or missing answer',()=>{
+  for(const verdict of ['accuse','no-killer','missed']){
+    const g=storyGame(2);g.roundRulesVersion=13;
+    storyReport(g,'p0','p1',true);
+    if(verdict!=='missed')storyVote(g,'p1',verdict==='accuse'?'p0':null);
+    const story=roundSummary(storyResults(g));
+    assert.equal(story.title,'Successful murder');
+    if(verdict==='accuse')assert.deepEqual(story.notes,['Jamie did not spot the attempt.']);
+    else assert.deepEqual(story.notes,[]);
+  }
+});
+test('naming a real attacker alongside a wrong name still identifies their attempt',()=>{
+  const g=storyGame();g.roundRulesVersion=13;
+  storyReport(g,'p0','p2',true);storyReport(g,'p1','p2',true);
+  applyAction(g,'p2',{type:'ballot',targets:['p1','p3'],suspectedAttackerIds:['p1','p3']},storyNow);
+  const r=storyResults(g);
+  assert.equal(storyPlayer(r,'p2').awareness.points,0);
+  assert.match(roundSummary(r).body,/Ben spotted Jamie’s attempt/);
+});
+
+
+test('an explicit No with no accusation against the actual attacker uses the unsuspecting line',()=>{
+  const g=storyGame(3);g.roundRulesVersion=13;
+  storyReport(g,'p0','p1',true);storyVote(g,'p1','p2');storyVote(g,'p2','p0');
+  const story=roundSummary(storyResults(g));
+  assert.equal(story.title,'Successful murder');
+  assert.deepEqual(story.notes,['Jamie did not suspect a thing.']);
 });

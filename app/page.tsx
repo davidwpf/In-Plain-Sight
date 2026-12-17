@@ -588,15 +588,15 @@ function MurderedBadge(){return <span className="murdered-badge"><Mark/> Murdere
 function RoundStory({results}:{results:Any}){
   if(results.review?.status==='discarded')return null;
   const story=roundSummary(results);
-  const hasMurder=!!results.murderedId||results.players.some((player:Any)=>player.murdered);
   return <section className="round-story" aria-label="Round outcome">
-    <h3 className={`murder-outcome-title${hasMurder?' has-murder':''}`}>{hasMurder&&<Mark/>}{hasMurder?'Murder':'No Murder'}</h3>
+    <h3 className={`murder-outcome-title${story.hasMurder?' has-murder':''}`}>{story.hasMurder&&<Mark/>}{story.title}</h3>
     <p className="story-body">{story.body}</p>
     {story.notes.map((note:string,i:number)=><p className="story-note" key={i}>{note}</p>)}
   </section>;
 }
 function Results({results,me,showMurderSummary=true}:{results:Any;me:string;showMurderSummary?:boolean}){
   if(!results)return null;
+  const {hasMurder}=roundSummary(results);
   return <section className="results-list" aria-label={`Round ${results.round} results`}>
     <div className="results-list-heading"><span className="eyebrow">ROUND {results.round} · RESULTS</span><span>{results.submittedCount} / {results.totalActive} submitted</span></div>
     {(results.rulesVersion??1)<ROUND_RULES_VERSION&&<p className="fine legacy-rules">Scored using the previous rules.</p>}
@@ -605,7 +605,7 @@ function Results({results,me,showMurderSummary=true}:{results:Any;me:string;show
     {[...results.players].sort((a:Any,b:Any)=>(a.role==='traitor'?0:1)-(b.role==='traitor'?0:1)||b.delta-a.delta).map((p:Any)=><details key={`${results.round}:${p.id}`} className={`result-row ${p.id===me?'your-result':''}`} open={p.id===me}>
       <summary className="result-person">
         <span className="avatar">{initials(p.name)}</span>
-        <span className="result-identity"><span className="result-name"><b>{p.name}{p.id===me&&<small> YOU</small>}</b>{p.murdered&&results.review?.status!=='discarded'&&<MurderedBadge/>}</span><span className={`result-role ${roleLabel(p.role).toLowerCase()}`}>{p.role==='traitor'?<Swords size={12}/>:<Shield size={12}/>} {roleLabel(p.role)}<span className="result-vote-count">{p.votes??0} {(p.votes??0)===1?'vote':'votes'}</span></span></span>
+        <span className="result-identity"><span className="result-name"><b>{p.name}{p.id===me&&<small> YOU</small>}</b>{hasMurder&&(p.murdered||p.id===results.murderedId)&&<MurderedBadge/>}</span><span className={`result-role ${roleLabel(p.role).toLowerCase()}`}>{p.role==='traitor'?<Swords size={12}/>:<Shield size={12}/>} {roleLabel(p.role)}<span className="result-vote-count">{p.votes??0} {(p.votes??0)===1?'vote':'votes'}</span></span></span>
         <span className="result-points"><strong className={p.delta<0?'negative':p.delta>0?'positive':''}>{pointsLabel(p.delta)}<span className="sr-only"> {Math.abs(p.delta)===1?'point':'points'} this round</span></strong><span>{p.score} total</span></span>
         <ChevronDown size={17} className="result-chevron" aria-hidden="true"/>
       </summary>

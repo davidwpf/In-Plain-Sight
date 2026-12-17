@@ -133,8 +133,8 @@ test('discarding a round reverses all scores and removes the named-attacker awar
  assert.equal(gameStandings(g.players,g.history).find(p=>p.id==='p2').attemptsSpotted,0);
  assert.deepEqual(person(g,'p2').awareness.selectedAttackerIds,['p0']);checkTotals(g);
 });
-test('caught murderer wording stays personal or third person without repeating their name',()=>{
+test('a spotted Killer’s result describes the task and verdict in both views',()=>{
  const g=game(3);report(g,'p0','p1');vote(g,'p1',['p0'],['p0']);vote(g,'p2',['p0'],[]);
- assert.equal(resultOutcome(person(g,'p0'),g.results),'You murdered Ben, but you were caught.');
- assert.equal(resultOutcome(person(g,'p0'),g.results,'p2'),'Alice murdered Ben, but they were caught.');checkTotals(g);
+ assert.equal(resultOutcome(person(g,'p0'),g.results),'You completed the task on Ben, who spotted the attempt. You were caught.');
+ assert.equal(resultOutcome(person(g,'p0'),g.results,'p2'),'Alice completed the task on Ben, who spotted the attempt. Alice was caught.');checkTotals(g);
 });
