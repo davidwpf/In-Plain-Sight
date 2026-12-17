@@ -120,7 +120,7 @@ function Rules(){return <div className="rules">
   </div></details>
   <details className="rules-section"><summary>Game Master controls and ending the game<ChevronDown size={18} aria-hidden="true"/></summary><div className="rules-section-body">
     <p>Creating a game makes you the Game Master. You play too. Sign in with your own name and player code to use these controls:</p>
-    <ul><li><b>Start next round</b> opens attendance. The Game Master can sit out an absent player or mark waiting players ready. Choose <b>Continue to round setup</b>, then <b>Start</b> or <b>Start as final round</b>.</li><li><b>Call court:</b> open voting early.</li><li><b>Finish voting:</b> show results with the answers received so far. Players who have not answered get the missed-vote or missed-report penalty.</li><li><b>Pause / Resume:</b> pause or restart the timers and voting.</li><li><b>End game:</b> finish when the group is ready. Completed scores stay. An unfinished round earns no points.</li></ul>
+    <ul><li><b>Start next round</b> opens attendance. The Game Master can sit out an absent player or mark waiting players ready. Choose <b>Start Game</b>, then <b>Start</b> or <b>Start as final round</b>.</li><li><b>Call court:</b> open voting early.</li><li><b>Finish voting:</b> show results with the answers received so far. Players who have not answered get the missed-vote or missed-report penalty.</li><li><b>Pause / Resume:</b> pause or restart the timers and voting.</li><li><b>End game:</b> finish when the group is ready. Completed scores stay. An unfinished round earns no points.</li></ul>
     <p>There is no countdown between rounds. Start again when everyone is ready.</p>
     <p>You can stay Game Master while sitting out, or pass control to another player. Before leaving, choose another Game Master or end the game. There is one Game Master at a time. Player codes stay the same.</p>
     <h4>The final round</h4>
@@ -456,8 +456,8 @@ export default function Home(){
         <h2 id="check-title" tabIndex={-1}>Playing next round?</h2>
         {attendanceChoices}
         <div className="attendance-buttons attendance-controls">
-          <button className="button primary" disabled={attendanceDisabled||v.readyCount<MIN_PLAYERS} onClick={openRoundStart}>Continue to round setup</button>
           {missing>0&&<button className="button secondary" disabled={attendanceDisabled} onClick={()=>act({type:'optInWaiting',...attendanceArgs})}>Mark waiting players ready</button>}
+          <button className="button primary" disabled={attendanceDisabled||v.readyCount<MIN_PLAYERS} onClick={openRoundStart}>Start Game</button>
         </div>
         {v.readyCount<MIN_PLAYERS&&<p className="fine">At least two players need to be ready.</p>}
         {attendanceRoster}
