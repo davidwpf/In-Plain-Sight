@@ -13,15 +13,19 @@ function begin(g,gameType,killerCount=2){
   if(g.round){openVoting(g);finishRound(g,now);}
   startConfirmedRound(g,'0',{type:g.round?'nextRound':'start',gameType,killerCount,round:g.round,expectedFinalRound:null,asFinal:false},now,first);
 }
-for(const [mode,count] of [['open',48],['close',33]])test(mode+' cycles through eligible tasks and signals and preserves questions',()=>{
+for(const [mode,count] of [['open',57],['close',37]])test(mode+' cycles through eligible tasks and signals and preserves questions',()=>{
   const g=game(mode),tasks=new Set(),signals=new Set(),questions=new Set();
-  for(let i=0;i<48;i++){
+  for(let i=0;i<CONTENT.murders.length;i++){
     begin(g);
     assert.equal(publicView(g,'0',now).gameType,mode);
     if(mode==='close'){assert.equal(g.mission.seated,true);assert.equal(g.signal.seated,true);}
     if(i<count)tasks.add(g.mission.id);
     if(i<32)signals.add(g.signal.id);
     if(i<45)questions.add(g.mostLikely.question.id);
+  }
+  for(const id of ['the-warning','the-countdown','absolutely-not','the-clock'])assert.ok(tasks.has(id),id);
+  for(const id of ['the-handover','the-photocopier','the-grand-entrance','the-inspection','the-photographer']){
+    assert.equal(tasks.has(id),mode==='open',id);
   }
   assert.equal(tasks.size,count);assert.equal(signals.size,32);assert.equal(questions.size,45);
 });

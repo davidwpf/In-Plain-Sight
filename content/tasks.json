@@ -530,6 +530,73 @@
       "difficulty": "easy",
       "instruction": "Get your chosen person to say another player’s name.",
       "seated": true
+    },
+    {
+      "id": "the-handover",
+      "title": "The handover",
+      "kind": "action",
+      "difficulty": "medium",
+      "instruction": "Give your chosen person an object and get them to pass it to someone else."
+    },
+    {
+      "id": "the-photocopier",
+      "title": "The photocopier",
+      "kind": "action",
+      "difficulty": "medium",
+      "instruction": "Copy three consecutive actions made by your chosen person."
+    },
+    {
+      "id": "the-grand-entrance",
+      "title": "The grand entrance",
+      "kind": "spoken",
+      "difficulty": "easy",
+      "instruction": "Announce your chosen person’s arrival as they enter a room."
+    },
+    {
+      "id": "the-inspection",
+      "title": "The inspection",
+      "kind": "action",
+      "difficulty": "easy",
+      "instruction": "Get your chosen person to show you something they are carrying."
+    },
+    {
+      "id": "the-photographer",
+      "title": "The photographer",
+      "kind": "action",
+      "difficulty": "medium",
+      "instruction": "Get your chosen person to take a photograph of another player."
+    },
+    {
+      "id": "the-warning",
+      "title": "The warning",
+      "kind": "action",
+      "difficulty": "easy",
+      "instruction": "Put a finger to your lips to signal silence while your chosen person is looking at you.",
+      "seated": true
+    },
+    {
+      "id": "the-countdown",
+      "title": "The countdown",
+      "kind": "action",
+      "difficulty": "easy",
+      "instruction": "Count down from five using your fingers while your chosen person is looking at you.",
+      "seated": true
+    },
+    {
+      "id": "absolutely-not",
+      "title": "Absolutely not",
+      "kind": "spoken",
+      "difficulty": "easy",
+      "instruction": "Get your chosen person to answer a question with “no”.",
+      "seated": true
+    },
+    {
+      "id": "the-clock",
+      "title": "The clock",
+      "kind": "action",
+      "difficulty": "easy",
+      "instruction": "Tap your wrist as though checking the time while your chosen person is watching.",
+      "seated": true
     }
   ]
 }
