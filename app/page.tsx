@@ -16,6 +16,7 @@ import {RecentGames} from '../components/recent-games';
 import {RECENT_GAMES_KEY,recentGames,forgetRecentGame,updateRecentGameStatus,parseGameEntry} from '../lib/game/recent-games.mjs';
 import {RoundTask} from '../components/round-task';
 import {MostLikelyQuestionCard,MostLikelyResult} from '../components/most-likely';
+import {TASK_SCORING_VERSION} from '../lib/game/task-scoring.mjs';
 import {RoleScoring,CurrentScores} from '../components/role-scoring';
 import {AccusationChoices} from '../components/accusation-choices';
 import {resultAccusations} from '../lib/game/accusations.mjs';
@@ -68,7 +69,7 @@ function GameTypeSelect({value,onChange,disabled}:{value:string,onChange:(value:
 
 
 }
-function Rules(){return <div className="rules">
+function Rules({rulesVersion=ROUND_RULES_VERSION}:{rulesVersion?:number}){return <div className="rules">
   <p className="rules-intro">Keep your role secret. Killers carry out a murder task. Innocents try to spot them.</p>
   <h3>A round in six steps</h3>
   <ol className="rules-steps">
@@ -96,9 +97,9 @@ function Rules(){return <div className="rules">
     <p>You can still vote if you have been murdered.</p>
     <h4>Reporting a murder</h4>
     <p>Report any task you completed, even if you think you were caught. A solo Killer names the person they completed the task on or chooses <b>No murder</b>. If you worked with other Killers, report the victim and say whether you did the task yourself. Choose <b>No murder</b> if you have nobody to report.</p>
-    <p>For a murder to count:</p>
+    <h4>Confirming the victim</h4>
     <ul><li><b>One Killer:</b> do the task on an Innocent and report that person.</li><li><b>Two Killers:</b> at least one must do the task, and <b>both must report the same Innocent</b>. Different reports mean the murder fails.</li><li><b>Three Killers:</b> <b>at least two must report the same Innocent</b>. At least one of those Killers must have done the task on that person. A different target is shown as a failed attempt.</li></ul>
-    <p>A missing report does not reduce the number of reports needed.</p>
+    <p>A missing report does not reduce the number of reports needed. If the victim spots a Killer doing the task, that Killer’s action appears as an attempt. In groups of three or more, the completed task still earns points.{rulesVersion>=TASK_SCORING_VERSION?' With two players, spotting the attempt affects the Killer’s score.':''}</p>
     <h4>What counts as a murder attempt?</h4>
     <p>The Killer must finish the task on their chosen person. Starting it, or just naming someone, does not count. Each Killer may do the task on only one person per round.</p>
     <p>A completed task still counts as an attempt if the murder fails because the reports do not match. It can count even if the person did not notice or remember it. Play honestly and discuss any mistake after the results.</p>
@@ -106,11 +107,11 @@ function Rules(){return <div className="rules">
     <p>The player with the most votes from Innocents is caught. Ties count too. If nobody gets a vote, nobody is caught.</p>
   </div></details>
   <details className="rules-section"><summary>Innocent points<ChevronDown size={18} aria-hidden="true"/></summary><div className="rules-section-body">
-    <CurrentScores killer={false} allModes/>
+    <CurrentScores killer={false} allModes rulesVersion={rulesVersion}/>
     <p>Being murdered carries no penalty. Choosing No killer in a two-player round skips the attacker question.</p>
   </div></details>
   <details className="rules-section"><summary>Killer points<ChevronDown size={18} aria-hidden="true"/></summary><div className="rules-section-body">
-    <CurrentScores killer allModes/>
+    <CurrentScores killer allModes rulesVersion={rulesVersion}/>
   </div></details>
   <details className="rules-section"><summary>Disputing a round<ChevronDown size={18} aria-hidden="true"/></summary><div className="rules-section-body">
     <p>Think a mistake affected the results? Talk it through. Any player from that round can choose <b>Dispute this round</b> before the next round starts. Victims do not need to approve every murder task.</p>
@@ -140,7 +141,7 @@ function Rules(){return <div className="rules">
     <p>Choose <b>Start as final round</b> when starting a round. After its results, settle any dispute, then choose <b>Finish game</b> to show the winner and final standings.</p>
     <p>Want another round? Choose <b>Keep playing</b>. If the final round is discarded, start a new round or end the game with the earlier scores.</p>
     <p>The highest total wins. Ties share a place. A round counts towards rounds played when you had a role and the round finished, even if you missed the vote. Sitting out, joining late, and unfinished or discarded rounds do not count. You need at least one counted round to be ranked.</p>
-    <p>Awards recognise murders you carried out, correct votes for Killers and murder attempts you spotted. Reporting a murder without doing the task and No killer votes do not count towards these awards. Only counted rounds contribute. Ties share an award, with no extra points.</p>
+    <p>Awards recognise completed murder tasks, correct accusations and attempts you spotted. A task counts when you did it and your report confirmed the victim, even if they spotted you. Accomplices and No killer votes do not count towards these awards. Only counted rounds contribute. Ties share an award, with no extra points.</p>
     <p>Games and scores expire seven days after creation and are deleted automatically.</p>
   </div></details>
 </div>;}
@@ -384,7 +385,20 @@ export default function Home(){
     else if(g.phase==='voting'){
       const reported=g.active.find((id:string)=>g.roles[id]==='traitor'&&g.ballots[id]?.targetId&&g.roles[g.ballots[id].targetId]==='faithful');
       const victim=reported?g.ballots[reported].targetId:g.active.find((id:string)=>g.roles[id]==='faithful'),suspect=g.active.find((id:string)=>g.roles[id]==='traitor');
-      for(const id of g.active)if(g.phase==='voting'&&!g.ballots[id]){const killer=g.roles[id]==='traitor',target=killer?victim:suspect;applyAction(g,id,{type:'ballot',target,...(killer?{performed:g.traitorCount===1||!g.active.some((other:string)=>g.roles[other]==='traitor'&&g.ballots[other]?.targetId===victim&&g.ballots[other].performed===true)}:{suspectedAttackerIds:id===victim?[suspect]:[]})});}
+      for(const id of g.active){
+        if(g.phase!=='voting'||g.ballots[id])continue;
+        if(g.roles[id]==='traitor'){
+          const alreadyDone=g.active.some(other=>g.roles[other]==='traitor'&&
+            g.ballots[other]?.targetId===victim&&g.ballots[other].performed);
+          applyAction(g,id,{type:'ballot',target:victim,performed:!alreadyDone});
+        }else{
+          applyAction(g,id,{
+            type:'ballot',
+            target:suspect??null,
+            suspectedAttackerIds:suspect&&id===victim?[suspect]:[],
+          });
+        }
+      }
     }else if(g.phase==='results'){return;}else{demo();return;}
     acceptDemo(g);setError('');
   }
@@ -565,7 +579,7 @@ export default function Home(){
     </main>}
 
     {modal&&<Modal title={modal==='create'?'Create game':modal==='joinGame'?'Join a game':modal==='rules'?'How to play':modal==='menu'?'Game menu':modal==='invite'?'Invite players':modal==='notifications'?'Round alerts':modal==='code'?'Player code':modal==='switchPlayer'?'Save your player code':modal==='players'?'Players':modal==='scores'?'Scores':modal==='killerReveal'?'Reveal other Killers?':modal==='changeMission'?(soloKiller?'Change murder task?':'Request task change?'):modal==='missionChange'?(missionRequest?.status==='accepted'?'Task changed':missionRequest?.status==='rejected'?'Task kept':missionRequest?.canRespond?'Change murder task?':missionRequest?.total===2?'Waiting for the other Killer':'Waiting for other Killers'):modal==='end'?'End game?':modal==='finishGame'?'Finish game?':modal==='finalPlan'?'Keep playing?':modal==='attendance'?'Playing next round?':modal==='roundStart'?(roundToStart?.type==='start'?'Start game?':'Start next round?'):modal==='roundtable'?'Call court?':modal==='finishVoting'?'Finish voting?':modal==='adminHandover'?'Choose another Game Master?':modal==='leave'?'Leave game?':modal==='openDispute'?`Dispute round ${v.round}?`:modal==='disputeVote'?'Check your vote':'Check your answers'} close={closeModal} wide={modal==='rules'} conceal={['changeMission','missionChange','killerReveal'].includes(modal)?hidePrivateTask:undefined}>
-      {modal==='rules'?<Rules/>:modal==='joinGame'?<form onSubmit={e=>{e.preventDefault();findGame();}}><p className="modal-description">Enter the game code or paste the invite link.</p><label htmlFor="find-game">Game code or invite link</label><input id="find-game" value={gameEntry} onChange={e=>setGameEntry(e.target.value)} placeholder="ABC234" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={2048} required/>{error&&<p className="form-error" role="alert">{error}</p>}<button className="button primary full" type="submit" disabled={busy}>Find game</button></form>:modal==='create'?<form onSubmit={e=>{e.preventDefault();enter('create');}}><label htmlFor="create-name">Your name</label><input id="create-name" value={name} onChange={e=>setName(e.target.value)} placeholder="Alex" maxLength={24} required autoComplete="given-name"/><label htmlFor="create-game">Game name</label><input id="create-game" value={gameName} onChange={e=>setGameName(e.target.value)} placeholder="Saturday game" maxLength={40} required/><PlayerCodeInput id="create-player-code" value={passcode} onChange={setPasscode} choosing/><GameTypeSelect value={createType} onChange={setCreateType} disabled={busy}/>{durationFields}{error&&<p className="form-error" role="alert">{error}</p>}<button className="button primary full" type="submit" disabled={busy}>{busy?<LoaderCircle className="spin" size={17}/>:<>Create the game <ArrowRight size={17}/></>}</button><p className="fine centred">2–30 players</p><p className="fine retention-note">Games and scores expire seven days after creation and are deleted automatically.</p></form>:
+      {modal==='rules'?<Rules rulesVersion={v?.roundRulesVersion>=12&&['playing','voting','results'].includes(phase)?v.roundRulesVersion:undefined}/>:modal==='joinGame'?<form onSubmit={e=>{e.preventDefault();findGame();}}><p className="modal-description">Enter the game code or paste the invite link.</p><label htmlFor="find-game">Game code or invite link</label><input id="find-game" value={gameEntry} onChange={e=>setGameEntry(e.target.value)} placeholder="ABC234" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={2048} required/>{error&&<p className="form-error" role="alert">{error}</p>}<button className="button primary full" type="submit" disabled={busy}>Find game</button></form>:modal==='create'?<form onSubmit={e=>{e.preventDefault();enter('create');}}><label htmlFor="create-name">Your name</label><input id="create-name" value={name} onChange={e=>setName(e.target.value)} placeholder="Alex" maxLength={24} required autoComplete="given-name"/><label htmlFor="create-game">Game name</label><input id="create-game" value={gameName} onChange={e=>setGameName(e.target.value)} placeholder="Saturday game" maxLength={40} required/><PlayerCodeInput id="create-player-code" value={passcode} onChange={setPasscode} choosing/><GameTypeSelect value={createType} onChange={setCreateType} disabled={busy}/>{durationFields}{error&&<p className="form-error" role="alert">{error}</p>}<button className="button primary full" type="submit" disabled={busy}>{busy?<LoaderCircle className="spin" size={17}/>:<>Create the game <ArrowRight size={17}/></>}</button><p className="fine centred">2–30 players</p><p className="fine retention-note">Games and scores expire seven days after creation and are deleted automatically.</p></form>:
       modal==='menu'?<div className="menu-list"><button onClick={()=>setModal('code')}><KeyRound size={18}/> My player code <ArrowRight size={15}/></button><button onClick={()=>setModal('invite')}><LinkIcon size={18}/> Invite someone <ArrowRight size={15}/></button><button onClick={()=>setModal('players')}><Users size={18}/> Players <ArrowRight size={15}/></button><button onClick={()=>{setHistoryRound(null);setModal('scores');}}><Trophy size={18}/> Scores and past rounds <ArrowRight size={15}/></button>{phase!=='ended'&&<button onClick={()=>setModal('notifications')}><Bell size={18}/> Round alerts <ArrowRight size={15}/></button>}<button onClick={()=>setModal('rules')}><HelpCircle size={18}/> How to play <ArrowRight size={15}/></button><button onClick={openSwitchPlayer}><LogOut size={18}/> Switch player <ArrowRight size={15}/></button>{phase!=='ended'&&<button onClick={()=>openDeparture('leave')}><LogOut size={18}/> Leave game <ArrowRight size={15}/></button>}{me.isAdmin&&phase!=='ended'&&!finalResults&&<button className="button secondary end-game" disabled={busy||reviewOpen} onClick={()=>setModal('end')}>End game</button>}</div>:
       modal==='notifications'?<RoundAlerts session={session!}/>:
       modal==='invite'?<div className="code-dialog"><p>{canInvite?phase==='lobby'?`Scan to join ${v.name} or share the link.`:`Scan to join ${v.name}, share the link or use the game code.`:session?.demo?'Joining is available in a real game.':'This game has ended.'}</p>{canInvite&&<div className="invite-qr"><QRCodeSVG value={inviteUrl} size={224} level="M" marginSize={4} bgColor="#ffffff" fgColor="#111111" role="img" aria-label={`QR code to join ${v.name}`} title={`Join ${v.name}`}/></div>}<button className="button primary full" disabled={!canInvite} onClick={shareInvite}><LinkIcon size={16}/> Share link</button>{canInvite&&phase!=='lobby'&&<div className="shared-game-code"><span>GAME CODE</span><strong>{v.code}</strong><button className="button secondary full" onClick={()=>copy(v.code,'Game code copied.')}>Copy game code</button></div>}<p className="fine">Share this with your group. Keep your player code private.</p></div>:

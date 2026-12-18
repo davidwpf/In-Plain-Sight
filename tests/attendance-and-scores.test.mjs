@@ -19,7 +19,7 @@ function results(g){
     assert.equal(scoreBreakdown(p,g.results,viewer).reduce((a,b)=>a+b.points,0),p.delta);
   return g.results.players;
 }
-for(const [status,did,helped] of [['escape',6,3],['teammate caught',4,2],['suspected',3,1],['caught',1,-1],['no votes',4,1]]){
+for(const [status,did,helped] of [['escape',6,3],['teammate caught',4,1],['suspected',3,1],['caught',2,-1],['no votes',3,1]]){
   for(const performer of [true,false])test('Group murder: '+status+', performed='+performer,()=>{
     const g=deal();report(g,'p0','p2',performer);report(g,'p1','p2',!performer);
     if(status==='escape')vote(g,'p3',['p4']);
@@ -46,10 +46,16 @@ test('Failed murder can earn an attacker point, and a single wrong accusation co
   vote(g,'p2',['p0'],['p0']);vote(g,'p5',['p3']);const p=results(g);
   assert.equal(g.results.murderedId,null);assert.equal(p[2].awareness.points,1);assert.equal(p[5].delta,-1);
 });
-for(const [ballot,total] of [['miss',3],['no killer',3],['accuse',-1]])test('Duel task when opponent chooses '+ballot,()=>{
-  const g=deal(2,1);report(g,'p0','p1',true);
-  if(ballot!=='miss')vote(g,'p1',ballot==='accuse'?['p0']:[]);
-  const p=results(g);assert.equal(p[0].delta,total);assert.equal(p[1].delta,ballot==='miss'?-2:ballot==='no killer'?-1:1);
+for(const [ballot,killer,innocent] of [
+  ['miss',1,-2],['no killer',3,-1],['accuse',1,1],['spot',0,3],
+])test('Duel task when opponent chooses '+ballot,()=>{
+  for(const killerFirst of [true,false]){
+    const g=deal(2,1);
+    if(killerFirst)report(g,'p0','p1',true);
+    if(ballot!=='miss')vote(g,'p1',ballot==='no killer'?[]:['p0'],ballot==='spot'?['p0']:[]);
+    if(!killerFirst)report(g,'p0','p1',true);
+    assert.deepEqual(results(g).map(p=>p.delta),[killer,innocent]);
+  }
 });
 test('Both Innocents earn two for a correct verdict',()=>{
   const g=deal(2,0,()=>0);vote(g,'p0',[]);vote(g,'p1',[]);assert.deepEqual(results(g).map(p=>p.delta),[2,2]);
@@ -144,4 +150,58 @@ test('An underway version 12 duel keeps its previous scores',()=>{
 for(const [caught,total] of [[false,0],[true,-2]])test('Duel with no completed task, caught='+caught,()=>{
   const g=deal(2,1);report(g,'p0',null,false);vote(g,'p1',caught?['p0']:[]);
   const p=results(g);assert.equal(p[0].delta,total);assert.equal(p[1].delta,caught?2:-1);
+});
+
+test('An Innocent needs two votes for a penalty, even in a tie',()=>{
+  const g=deal(3,1);
+  vote(g,'p1',['p0']);
+  vote(g,'p2',['p1']);
+  const p=results(g);
+  assert.ok(p[0].caught&&p[1].caught);
+  assert.equal(p[1].delta,3);
+  assert.equal(p[1].votes,1);
+  const tied=deal();
+  vote(tied,'p2',['p0','p3']);
+  vote(tied,'p4',['p0','p3']);
+  vote(tied,'p3',['p1']);
+  const other=results(tied)[3];
+  assert.equal(other.votes,2);
+  assert.equal(other.delta,2);
+  assert.deepEqual(scoreBreakdown(other,tied.results).map(line=>line.points),[3,-1,0]);
+});
+
+test('All incorrect accusations and attacker deductions still count with no loss cap',()=>{
+  const g=deal(9,3),wrong=['p4','p5','p6'];
+  vote(g,'p3',wrong,wrong);
+  vote(g,'p7',['p3']);
+  vote(g,'p8',['p3']);
+  assert.equal(results(g)[3].delta,-10);
+});
+
+test('A spotted task counts for the performer award and an accomplice earns the revised points',()=>{
+  const g=deal();
+  report(g,'p0','p2',true);
+  report(g,'p1','p2',false);
+  vote(g,'p2',['p0'],['p0']);
+  assert.deepEqual(results(g).slice(0,3).map(p=>p.delta),[2,1,4]);
+  const award=publicView(g,'p0').finishSummary.awards.find(a=>a.id==='murders');
+  assert.equal(award.title,'Most murder tasks completed');
+  assert.deepEqual(award.winners.map(p=>p.id),['p0']);
+});
+
+test('Saved version 13 ballots and breakdowns retain their original scores',()=>{
+  const oldGroup=deal();
+  oldGroup.roundRulesVersion=13;
+  report(oldGroup,'p0','p2',true);
+  report(oldGroup,'p1','p2',false);
+  vote(oldGroup,'p2',['p0'],['p0']);
+  vote(oldGroup,'p3',['p2']);
+  assert.deepEqual(results(oldGroup).slice(0,3).map(p=>p.delta),[1,2,3]);
+  for(const [answer,expected] of [['miss',3],['accuse',-1]]){
+    const duel=deal(2,1);
+    duel.roundRulesVersion=13;
+    report(duel,'p0','p1',true);
+    if(answer==='accuse')vote(duel,'p1',['p0']);
+    assert.equal(results(duel)[0].delta,expected);
+  }
 });

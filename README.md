@@ -30,7 +30,7 @@ Rounds default to 60 minutes. Before each round the Game Master can adjust the d
 
 The actual two-player killer count is hidden in `publicView`, including for waiting players and the Game Master, until that round's results. Both roles' private information remains separate. `roundMode` safely identifies the rule set; `traitorCount` is null while an unrevealed two-player round is in progress. `nextTraitorCount` is null for two ready players because the next count has not been drawn. Ending an unfinished round does not disclose its hidden count.
 
-Either correct verdict earns +2, a wrong verdict costs 1 and a missed ballot costs 2. Choosing No killer skips the attacker question. A completed and reported solo task earns +3 if the Killer escapes or −1 if caught. Reporting no completed task earns 0 if the Killer escapes or −2 if caught. There is no most-accusations penalty for a two-player Innocent.
+Either correct verdict earns +2, a wrong verdict costs 1 and a missed ballot costs 2. Choosing No killer skips the attacker question. A completed and reported two-player task earns +3 if the Innocent chooses No killer, +1 if they accuse the Killer but miss the attempt, 0 if they spot the attempt, or +1 if they miss the vote. Reporting no completed task earns 0 if the Killer escapes or −2 if caught. There is no most-accusations penalty for a two-player Innocent.
 
 New arrivals wait until the next deal. Sit-outs and **Leave game** also affect the next deal; neither changes existing roles or ballots mid-round. Leave marks only that player as left and not ready, preserves their name, code and scores, and returns the device to the entrance screen. Signing back in marks them as present but does not automatically make them ready: choose **Play next round** to return. Switching player does not mark anyone as sitting out. If fewer than two players are ready, results stay visible and the next round cannot start until at least two are ready.
 
@@ -82,7 +82,7 @@ Every ended game shows the highest-scoring player prominently, then final standi
 
 Each leaderboard row shows **rounds played** alongside points. Counts are derived from completed result rosters, including a player who missed the ballot, rather than joins, current readiness or number of submissions. In-progress, unfinished and discarded rounds do not count. Sitting out does not add a round. This applies immediately to older saved games without new counters and stays correct after a discard. The current active roles and ballots are never used to reveal statistics.
 
-Awards use only counted result snapshots: **Most murders completed** counts successful murders personally performed, including multiple performers of the same murder. Accomplices, failed attempts and mistaken attacks on another Killer do not count as completed murders. **Most correct accusations** counts an Innocent naming a Killer, whether or not that Killer received the most votes. Correct No killer answers do not count as accusations. **Most murder attempts spotted** counts a correct named-attacker answer worth +1, including a failed coordinated murder. All selected names must have completed the task on that player. Wrong, mixed, Nobody, missing and skipped answers do not count. Versions 4–10 keep their original Yes/No award rule. Older results without an awareness answer add no guessed award. Tied leaders share an award. Zero-value awards are not shown, and awards never change any points.
+Awards use only counted result snapshots: **Most murder tasks completed** counts each performer who reported the confirmed victim, even when spotted. Accomplices, unconfirmed reports and mistaken attacks on another Killer do not count. **Most correct accusations** counts an Innocent naming a Killer, whether or not that Killer received the most votes. Correct No killer answers do not count as accusations. **Most murder attempts spotted** counts a correct named-attacker answer worth +1, including a failed coordinated murder. Each correct name counts, even when other names were wrong. Version 11 requires all selected names to be correct. Versions 4–10 keep their original Yes/No award rule. Older results without an awareness answer add no guessed award. Tied leaders share an award. Zero-value awards are not shown, and awards never change any points.
 
 `lib/game/standings.mjs` derives standings and award counts without mutating scores or history. `tests/final-rounds.test.mjs` covers existing saved plans, handover, final confirmation, disputes and replays, joining and sitting out, ties, negative totals, awards and legacy results. `tests/round-start-choice.test.mjs` covers both explicit start choices, stale and duplicate requests, failed starts, final continuation, stored-plan overrides, disputes, readiness and groups from two to thirty. `node tests/round-start-choice-flow.mjs` checks simultaneous start choices, authentication and final confirmation through the local API. The local-only `node tests/final-rounds-flow.mjs` additionally checks real concurrent requests and cross-game authentication.
 
@@ -104,7 +104,7 @@ Only innocent accusations count. “Caught” means the highest accusation total
 
 ### Innocents
 
-One accusation earns +3 if correct or −1 if wrong. With several accusations, one, two or three correctly identified Killers earn +3, +4 or +5 in total. Deduct 2 for each wrong name on a multiple accusation. Missing the vote costs 2. In groups of three or more, the Innocents tied for most votes each lose 1 extra point. Being murdered has no separate penalty.
+One accusation earns +3 if correct or −1 if wrong. With several accusations, one, two or three correctly identified Killers earn +3, +4 or +5 in total. Deduct 2 for each wrong name on a multiple accusation. Missing the vote costs 2. In groups of three or more, an Innocent who receives the most votes (including a tie) loses 1 extra point only if they receive at least two votes. Being murdered has no separate penalty.
 
 The attacker question adds 1 per correctly selected performer and deducts 1 per wrong selection. Only accused people are eligible. A matching report without personal completion does not qualify. Choosing nobody earns 0 if correct and −1 if any task was completed on the voter, even if the overall murder failed. The attempts spotted award counts correct names independently of deductions.
 
@@ -113,10 +113,10 @@ The attacker question adds 1 per correctly selected performer and deducts 1 per 
 | Confirmed victim reported | Did the task | Accomplice |
 | --- | ---: | ---: |
 | No votes against you, no Killer caught, at least one Innocent voted | +6 | +3 |
-| No votes against you, a teammate caught | +4 | +2 |
+| No votes against you, a teammate caught | +4 | +1 |
 | Suspected below the highest vote total | +3 | +1 |
-| Caught, including a tie | +1 | −1 |
-| No Innocents voted | +4 | +1 |
+| Caught, including a tie | +2 | −1 |
+| No Innocents voted | +3 | +1 |
 
 An unsuccessful report earns 0 if uncaught or −2 if caught. Missing a report costs 2. Buying a teammate reveal costs 2 once. Doing the task on another Killer costs that performer 2 extra points. The target has no penalty. Two-player task rewards are described above. Completed and underway rounds retain their saved rules.
 

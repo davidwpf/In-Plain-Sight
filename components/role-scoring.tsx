@@ -1,4 +1,6 @@
-import {DUEL_SCORING_RULES_VERSION} from '../lib/game/engine.mjs';
+import {TASK_SCORING_VERSION,groupTaskPoints,duelTaskPoints} from '../lib/game/task-scoring.mjs';
+import {pointsLabel} from '../lib/game/presentation.mjs';
+import {ROUND_RULES_VERSION,DUEL_SCORING_RULES_VERSION} from '../lib/game/engine.mjs';
 import {ChevronDown} from 'lucide-react';
 
 type ScoreRow={label:string;points:string};
@@ -106,41 +108,72 @@ export function RoleScoring({killer,solo,twoPlayer,modern,suspicionRules,suspect
   </details>;
 }
 
-export function CurrentScores({killer,twoPlayer=false,solo=false,limit=3,allModes=false,rulesVersion=DUEL_SCORING_RULES_VERSION}:{killer:boolean;twoPlayer?:boolean;solo?:boolean;limit?:number;allModes?:boolean;rulesVersion?:number}){
+export function CurrentScores({killer,twoPlayer=false,solo=false,limit=3,allModes=false,rulesVersion=ROUND_RULES_VERSION}:{killer:boolean;twoPlayer?:boolean;solo?:boolean;limit?:number;allModes?:boolean;rulesVersion?:number}){
+  const current=rulesVersion>=TASK_SCORING_VERSION;
   const duelPoints=rulesVersion>=DUEL_SCORING_RULES_VERSION?2:3;
   if(!killer)return <>
     <ScoreTable title="Accusations" rows={[
-      {label:allModes?'Group game: name one person, correct / wrong':'Name one person: correct / wrong',points:`+${twoPlayer?duelPoints:3} / −1`},
-      ...(allModes?[{label:'Two players: accuse the other player, correct / wrong',points:`+${duelPoints} / −1`}]:[]),
-      ...(limit>1?[{label:'Name several: find one, two or three Killers',points:'+3 / +4 / +5'},{label:'Each wrong name on a multiple accusation',points:'−2'}]:[]),
-      ...(twoPlayer||allModes?[{label:'Two players: choose No killer, correct / wrong',points:`+${duelPoints} / −1`}]:[]),
+      {label:allModes?'Group game, one suspect (right / wrong)':'One suspect (right / wrong)',points:`+${twoPlayer?duelPoints:3} / −1`},
+      ...(allModes?[{label:'Two players, accuse the other player (right / wrong)',points:`+${duelPoints} / −1`}]:[]),
+      ...(limit>1?[{label:limit===2?'Name two suspects and find one or two Killers':'Name several suspects and find one, two or three Killers',points:limit===2?'+3 / +4':'+3 / +4 / +5'},{label:'Each wrong name on a multiple accusation',points:'−2'}]:[]),
+      ...(twoPlayer||allModes?[{label:'Choose No killer in a two-player game (right / wrong)',points:`+${duelPoints} / −1`}]:[]),
       {label:'Miss your vote',points:'−2'},
-      ...(!twoPlayer?[{label:'Most votes against you, including ties (3+ players)',points:'−1'}]:[]),
+      ...(!twoPlayer?[{label:current?'Get the most votes, including ties, with at least two votes against you':'Most votes against you, including ties (3+ players)',points:'−1'}]:[]),
     ]}/>
     <ScoreTable title="Murder attempts" rows={[
-      {label:'Each named suspect who did the task on you',points:'+1'},
-      {label:'Each named suspect who did not',points:'−1'},
-      {label:'Choose nobody when someone did the task on you',points:'−1'},
-      {label:'Correctly choose nobody',points:'0'},
+      {label:'Each attacker you correctly identify',points:'+1'},
+      {label:'Each person you wrongly name as an attacker',points:'−1'},
+      {label:limit===1?'Answer No and miss an attempt':'Miss an attempt by choosing No or Nobody',points:'−1'},
+      {label:limit===1?'Correctly answer No':'Correctly choose No or Nobody',points:'0'},
     ]}/>
-    <p>Choose from the people you accused. Count the people who personally did the task, even if the murder failed. Missing another attacker costs nothing when you name someone.</p>
+    {twoPlayer
+      ?<p>Choosing No killer skips the question about an attempt on you.</p>
+      :<p>Choose from your suspects. Only someone who personally did the task on you counts, even if the murder failed. If you name someone, you lose no points for leaving out another attacker.</p>}
   </>;
+  const group = current ? groupTaskPoints : {
+    ...groupTaskPoints,
+    teammateCaught: {performer:4, accomplice:2},
+    caught: {performer:1, accomplice:-1},
+    noVotes: {performer:4, accomplice:1},
+  };
+  const rows = [
+    {label:'Innocents voted. No votes for you and no Killer caught', ...group.clear},
+    ...(!solo ? [{label:'No votes for you but another Killer was caught', ...group.teammateCaught}] : []),
+    {label:'You received votes but someone got more', ...group.suspected},
+    {label:'Court caught you, including ties', ...group.caught},
+    {label:'No Innocents voted', ...group.noVotes},
+  ];
   return <>
-    {(!twoPlayer||allModes)&&<><table className="role-score-table killer-score-table"><caption>Successful murder{allModes?' (3+ players)':''}</caption>
-      <thead><tr><th>Court outcome</th><th>You did the task</th>{!solo&&<th>Accomplice</th>}</tr></thead>
-      <tbody>{[
-        ['No votes against you, no Killer caught, at least one Innocent voted','+6','+3'],
-        ...(!solo?[['No votes against you, another Killer caught','+4','+2']]:[]),
-        ['You received votes, but someone received more','+3','+1'],
-        ['You were caught, including a tie for most votes','+1','−1'],
-        ['No Innocents voted','+4','+1'],
-      ].map(([label,did,helped])=><tr key={label}><th scope="row">{label}</th><td>{did}</td>{!solo&&<td>{helped}</td>}</tr>)}</tbody></table>
-      <p>These totals apply to each Killer who reports the confirmed victim. An accomplice reported that person but did not personally complete the task.</p></>}
-    {(twoPlayer||allModes)&&(rulesVersion>=DUEL_SCORING_RULES_VERSION?<ScoreTable title="Two players" rows={[{label:'Complete and report the task, uncaught / caught',points:'+3 / −1'}]}/>:<p><b>Two players:</b> complete and report the task for +3. Earn 1 more if the Innocent voted No killer.</p>)}
+    {(!twoPlayer||allModes)&&<>
+      <table className="role-score-table killer-score-table task-points">
+        <caption>Completed murder task{allModes?' (3+ players)':''}</caption>
+        <thead><tr><th scope="col">Court outcome</th><th scope="col">{solo?'Points':'Did task'}</th>{!solo&&<th scope="col">Helped</th>}</tr></thead>
+        <tbody>{rows.map(row=><tr key={row.label}>
+          <th scope="row">{row.label}</th>
+          <td>{pointsLabel(row.performer)}</td>
+          {!solo&&<td>{pointsLabel(row.accomplice)}</td>}
+        </tr>)}</tbody>
+      </table>
+      {solo
+        ?<p>Complete the task on an Innocent and report them at Court. You still earn points if they spot the attempt.</p>
+        :<p>Enough Killers must report the same Innocent, and at least one must do the task on them. If you reported that victim without doing the task, you score as an accomplice under <b>Helped</b>. These points still count if the victim spotted the attempt.</p>}
+    </>}
+    {(twoPlayer||allModes)&&(current
+      ?<ScoreTable title={allModes?'Completed murder task (2 players)':'Completed murder task'} rows={[
+        {label:'The Innocent chose No killer this round',points:pointsLabel(duelTaskPoints.escaped)},
+        {label:'The Innocent accused you but missed the attempt',points:pointsLabel(duelTaskPoints.caughtUnspotted)},
+        {label:'The Innocent accused you and spotted the attempt',points:pointsLabel(duelTaskPoints.spotted)},
+        {label:'The Innocent missed the vote',points:pointsLabel(duelTaskPoints.missedVote)},
+      ]}/>
+      :rulesVersion>=DUEL_SCORING_RULES_VERSION
+        ?<ScoreTable title="Two players" rows={[{label:'Complete and report the task, uncaught / caught',points:'+3 / −1'}]}/>
+        :<p>With two players, complete and report the task for +3. Earn 1 more if the Innocent voted No killer.</p>)}
     <ScoreTable title="Other outcomes" rows={[
-      {label:'No successful murder: uncaught / caught',points:'0 / −2'},
+      {label:solo?'Report No murder and escape':'No confirmed victim in your report and you escape',points:'0'},
+      {label:solo?'Report No murder and get caught':'No confirmed victim in your report and you get caught',points:'−2'},
       {label:'Miss your report, even if caught',points:'−2'},
-      ...(!solo?[{label:'Buy the teammate reveal (once)',points:'−2 extra'},{label:'Personally do the task on another Killer',points:'−2 extra'}]:[]),
+      ...(!solo?[{label:'Reveal the other Killers once this round',points:'−2 extra'},{label:'Do the task on another Killer',points:'−2 extra'}]:[]),
     ]}/>
+    {!solo&&<p>Choosing No murder, naming another Killer or reporting a different victim earns no task points.</p>}
   </>;
 }

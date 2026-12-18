@@ -95,7 +95,8 @@ for(const status of ['notCaught','caught','missingReport'])test(`the reveal stil
  assert.equal(scoreBreakdown(result(g),g.results).reduce((sum,line)=>sum+line.points,0),result(g).delta);
 });
 test('a discarded round refunds the complete saved score, including the reveal cost, once',()=>{
- let g=game();reveal(g);successful(g,true,'caught');assert.equal(result(g).delta,-1);
+ let g=game();reveal(g);successful(g,true,'caught');assert.equal(result(g).delta,0);
+ assert.deepEqual(scoreBreakdown(result(g),g.results).map(line=>line.points),[2,-2]);
  g=JSON.parse(JSON.stringify(g));applyAction(g,'p0',{type:'openDispute',round:g.round},now);
  for(let i=0;i<4;i++)applyAction(g,`p${i}`,{type:'disputeVote',round:g.round,choice:'discard'},now);
  assert.ok(g.players.every(p=>p.score===0));assert.ok(g.results.players.every(p=>p.delta===0));
