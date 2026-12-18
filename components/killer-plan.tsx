@@ -3,13 +3,9 @@ export function KillerPlan({killerCount}:{killerCount:number}){
 
   return <div className="killer-plan">
     <section>
-      <h4>Choose one victim together</h4>
-      <p>Keep your choice secret until results. <b>Any or all of you can do the task on that person.</b> Each Killer who completes it can earn more points. Extra attempts may draw suspicion.</p>
-    </section>
-    <section>
-      <h4>At Court</h4>
-      <p><b>{killerCount===2?'Both Killers must report the same victim.':'At least two Killers must report the same victim.'}</b></p>
-      <p>Say whether you did the task yourself.</p>
+      <h4>Working together</h4>
+      <p>Choose one victim together. Any or all of you can do the task to earn more points.</p>
+      <p><b>{killerCount===2?'Both Killers':'At least two Killers'} must report the same victim at Court.</b></p>
     </section>
   </div>;
 }

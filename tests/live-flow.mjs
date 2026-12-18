@@ -13,7 +13,7 @@ async function raw(body,s){
 async function request(body,session){const {status,data}=await raw(body,session);if(status>=400)throw new Error(`${status}: ${data.error}`);return data;}
 async function view(s){const res=await fetch(`${origin}/api/game?code=${s.view.code}`,{headers:{Authorization:`Bearer ${s.token}`}});assert.equal(res.status,200);return res.json();}
 async function advance(){const current=await view(admin);await request({type:'nextRound',round:current.round,expectedFinalRound:null,asFinal:false},admin);}
-assert.equal((await raw({type:'create',name:'Test Admin',gameName:'Invalid duration',roundMinutes:45})).status,400);
+assert.equal((await raw({type:'create',name:'Test Admin',gameName:'Invalid duration',roundMinutes:44})).status,400);
 const admin=await request({type:'create',name:'Test Admin',gameName:'Shared-device integration test',roundMinutes:90});const sessions=[admin];
 assert.equal(admin.view.roundMinutes,90);
 assert.match(admin.passcode,/^\d{6}$/);assert.ok(admin.view.me.isAdmin);

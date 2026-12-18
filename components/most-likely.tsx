@@ -5,9 +5,9 @@ import {Check,LoaderCircle} from 'lucide-react';
 type Question={id:string;prompt:string};
 type Player={id:string;name:string};
 
-export function MostLikelyQuestionCard({data,players,busy,paused,error,onAnswer,onClearError}:{
+export function MostLikelyQuestionCard({data,players,busy,paused,error,onSkip,onAnswer,onClearError}:{
   data:{question:Question;answerId:string|null};players:Player[];busy:boolean;paused:boolean;error:string;
-  onAnswer:(target:string)=>Promise<boolean>;onClearError:()=>void;
+  onSkip:()=>void;onAnswer:(target:string)=>Promise<boolean>;onClearError:()=>void;
 }){
   const [choice,setChoice]=useState('');
   return <section className="most-likely-question" aria-label="A question for you">
@@ -23,19 +23,20 @@ export function MostLikelyQuestionCard({data,players,busy,paused,error,onAnswer,
           <span>{player.name}</span>
         </label>)}</div>
       </fieldset>
-      <p id="most-likely-help" className="most-likely-help">Just for fun. Choose one person, or skip.</p>
+      <p id="most-likely-help" className="most-likely-help">Just for fun. No points at stake.</p>
       {error&&<p className="form-error" role="alert">{error}</p>}
       <button className="button primary full" type="submit" disabled={!choice||busy||paused}>{busy?<><LoaderCircle className="spin" size={17} aria-hidden="true"/> Saving answer</>:'Submit answer'}</button>
+      <button type="button" className="text-button full skip-question" onClick={onSkip} disabled={busy}>Skip for now</button>
       {paused&&<p className="most-likely-help" role="status">The game is paused. You can answer when it resumes.</p>}
     </form>}
   </section>;
 }
 
 export function MostLikelyResult({result}:{result?:{question:Question;winners:Player[]}|null}){
-  if(!result)return null;
+  if(!result?.winners.length)return null;
   return <section className="most-likely-result" aria-label="Most Likely To result">
     <span className="eyebrow">THE GROUP HAS SPOKEN</span>
     <h3>{result.question.prompt}</h3>
-    {result.winners.length>0?<><p>{result.winners.length>1?'A shared title for:':'The title goes to:'}</p><ul>{result.winners.map(player=><li key={player.id}>{player.name}</li>)}</ul></>:<p>No answers this round.</p>}
+    <p>{result.winners.length>1?'A shared title for:':'The title goes to:'}</p><ul>{result.winners.map(player=><li key={player.id}>{player.name}</li>)}</ul>
   </section>;
 }

@@ -480,6 +480,7 @@
     },
     {
       "id": "special-delivery",
+      "minPlayers": 3,
       "title": "Special delivery",
       "kind": "action",
       "difficulty": "easy",
@@ -525,6 +526,7 @@
     },
     {
       "id": "the-accusation",
+      "minPlayers": 3,
       "title": "The accusation",
       "kind": "spoken",
       "difficulty": "easy",
@@ -533,6 +535,7 @@
     },
     {
       "id": "the-handover",
+      "minPlayers": 3,
       "title": "The handover",
       "kind": "action",
       "difficulty": "medium",
@@ -561,6 +564,7 @@
     },
     {
       "id": "the-photographer",
+      "minPlayers": 3,
       "title": "The photographer",
       "kind": "action",
       "difficulty": "medium",

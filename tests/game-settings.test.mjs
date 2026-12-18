@@ -49,3 +49,22 @@ for(const n of [1,2,3])test(n+' Killer seated replacements stay seated even on r
   }
   assert.equal(seen.size,3);
 });
+
+for(const mode of ['open','close'])test(mode+' excludes group tasks from two-player draws and redraws',()=>{
+  const g=game(mode);
+  g.players=g.players.slice(0,2);
+  const excluded=['the-accusation','the-photographer','special-delivery','the-handover'];
+  const eligible=CONTENT.murders.filter(t=>!excluded.includes(t.id)&&(mode==='open'||t.seated));
+  const seen=new Set();
+  for(let i=0;i<Math.ceil(eligible.length/3);i++){
+    const rng=n=>n-1;
+    if(i){openVoting(g);finishRound(g,now);}
+    startConfirmedRound(g,'0',{type:i?'nextRound':'start',round:g.round,expectedFinalRound:null,asFinal:false},now,rng);
+    const killer=g.active.find(id=>g.roles[id]==='traitor');
+    for(let j=0;j<3;j++){
+      if(j)applyAction(g,killer,{type:'changeMission',round:g.round,missionId:g.mission.id},now,rng);
+      seen.add(g.mission.id);
+    }
+  }
+  assert.deepEqual(seen,new Set(eligible.map(t=>t.id)));
+});

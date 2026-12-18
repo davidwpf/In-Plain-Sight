@@ -9,13 +9,13 @@ function fixture(minutes=60){
   for(let i=1;i<6;i++)addPlayer(g,{id:`p${i}`,name:`Player ${i}`});
   startRound(g,now,n=>n-1);return g;
 }
-for(const minutes of [30,60,90,120,150,1440,10080,30000])test(`round length accepts ${minutes} minutes and persists between rounds`,()=>{
+for(const minutes of [15,30,45,60,75,90,105,120,150,1440,10080,30000])test(`round length accepts ${minutes} minutes and persists between rounds`,()=>{
   const g=fixture(minutes);assert.equal(g.deadline,now+minutes*60000);assert.equal(publicView(g,'p2',now).roundMinutes,minutes);
   tick(g,g.deadline-1);assert.equal(g.phase,'playing');tick(g,g.deadline);assert.equal(g.phase,'voting');
   applyAction(g,'p0',{type:'finishVoting'},g.deadline??now+minutes*60000);
   const next=now+minutes*60000+5000;nextRound(g,next,()=>0);assert.equal(g.deadline,next+minutes*60000);assert.equal(g.roundMinutes,minutes);
 });
-for(const value of [0,-30,15,45,30.5,'60',null,NaN,Infinity,Number.MAX_SAFE_INTEGER])test(`invalid round length ${String(value)} is rejected`,()=>assert.throws(()=>validateRoundMinutes(value),/30-minute steps/));
+for(const value of [0,-30,14,16,30.5,'60',null,NaN,Infinity,Number.MAX_SAFE_INTEGER])test(`invalid round length ${String(value)} is rejected`,()=>assert.throws(()=>validateRoundMinutes(value),/15-minute steps/));
 test('new Games and existing Games without a duration default to 60 minutes',()=>{
   const g=fixture();assert.equal(g.roundMinutes,60);delete g.roundMinutes;
   assert.equal(publicView(g,'p2',now).roundMinutes,60);startRound(g,now,n=>n-1);assert.equal(g.deadline,now+ROUND_MS);
