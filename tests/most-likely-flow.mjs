@@ -1,3 +1,4 @@
+import {confirmRoster} from './attendance-flow-helper.mjs';
 import assert from 'node:assert/strict';
 
 const base=new URL(process.env.GAME_TEST_ORIGIN||'http://127.0.0.1:5173');
@@ -13,7 +14,7 @@ async function read(player){const result=await request(player);assert.equal(resu
 const readAll=players=>Promise.all(players.map(read));
 async function join(players,name){const a=players[0],result=await request(a,{type:'join',invite:a.view.inviteKey,name});assert.equal(result.status,200,JSON.stringify(result.data));players.push(result.data);return result.data;}
 async function create(count,label){const result=await request(null,{type:'create',name:'Alex',gameName:label});assert.equal(result.status,201,JSON.stringify(result.data));const players=[result.data];groups.push(players);for(const name of names.slice(0,count-1))await join(players,name);return players;}
-async function start(players){const a=players[0];await read(a);await act(a,{type:a.view.phase==='lobby'?'start':'nextRound',round:a.view.round,expectedFinalRound:a.view.finalRound??null,asFinal:false});await readAll(players);}
+async function start(players){const a=players[0];await read(a);await act(a,{...await confirmRoster(a),type:a.view.phase==='lobby'?'start':'nextRound',round:a.view.round,expectedFinalRound:a.view.finalRound??null,asFinal:false});await readAll(players);}
 const innocents=players=>players.filter(p=>p.view.me.active&&p.view.secret?.role==='faithful');
 const killers=players=>players.filter(p=>p.view.me.active&&p.view.secret?.role==='traitor');
 const active=players=>players.filter(p=>p.view.me.active);

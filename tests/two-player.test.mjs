@@ -36,7 +36,7 @@ test('weighting still favours fewer killer turns while keeping everyone eligible
   const g=game(true);openVoting(g);report(g,null);vote(g,'p1',null);const weights=traitorWeights(g,g.active);
   assert.ok(weights.p0<weights.p1);assert.ok(weights.p0>0);
   for(const ticket of [0,weights.p0]){
-    const restored=structuredClone(g);let call=0;nextRound(restored,now,n=>++call===1?1:call===2?ticket:0);
+    const restored=structuredClone(g);let call=0;nextRound(restored,now,()=>++call===1?1:call===2?ticket:0);
     assert.equal(restored.traitorCount,1);assert.equal(restored.roles[ticket===0?'p0':'p1'],'traitor');
   }
 });
@@ -183,7 +183,7 @@ test('a both-Innocent streak does not change the next round’s independent 75/2
     const g=game(false);
     for(let i=0;i<3;i++){openVoting(g);finishRound(g,now);nextRound(g,now,()=>0);assert.equal(g.traitorCount,0);}
     openVoting(g);finishRound(g,now);let calls=0;
-    nextRound(g,now,n=>++calls===1?ticket:0);
+    nextRound(g,now,()=>++calls===1?ticket:0);
     assert.equal(g.traitorCount,ticket===0?0:1);
   }
 });

@@ -1,3 +1,4 @@
+import {confirmRoster} from './attendance-flow-helper.mjs';
 import assert from 'node:assert/strict';
 const origin=process.env.GAME_TEST_ORIGIN||'http://127.0.0.1:5173';
 if(!['localhost','127.0.0.1','[::1]'].includes(new URL(origin).hostname))throw new Error('This test only runs against a local disposable database.');
@@ -7,7 +8,7 @@ async function read(p){const r=await request(p);assert.equal(r.status,200);p.vie
 async function create(count,name){const r=await request(null,{type:'create',name:'Alex',gameName:name,adminPasscode:'123456'});assert.equal(r.status,201);const players=[r.data];for(const name of ['Ben','Charlie','Isla','Jamie','Alexandria Montgomery'].slice(0,count-1))await join(players,name);return players;}
 async function join(players,name){const r=await request(players[0],{type:'join',name,invite:players[0].view.inviteKey});assert.equal(r.status,200);players.push(r.data);return r.data;}
 const finalPlan=(p,enabled)=>({type:'setFinalRound',round:p.view.round,expectedFinalRound:p.view.finalRound??null,enabled});
-async function start(players){const a=players[0];await action(a,{type:a.view.round?'nextRound':'start',round:a.view.round,expectedFinalRound:a.view.finalRound??null,asFinal:a.view.finalRound===a.view.round+1||a.view.finalRound===a.view.round&&a.view.results?.review?.status==='discarded'});await Promise.all(players.map(read));}
+async function start(players){const a=players[0];await action(a,{...await confirmRoster(a),type:a.view.round?'nextRound':'start',round:a.view.round,expectedFinalRound:a.view.finalRound??null,asFinal:a.view.finalRound===a.view.round+1||a.view.finalRound===a.view.round&&a.view.results?.review?.status==='discarded'});await Promise.all(players.map(read));}
 async function complete(players){
  const a=players[0];await read(a);if(a.view.phase==='playing')await action(a,{type:'roundtable'});await Promise.all(players.map(read));
  const active=players.filter(p=>p.view.me.active),killer=active.find(p=>p.view.secret.role==='traitor'),victim=active.find(p=>p.view.secret.role==='faithful');
@@ -18,7 +19,7 @@ try{
  const players=await create(3,'Final-round integration');groups.push(players);const a=players[0];await start(players);await complete(players);
  const original=a.view.players.map(p=>({id:p.id,score:p.score}));assert.ok(a.view.players.every(p=>p.roundsPlayed===1));
  const plan=finalPlan(a,true);const marked=await Promise.all([request(a,plan),request(a,plan)]);assert.deepEqual(marked.map(r=>r.status).sort(),[200,400]);await read(a);assert.equal(a.view.finalRound,2);
- await action(players[1],finalPlan(a,false),400);await action(players[1],{type:'ready',ready:false});const late=await join(players,'Taylor');await start(players);assert.equal(a.view.finalRound,2);assert.equal(late.view.me.roundsPlayed,0);await complete(players);
+ await action(players[1],finalPlan(a,false),400);const late=await join(players,'Taylor');const check=await confirmRoster(a);await action(players[1],{type:'ready',ready:false,round:1,...check});await start(players);assert.equal(a.view.finalRound,2);assert.equal(late.view.me.roundsPlayed,0);await complete(players);
  await action(a,{type:'openDispute',round:2});await action(a,{type:'finishGame',round:2},400);
  const voters=players.filter(p=>p.view.me.active);for(const p of voters.slice(0,2))await action(p,{type:'disputeVote',round:2,choice:'discard'});
  await read(a);assert.equal(a.view.results.review.status,'discarded');assert.equal(a.view.finishSummary.completedRounds,1);assert.equal(a.view.players.find(p=>p.id===late.view.me.id).roundsPlayed,0);

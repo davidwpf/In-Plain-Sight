@@ -1,3 +1,4 @@
+import {confirmRoster} from './attendance-flow-helper.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 const origin=process.env.GAME_TEST_ORIGIN||'http://127.0.0.1:5173';
@@ -14,7 +15,7 @@ try{
  assert.equal(new Set(admins.map(s=>s.view.code)).size,3);assert.equal(new Set(admins.map(s=>s.view.inviteKey)).size,3);assert.ok(admins.every(s=>s.passcode==='031415'&&/^[a-f0-9]{64}$/.test(s.view.inviteKey)));
  const groups=await Promise.all(admins.map(async(a,i)=>[a,...await Promise.all(Array.from({length:[1,2,5][i]},(_,j)=>act({type:'join',code:a.view.code,invite:a.view.inviteKey,name:`Guest ${j+1}`})))]));
  for(const[a,b]of [[admins[0],admins[1]],[admins[1],admins[2]],[admins[2],admins[0]]]){
-  const p=await preview({invite:a.view.inviteKey});assert.equal(p.status,200);assert.deepEqual(Object.keys(p.data).sort(),['code','expiresAt','name']);assert.equal(p.data.code,a.view.code);assert.equal(p.data.name,'Saturday game');
+  const p=await preview({invite:a.view.inviteKey});assert.equal(p.status,200);assert.deepEqual(Object.keys(p.data).sort(),['code','ended','expiresAt','name']);assert.equal(p.data.code,a.view.code);assert.equal(p.data.name,'Saturday game');
   assert.equal((await preview({code:a.view.code})).status,404);
   assert.equal((await raw({type:'join',code:a.view.code,name:'Intruder'})).status,404);
   assert.equal((await raw({type:'join',code:a.view.code,invite:b.view.inviteKey,name:'Intruder'})).status,404);
@@ -28,7 +29,7 @@ try{
  for(const[i,views]of current.entries()){assert.equal(views.length,[2,3,6][i]);assert.ok(views.every(v=>v.activeCount===views.length&&v.round===1&&v.players.length===views.length));assert.deepEqual(new Set(views.map(v=>v.me.id)),new Set(groups[i].map(s=>s.view.me.id)));}
  await act({type:'pause'},admins[0]);assert.equal((await get(admins[0])).data.paused,true);assert.equal((await get(admins[1])).data.paused,false);await act({type:'resume'},admins[0]);
  await act({type:'roundtable'},admins[0]);await act({type:'finishVoting'},admins[0]);assert.equal((await get(admins[0])).data.history.length,1);assert.equal((await get(admins[1])).data.history.length,0);assert.equal((await get(admins[1])).data.phase,'playing');
- await act({type:'nextRound',round:1,expectedFinalRound:null,asFinal:false},admins[0]);assert.equal((await get(admins[0])).data.round,2);assert.equal((await get(admins[1])).data.round,1);
+ await act({type:'nextRound',...await confirmRoster(admins[0]),round:1,expectedFinalRound:null,asFinal:false},admins[0]);assert.equal((await get(admins[0])).data.round,2);assert.equal((await get(admins[1])).data.round,1);
  await act({type:'end'},admins[0]);const ended=await preview({invite:admins[0].view.inviteKey});assert.equal(ended.status,200);assert.equal((await act({type:'login',code:admins[0].view.code,invite:admins[0].view.inviteKey,passcode:'031415'})).view.phase,'ended');
  const a=admins[1],b=admins[2];let wrong='999999';while(groups[1].some(s=>s.passcode===wrong))wrong=String((Number(wrong)+1)%1000000).padStart(6,'0');for(let i=0;i<8;i++)assert.equal((await raw({type:'login',code:a.view.code,invite:a.view.inviteKey,passcode:wrong})).status,401);
  assert.equal((await raw({type:'login',code:a.view.code,invite:a.view.inviteKey,passcode:a.passcode})).status,429);assert.equal((await act({type:'login',code:b.view.code,invite:b.view.inviteKey,passcode:b.passcode})).view.me.isAdmin,true);

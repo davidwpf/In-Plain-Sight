@@ -3,22 +3,22 @@ import {useEffect,useRef,useState} from 'react';
 import {Bell,BellOff,LoaderCircle} from 'lucide-react';
 import {applicationKey,notificationRegistration,notificationRequest,notificationSupport,rememberNotificationGame} from '../lib/notifications/client.mjs';
 
-export function RoundAlerts({session}:{session:any}){
-  const [support,setSupport]=useState('loading'),[enabled,setEnabled]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState(''),[permission,setPermission]=useState('default');
+export function RoundAlerts({session}:{session:{code:string;demo?:boolean;token?:string}}){
+  const [support]=useState(()=>session.demo?'demo':notificationSupport()),[enabled,setEnabled]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState(''),[permission,setPermission]=useState(()=>support==='supported'?Notification.permission:'default');
   const alive=useRef(true);
   useEffect(()=>{
-    alive.current=true;const supported=session.demo?'demo':notificationSupport();setSupport(supported);
-    if(supported==='supported'){
-      setPermission(Notification.permission);
+    alive.current=true;let cancelled=false;
+    if(support==='supported'){
       navigator.serviceWorker.getRegistration('/').then(async registration=>{
+        if(cancelled)return;
         void registration?.update().catch(()=>{});
         const subscription=await registration?.pushManager.getSubscription();
-        if(!subscription)return;const data=await notificationRequest(session,'notificationStatus',{endpoint:subscription.endpoint});
-        if(alive.current){setEnabled(data.enabled&&Notification.permission==='granted');if(data.enabled)rememberNotificationGame(registration,session);}
-      }).catch(()=>{if(alive.current)setError('Could not check your alerts. Please try again.');});
+        if(cancelled||!subscription)return;const data=await notificationRequest(session,'notificationStatus',{endpoint:subscription.endpoint});
+        if(!cancelled){setEnabled(data.enabled&&Notification.permission==='granted');if(data.enabled)rememberNotificationGame(registration,session);}
+      }).catch(()=>{if(!cancelled)setError('Could not check your alerts. Please try again.');});
     }
-    return()=>{alive.current=false;};
-  },[session]);
+    return()=>{cancelled=true;alive.current=false;};
+  },[session,support]);
   async function enable(){
     if(busy)return;setBusy(true);setError('');setMessage('');
     try{
@@ -48,7 +48,7 @@ export function RoundAlerts({session}:{session:any}){
   }
   return <div className="round-alert-settings">
     <p className="modal-description">Get an alert when Court opens, even while the game is closed.</p>
-    {support==='loading'?<p role="status">Checking this device…</p>:support==='install'?<p>On iPhone or iPad, open this website in Safari. Tap Share, then <b>Add to Home Screen</b>. Open the Home Screen icon, sign in and turn on alerts.</p>:support==='demo'?<p>Round alerts are available in a real game.</p>:support==='unsupported'?<p>This browser cannot receive round alerts. Try opening the game in Safari, Chrome, Firefox or Edge.</p>:<>
+    {support==='install'?<p>On iPhone or iPad, open this website in Safari. Tap Share, then <b>Add to Home Screen</b>. Open the Home Screen icon, sign in and turn on alerts.</p>:support==='demo'?<p>Round alerts are available in a real game.</p>:support==='unsupported'?<p>This browser cannot receive round alerts. Try opening the game in Safari, Chrome, Firefox or Edge.</p>:<>
       <p className="alert-setting-status"><b>Round alerts: {enabled?'On':'Off'}</b></p>
       {permission==='denied'&&<p>Notifications are blocked. Allow them in your browser or phone settings to turn alerts on.</p>}
       {enabled?<><button className="button primary full" disabled={busy} onClick={()=>change('testNotification')}>{busy?<LoaderCircle size={16} className="spin"/>:<Bell size={16}/>} Send a test alert</button><button className="button secondary full" disabled={busy} onClick={()=>change('disableNotifications')}><BellOff size={16}/> Turn off alerts</button></>:<button className="button primary full" disabled={busy||permission==='denied'} onClick={enable}>{busy?<LoaderCircle size={16} className="spin"/>:<Bell size={16}/>} Turn on alerts</button>}

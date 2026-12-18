@@ -12,7 +12,7 @@ async function preview(code){const r=await fetch(origin+'/api/game?'+new URLSear
 try{
  for(const passcode of ['123','12345','123456','12ab',1234,null])assert.equal((await request(null,{type:'create',name:'Invalid',gameName:'Invalid',passcode})).status,400);
  const players=await create(),a=players[0];assert.equal(a.passcode,'0123');assert.ok(a.view.me.isAdmin);
- const found=await preview(a.view.code.toLowerCase());assert.equal(found.status,200);assert.equal(found.data.name,a.view.name);assert.deepEqual(Object.keys(found.data).sort(),['code','expiresAt','name']);
+ const found=await preview(a.view.code.toLowerCase());assert.equal(found.status,200);assert.equal(found.data.name,a.view.name);assert.deepEqual(Object.keys(found.data).sort(),['code','ended','expiresAt','name']);
  await join(players,'Ben','0123');await join(players,'Charlie','0123');await join(players,'Isla','9999');await join(players,'Jamie','0000');await join(players,'Ｋate','4567');
  assert.equal((await request(a,{type:'join',access:'code',name:'  aLeX   sMiTh ',passcode:'4321'})).status,400);
  assert.equal((await request(a,{type:'join',access:'code',name:'Kate',passcode:'4321'})).status,400);

@@ -1,3 +1,4 @@
+import {confirmRoster} from './attendance-flow-helper.mjs';
 import assert from 'node:assert/strict';
 const origin=process.env.GAME_TEST_ORIGIN||'http://127.0.0.1:5173';
 if(!['localhost','127.0.0.1','[::1]'].includes(new URL(origin).hostname))throw new Error('This test only uses a local disposable database.');
@@ -20,7 +21,7 @@ try{
  for(const p of team){assert.equal(p.view.secret.missionChangesRemaining,0);assert.match((await act(p,ask(p),400)).error,/No more requests/);}
  await act(others[1],oldAnswer,400);
  const signIn=await request(a,{type:'login',invite:a.view.inviteKey,passcode:others[1].passcode});assert.equal(signIn.status,200);assert.equal(signIn.data.view.secret.missionChange.status,'rejected');assert.equal(signIn.data.view.secret.missionChangesRemaining,0);
- await act(a,{type:'roundtable'});await act(a,{type:'finishVoting'});await act(a,{type:'nextRound',round:1,expectedFinalRound:null,asFinal:false});await Promise.all(large.map(read));
+ await act(a,{type:'roundtable'});await act(a,{type:'finishVoting'});await act(a,{type:'nextRound',...await confirmRoster(a),round:1,expectedFinalRound:null,asFinal:false});await Promise.all(large.map(read));
  team=killers(large);original=structuredClone(team[0].view.secret.mission);scores=a.view.players.map(p=>p.score);assert.ok(team.every(p=>p.view.secret.missionChangesRemaining===2&&p.view.secret.missionChange===null));
  await act(team[0],ask(team[0]));await Promise.all(team.map(read));await act(team[1],oldAnswer,400);
  const pending=team.filter(p=>p.view.secret.missionChange.canRespond);const duplicate=await Promise.all([request(pending[0],answer(pending[0],true)),request(pending[0],answer(pending[0],true))]);assert.deepEqual(duplicate.map(r=>r.status).sort(),[200,400]);
@@ -29,7 +30,7 @@ try{
  assert.equal(new Set([original.id,second,final.id]).size,3);assert.ok(team.every(p=>p.view.secret.mission.id===final.id&&p.view.secret.missionChangesRemaining===0));await act(team[0],ask(team[0]),400);assert.deepEqual(team[0].view.players.map(p=>p.score),scores);
  await act(a,{type:'roundtable'});await Promise.all(large.map(read));const victim=large.find(p=>p.view.secret.role==='faithful');
  for(const p of large)await act(p,{type:'ballot',target:team.includes(p)?victim.view.me.id:team[0].view.me.id,...(team.includes(p)?{performed:p===team[0]}:{suspectedAttempt:p===victim})});await read(a);assert.equal(a.view.phase,'results');assert.deepEqual(a.view.results.murderMethod,final);const history=structuredClone(a.view.history);
- await act(a,{type:'nextRound',round:2,expectedFinalRound:null,asFinal:false});await Promise.all(large.map(read));assert.deepEqual(a.view.history,history);assert.ok(killers(large).every(p=>p.view.secret.missionChangesRemaining===2&&p.view.secret.missionChange===null));
+ await act(a,{type:'nextRound',...await confirmRoster(a),round:2,expectedFinalRound:null,asFinal:false});await Promise.all(large.map(read));assert.deepEqual(a.view.history,history);assert.ok(killers(large).every(p=>p.view.secret.missionChangesRemaining===2&&p.view.secret.missionChange===null));
  const small=await create(6,'Court and approval race');groups.push(small);const admin=small[0],pair=killers(small);
  await act(pair[0],ask(pair[0]));await read(pair[1]);await act(pair[1],answer(pair[1],true));await Promise.all(pair.map(read));assert.ok(pair.every(p=>p.view.secret.missionChangesRemaining===1));
  await act(pair[1],ask(pair[1]));await read(pair[0]);const before=structuredClone(pair[0].view.secret.mission),approval=answer(pair[0],true);

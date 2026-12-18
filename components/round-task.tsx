@@ -1,6 +1,7 @@
-export function RoundTask({results}:{results:any}){
+import type {RoundResult} from "../lib/game/contracts";
+export function RoundTask({results}:{results:RoundResult}){
   const task=Object.hasOwn(results,'murderTask')?results.murderTask:results.murderMethod;
-  const hasKiller=results.players.some((p:any)=>p.role==='traitor');
+  const hasKiller=results.players.some(p=>p.role==='traitor');
   const signal=results.recognitionSignal;
   return <div className="round-evidence"><section className="round-task" aria-label="Murder task">
     <span className="eyebrow">Murder task</span>

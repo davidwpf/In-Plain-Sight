@@ -1,6 +1,6 @@
 import {ChevronDown} from 'lucide-react';
 
-type RecentGame={code:string;gameName:string;playerName:string;expiresAt:number;lastOpenedAt:number;ended?:boolean};
+import type {RecentGame} from '../lib/game/contracts';
 export function RecentGames({games,busy,onOpen}:{games:RecentGame[];busy:boolean;onOpen:(game:RecentGame)=>void}){
   if(!games.length)return null;
   const active=games.filter(game=>!game.ended),ended=games.filter(game=>game.ended);

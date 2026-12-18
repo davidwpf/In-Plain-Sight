@@ -4,10 +4,17 @@ import {makeGame,addPlayer,applyAction,tick,publicView,randomInt,validateRoundMi
 import {GAME_RETENTION_MS,deleteExpiredGames,validInviteKey,makeInviteKey,hashSecret,validatePlayerCode} from '../../../lib/game/storage.mjs';
 import {saveGame,pushKeys,notificationAction} from '../../../lib/notifications/server.mjs';
 export const dynamic='force-dynamic';
-type Outcome={body:any;status:number};
+type AccountPlayer={id:string;name:string;tokenHashes:string[];loginHash?:string;loginVersion?:number};
+type StoredGame={
+  code:string;name:string;phase:string;authSalt:string;inviteKey?:string;
+  players:AccountPlayer[];
+  loginAttempts:Record<string,{count:number;since:number;blockedUntil:number}>;
+};
+type LoginInput={passcode?:unknown;adminPasscode?:unknown};
+type Outcome={body:unknown;status:number};
 type GameRow={code:string;state:string;version:number;expires_at:number;invite_hash:string|null;notification_round:number};
 const headers={'Cache-Control':'no-store, private','Content-Type':'application/json','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
-const ok=(body:any,status=200):Outcome=>({body,status});
+const ok=(body:unknown,status=200):Outcome=>({body,status});
 const fail=(error:string,status=400):Outcome=>ok({error},status);
 const unavailable=()=>fail('This invite is unavailable or the game has expired.',404);
 const respond=(o:Outcome)=>new Response(JSON.stringify(o.body),{status:o.status,headers});
@@ -15,13 +22,13 @@ function db(){if(!env.DB)throw new Error('The game is unavailable right now. Ple
 const clean=(s:unknown,max=24)=>typeof s==='string'?s.trim().replace(/[\u0000-\u001f<>]/g,'').slice(0,max):'';
 function code(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';return Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>chars[x%32]).join('');}
 function readCode(s:unknown){const v=typeof s==='string'?s.toUpperCase().trim():'';if(!/^[A-Z2-9]{6}$/.test(v))throw new Error('Enter the six-character game code, or open an invite link.');return v;}
-function gameView(g:any,id:string,expiresAt:number){return {...publicView(g,id),inviteKey:g.inviteKey??null,expiresAt};}
-async function newLogin(g:any,chosen?:unknown){
+function gameView(g:StoredGame,id:string,expiresAt:number){return {...publicView(g,id),inviteKey:g.inviteKey??null,expiresAt};}
+async function newLogin(g:StoredGame,chosen?:unknown){
   if(chosen!==undefined){const passcode=validatePlayerCode(chosen);return {passcode,loginHash:await hashSecret(`${g.authSalt}:${passcode}`)};}
-  for(let i=0;i<50;i++){const passcode=String(randomInt(1000000)).padStart(6,'0');const loginHash=await hashSecret(`${g.authSalt}:${passcode}`);if(!g.players.some((p:any)=>p.loginHash===loginHash))return {passcode,loginHash};}
+  for(let i=0;i<50;i++){const passcode=String(randomInt(1000000)).padStart(6,'0');const loginHash=await hashSecret(`${g.authSalt}:${passcode}`);if(!g.players.some(p=>p.loginHash===loginHash))return {passcode,loginHash};}
   throw new Error('Could not create a player code. Try again.');
 }
-async function playerLogin(g:any,body:any,name:string,admin=false){
+async function playerLogin(g:StoredGame,body:LoginInput,name:string,admin=false){
   if(body.passcode!==undefined&&body.passcode!=='')return chosenLogin(g,name,body.passcode);
   return newLogin(g,admin?body.adminPasscode:undefined);
 }
@@ -29,7 +36,7 @@ async function expired(row:GameRow){
   if(row.expires_at>Date.now())return false;
   await db().prepare('DELETE FROM games WHERE code = ? AND expires_at <= ?').bind(row.code,Date.now()).run();return true;
 }
-async function update(gameCode:string,operation:(g:any,row:GameRow)=>Outcome|Promise<Outcome>){
+async function update(gameCode:string,operation:(g:StoredGame,row:GameRow)=>Outcome|Promise<Outcome>){
   for(let attempt=0;attempt<12;attempt++){
     const row=await db().prepare('SELECT code, state, version, expires_at, invite_hash, notification_round FROM games WHERE code = ?').bind(gameCode).first<GameRow>();
     if(!row||await expired(row))return respond(unavailable());
@@ -39,7 +46,7 @@ async function update(gameCode:string,operation:(g:any,row:GameRow)=>Outcome|Pro
     if(written.changed){const response=respond(result);if(written.notify)response.headers.set('X-IPS-Dispatch','1');return response;}
   }return respond(fail('The game has changed. Please try again.',409));
 }
-async function tokenPlayer(req:Request,g:any){const token=req.headers.get('Authorization')?.replace(/^Bearer /,'');if(!token)return null;const digest=await hashSecret(token);return g.players.find((p:any)=>p.tokenHashes?.includes(digest));}
+async function tokenPlayer(req:Request,g:StoredGame){const token=req.headers.get('Authorization')?.replace(/^Bearer /,'');if(!token)return null;const digest=await hashSecret(token);return g.players.find(p=>p.tokenHashes?.includes(digest));}
 async function matchingInvite(row:GameRow,key:unknown,byCode=false){if(key!==undefined&&key!==null&&key!=='')return validInviteKey(key)&&row.invite_hash===await hashSecret(key as string);return byCode||!row.invite_hash;}
 export async function GET(req:Request){
   try{
@@ -68,8 +75,8 @@ export async function POST(req:Request){
       for(let i=0;i<5;i++){
         const gameCode=code(),token=crypto.randomUUID()+crypto.randomUUID(),inviteKey=makeInviteKey(),expiresAt=Date.now()+GAME_RETENTION_MS;
         const player={id:crypto.randomUUID(),name,tokenHashes:[await hashSecret(token)]};
-        const g:any=makeGame(gameCode,gameName,player,Date.now(),roundMinutes,body.gameType);g.authSalt=crypto.randomUUID();g.inviteKey=inviteKey;
-        const login=await playerLogin(g,body,name,true);g.players[0].loginHash=login.loginHash;if('loginVersion' in login)g.players[0].loginVersion=login.loginVersion;
+        const g:StoredGame={...makeGame(gameCode,gameName,player,Date.now(),roundMinutes,body.gameType),authSalt:crypto.randomUUID(),inviteKey};
+        const login=await playerLogin(g,body,name,true);g.players[0].loginHash=login.loginHash;if('loginVersion' in login&&typeof login.loginVersion==='number')g.players[0].loginVersion=login.loginVersion;
         const r=await db().prepare('INSERT OR IGNORE INTO games (code, state, version, expires_at, invite_hash) VALUES (?, ?, 0, ?, ?)').bind(gameCode,JSON.stringify(g),expiresAt,await hashSecret(inviteKey)).run();
         if(r.meta.changes===1)return respond(ok({token,passcode:login.passcode,view:gameView(g,player.id,expiresAt)},201));
       }throw new Error('Could not create the game. Please try again.');

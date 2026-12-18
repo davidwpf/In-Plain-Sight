@@ -1,0 +1,2 @@
+import {DAGGER_HANDLE,DAGGER_PATHS,DAGGER_TRANSFORM} from '../lib/dagger.mjs';
+export function Mark(){return <svg className="mark" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><g transform={DAGGER_TRANSFORM}><rect {...DAGGER_HANDLE} fill="currentColor"/>{DAGGER_PATHS.map(({d,...attributes})=><path key={d} d={d} {...attributes}/>)}</g></svg>;}

@@ -1,7 +1,7 @@
 import {startConfirmedRound} from './confirmed-round.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {makeGame,addPlayer,applyAction,publicView,maximumKillerCount} from '../lib/game/engine.mjs';
+import {makeGame,addPlayer,applyAction,publicView} from '../lib/game/engine.mjs';
 const now=1800000000000;
 function lobby(count){const g=makeGame('ABC234','Round choices',{id:'p0',name:'Alex'},now);for(let i=1;i<count;i++)addPlayer(g,{id:`p${i}`,name:`Player ${i}`});return g;}
 const action=(g,killerCount)=>({type:g.phase==='lobby'?'start':'nextRound',round:g.round,expectedFinalRound:g.finalRound??null,asFinal:false,readyIds:g.players.filter(p=>p.nextActive).map(p=>p.id),...(killerCount!==undefined?{killerCount}:{})});

@@ -12,10 +12,11 @@
     "build:cloudflare": "node scripts/configure-portable.mjs && pnpm build && node scripts/prepare-cloudflare.mjs",
     "deploy:cloudflare": "pnpm exec wrangler d1 migrations apply DB --remote --config dist/server/wrangler.standalone.json && pnpm exec wrangler deploy --config dist/server/wrangler.standalone.json",
     "start": "node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js dev --config dist/server/wrangler.json --local --persist-to .wrangler/state --ip 127.0.0.1 --inspector-port 0",
-    "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
+    "lint": "eslint . --ignore-pattern dist --ignore-pattern .next --max-warnings 0",
     "db:generate": "drizzle-kit generate",
+    "test:multiplayer": "node --test --test-concurrency=1 tests/*-flow.mjs",
     "test": "node --test tests/*.test.mjs",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit && pnpm lint"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

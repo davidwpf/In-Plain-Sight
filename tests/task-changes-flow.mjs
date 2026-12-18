@@ -1,3 +1,4 @@
+import {confirmRoster} from './attendance-flow-helper.mjs';
 import assert from 'node:assert/strict';
 const origin=process.env.GAME_TEST_ORIGIN||'http://127.0.0.1:5173';
 if(!['localhost','127.0.0.1','[::1]'].includes(new URL(origin).hostname))throw new Error('This test only runs against a local disposable database.');
@@ -33,9 +34,9 @@ try{
   await action(killer,{type:'ballot',target:innocent.view.me.id});
   for(const p of players.filter(p=>p!==killer&&p!==late))await action(p,{type:'ballot',target:killer.view.me.id,suspectedAttempt:p===innocent});
   await read(admin);assert.equal(admin.view.phase,'results');assert.deepEqual(admin.view.results.murderMethod,finalTask);
-  await action(admin,{type:'nextRound',round,expectedFinalRound:null,asFinal:false});await Promise.all(players.map(read));
+  await action(admin,{type:'nextRound',...await confirmRoster(admin),round,expectedFinalRound:null,asFinal:false});await Promise.all(players.map(read));
   killer=players.find(p=>p.view.secret?.role==='traitor');assert.equal(killer.view.secret.missionChangesRemaining,2);
-  await join('Player five');await join('Player six');await action(admin,{type:'roundtable'});await action(admin,{type:'finishVoting'});await action(admin,{type:'nextRound',round:admin.view.round,expectedFinalRound:null,asFinal:false});
+  await join('Player five');await join('Player six');await action(admin,{type:'roundtable'});await action(admin,{type:'finishVoting'});await action(admin,{type:'nextRound',...await confirmRoster(admin),round:admin.view.round,expectedFinalRound:null,asFinal:false});
   await Promise.all(players.map(read));const team=players.filter(p=>p.view.secret?.role==='traitor');assert.equal(team.length,2);
   for(const p of team){assert.equal(p.view.secret.missionChangesRemaining,2);assert.match((await action(p,{type:'changeMission',round:p.view.round,missionId:p.view.secret.mission.id},400)).error,/Only a solo Killer/);}
   console.log('PASS: private solo task changes, paused/unauthorised rejection, simultaneous stale-request protection, sign-in persistence, exactly two replacements, final murder method, reset next round and multiple-Killer rejection.');

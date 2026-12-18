@@ -1,3 +1,4 @@
+import {confirmRoster} from './attendance-flow-helper.mjs';
 import assert from 'node:assert/strict';
 const origin=process.env.GAME_TEST_ORIGIN||'http://127.0.0.1:5173';
 if(!['localhost','127.0.0.1','[::1]'].includes(new URL(origin).hostname))throw new Error('This test only runs against a local disposable database.');
@@ -32,7 +33,7 @@ try{
   await action(other[0],{type:'openDispute',round:1});const pair=await Promise.all([request(other[0],{type:'disputeVote',round:1,choice:'discard'}),request(other[1],{type:'disputeVote',round:1,choice:'keep'})]);assert.deepEqual(pair.map(r=>r.status),[200,200]);await read(other[0]);assert.equal(other[0].view.results.review.adminTieBreak,'discard');
   // Race a new deal against opening a dispute: only one may commit.
   const race=await create(3,'Start versus dispute checks');groups.push(race);await complete(race);
-  const raced=await Promise.all([request(race[0],{type:'nextRound',round:1,expectedFinalRound:null,asFinal:false}),request(race[1],{type:'openDispute',round:1})]);assert.deepEqual(raced.map(r=>r.status).sort(),[200,400]);await read(race[0]);assert.ok(race[0].view.phase==='playing'&&race[0].view.round===2||race[0].view.phase==='results'&&race[0].view.dispute.status==='open');
+  const attendance=await confirmRoster(race[0]);const raced=await Promise.all([request(race[0],{...attendance,type:'nextRound',round:1,expectedFinalRound:null,asFinal:false}),request(race[1],{type:'openDispute',round:1})]);assert.deepEqual(raced.map(r=>r.status).sort(),[200,400]);await read(race[0]);assert.ok(race[0].view.phase==='playing'&&race[0].view.round===2||race[0].view.phase==='results'&&race[0].view.dispute.status==='open');
   console.log('PASS: concurrent opening, parallel majority votes, exactly-once point reversal, locked decisions, two-player admin tie-break, cross-game authentication, and next-round/dispute race.');
 }finally{
   for(const players of groups){const a=players[0];await read(a);if(a.view.dispute?.status==='open'){for(const p of players)await action(p,{type:'disputeVote',round:a.view.round,choice:'keep'}).catch(()=>{});}await action(a,{type:'end'}).catch(()=>{});}

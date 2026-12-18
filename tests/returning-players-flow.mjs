@@ -1,3 +1,4 @@
+import {confirmRoster} from './attendance-flow-helper.mjs';
 import assert from 'node:assert/strict';
 const origin=process.env.GAME_TEST_ORIGIN||'http://127.0.0.1:5173';
 if(!['localhost','127.0.0.1','[::1]'].includes(new URL(origin).hostname))throw Error('This test only uses local disposable games.');
@@ -15,7 +16,7 @@ try{
   await act(a,{type:'roundtable'});if(count===6){const victims=players.filter(p=>p.view.secret.role==='faithful');for(const [i,p] of team.entries())await act(p,{type:'ballot',target:victims[i].view.me.id,performed:true});}
   await act(a,{type:'finishVoting'});await Promise.all(players.map(read));assert.ok(players.every(p=>p.view.phase==='results'));assert.equal(a.view.results.murderedId,null);assert.deepEqual(a.view.results.murderTask,task);assert.deepEqual(a.view.history[0].murderTask,task);
   for(const p of [a,players[1]]){const r=await request(a,{type:'login',invite:a.view.inviteKey,passcode:p.passcode});assert.equal(r.status,200);assert.equal(r.data.view.me.id,p.view.me.id);assert.equal(r.data.view.me.isAdmin,p===a);assert.deepEqual(r.data.view.results.murderTask,task);}
-  const first=structuredClone(a.view.results);await act(a,{type:'nextRound',round:1,expectedFinalRound:null,asFinal:false});await Promise.all(players.map(read));assert.deepEqual(a.view.history[0],first);
+  const first=structuredClone(a.view.results);await act(a,{type:'nextRound',...await confirmRoster(a),round:1,expectedFinalRound:null,asFinal:false});await Promise.all(players.map(read));assert.deepEqual(a.view.history[0],first);
   const newTeam=players.filter(p=>p.view.secret.role==='traitor'),newTask=structuredClone(newTeam[0]?.view.secret.mission??null),victim=players.find(p=>p.view.secret.role==='faithful');
   await act(a,{type:'roundtable'});
   for(const p of players)await act(p,{type:'ballot',target:newTeam.includes(p)?victim.view.me.id:newTeam[0]?.view.me.id??null,...(newTeam.includes(p)?{performed:p===newTeam[0]}:newTeam.length?{suspectedAttempt:p===victim}:{})});

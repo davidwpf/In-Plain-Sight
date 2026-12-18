@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {makeGame,addPlayer,startRound,openVoting,applyAction,finishRound,publicView,VOTE_MS} from '../lib/game/engine.mjs';
-import {scoreBreakdown,resultOutcome,roundSummary} from '../lib/game/presentation.mjs';
+import {scoreBreakdown,roundSummary} from '../lib/game/presentation.mjs';
 import {gameStandings} from '../lib/game/standings.mjs';
 const now=1800000000000;
 function game(count=9,killers=3,version=9){

@@ -1,7 +1,7 @@
 import {startConfirmedRound} from './confirmed-round.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {makeGame,addPlayer,startRound,openVoting,finishRound,tick,applyAction,publicView,CONTENT,validateContent} from '../lib/game/engine.mjs';
+import {makeGame,addPlayer,startRound,openVoting,finishRound,applyAction,publicView,CONTENT,validateContent} from '../lib/game/engine.mjs';
 const nextRound=(g,at,rng)=>startConfirmedRound(g,g.adminId,{type:'nextRound',round:g.round,expectedFinalRound:g.finalRound??null,asFinal:false},at,rng);
 const base=1000000;
 function fixture(count=8){

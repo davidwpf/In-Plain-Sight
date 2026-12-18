@@ -133,7 +133,7 @@ test('ending a game closes a pending request without scoring or replacing the ta
  const g=game(),old=snapshot(g.mission);ask(g);applyAction(g,g.adminId,{type:'end'},now);assert.equal(g.missionChangeRequest,null);assert.deepEqual(g.mission,old);assert.equal(g.history.length,0);assert.ok(g.players.every(p=>p.score===0));
 });
 test('a new round resets the shared budget and rejects answers from the previous round',()=>{
- const g=game(),ids=team(g);agree(g);ask(g);const stale=replyAction(g,true);next(g);assert.equal(g.missionChanges,0);assert.equal(g.missionChangeRevision,0);assert.equal(g.missionChangeRequest,null);ask(g);const before=snapshot(g);assert.throws(()=>applyAction(g,team(g)[1],stale,now),/already changed/);assert.deepEqual(g,before);answer(g,team(g)[1]);assert.equal(g.missionChanges,1);
+ const g=game();agree(g);ask(g);const stale=replyAction(g,true);next(g);assert.equal(g.missionChanges,0);assert.equal(g.missionChangeRevision,0);assert.equal(g.missionChangeRequest,null);ask(g);const before=snapshot(g);assert.throws(()=>applyAction(g,team(g)[1],stale,now),/already changed/);assert.deepEqual(g,before);answer(g,team(g)[1]);assert.equal(g.missionChanges,1);
 });
 test('leaving, sitting out or joining does not reduce the current Killer electorate',()=>{
  const g=game(10),ids=team(g);ask(g);applyAction(g,ids[2],{type:'leave'},now);applyAction(g,ids[1],{type:'ready',ready:false},now);addPlayer(g,{id:'late',name:'Late player'});answer(g,ids[1]);assert.equal(g.missionChangeRequest.status,'open');assert.equal(g.missionChangeRequest.voters.length,3);answer(g,ids[2]);assert.equal(g.missionChanges,1);
