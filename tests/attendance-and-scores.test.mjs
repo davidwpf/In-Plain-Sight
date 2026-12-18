@@ -95,6 +95,27 @@ test('Only the Game Master can sit out another player or opt in the waiting grou
   assert.ok(g.active.includes('p2'));
   assert.throws(()=>applyAction(g,'p2',{type:'ready',round:1,check:1,ready:true},now),/attendance check has ended/);
 });
+test('Mark waiting players ready is recorded only when the Game Master uses it',()=>{
+  let g=deal(2);results(g);
+  send(g,'p0',{type:'openAttendance',check:0});
+  assert.equal(publicView(g,'p0').attendance.waitingPlayersMarked,false);
+  send(g,'p0',{type:'ready',check:1,ready:true});
+  send(g,'p1',{type:'ready',check:1,ready:true});
+  assert.equal(publicView(g,'p0').attendance.waitingPlayersMarked,false);
+  addPlayer(g,{id:'late',name:'Taylor'});
+  send(g,'p0',{type:'optInWaiting',check:1});
+  g=JSON.parse(JSON.stringify(g));
+  assert.equal(publicView(g,'p0').attendance.waitingPlayersMarked,true);
+  assert.equal(publicView(g,'p0').readyCount,3);
+  addPlayer(g,{id:'later',name:'Morgan'});
+  assert.equal(publicView(g,'later').attendance.myAnswer,null);
+  send(g,'p0',{type:'optInWaiting',check:1});
+  assert.equal(publicView(g,'p0').readyCount,4);
+  send(g,'p0',{type:'nextRound',check:1,asFinal:false,expectedFinalRound:null});
+  openVoting(g);results(g);
+  send(g,'p0',{type:'openAttendance',check:0});
+  assert.equal(publicView(g,'p0').attendance.waitingPlayersMarked,false);
+});
 test('Attendance handover, leaving, and fresh replies in the following round',()=>{
   const g=deal();results(g);send(g,'p0',{type:'openAttendance',check:0});
   send(g,'p0',{type:'ready',ready:false,check:1,newAdminId:'p1'});

@@ -577,7 +577,6 @@ export default function Home(){
         {me.isAdmin?check.myAnswer===null?<div className="attendance-buttons">
           <button className="button secondary" disabled={attendanceDisabled} onClick={()=>attend(true)}>I’m playing</button>
           <button className="button secondary" disabled={attendanceDisabled} onClick={()=>attend(false)}>Sit out this round</button>
-          <button className="button secondary" disabled={attendanceDisabled||missing===0} onClick={markWaitingReady}>Mark waiting players ready</button>
         </div>:<>
           <button className="button primary full attendance-start" disabled={attendanceDisabled||v.readyCount<MIN_PLAYERS} onClick={openRoundStart}>Start Game</button>
           {v.readyCount<MIN_PLAYERS&&<p className="fine">At least two players need to be ready.</p>}
@@ -585,9 +584,9 @@ export default function Home(){
           {sittingOut&&<p className="fine">The Game Master marked you as sitting out. If you are ready, choose I’m playing.</p>}
           {attendanceChoices}
         </>}
+        {me.isAdmin&&(!check.waitingPlayersMarked||missing>0)&&<button className="button secondary full attendance-mark-waiting" disabled={attendanceDisabled||missing===0} onClick={markWaitingReady}>Mark waiting players ready</button>}
         {attendanceRoster}
         {me.isAdmin&&check.myAnswer!==null&&<div className="attendance-footer">
-          {missing>0&&<button className="text-button" disabled={attendanceDisabled} onClick={markWaitingReady}>Mark waiting players ready</button>}
           <button className="text-button" disabled={attendanceDisabled} onClick={()=>attend(check.myAnswer!==true)}>{check.myAnswer?'Sit out this round':'I’m playing'}</button>
         </div>}
         {error&&<p className="form-error" role="alert">{error}</p>}

@@ -696,7 +696,7 @@ input::placeholder{color:#777}
 .round-evidence .recognition-result { border-top:1px solid var(--border); padding-top:14px; margin-top:14px }
 .game-main .my-result strong { font-size:36px }
 .attendance-dialog .attendance-buttons .button { padding:10px 4px; margin:0 }
-.attendance-dialog .attendance-buttons .button:nth-child(3) { grid-column:1/-1 }
+.attendance-dialog .attendance-mark-waiting { margin-top:8px }
 .modal .attendance-count { font-size:15px; margin:0 0 12px }
 .attendance-roster li span { overflow-wrap:anywhere }
 .attendance-dialog .attendance-start { position:sticky; top:0; z-index:1; box-shadow:0 -16px 0 #fff,0 6px 0 #fff }
