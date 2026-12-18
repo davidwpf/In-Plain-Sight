@@ -56,3 +56,21 @@ test('results without a confirmed murder do not name a successful murder method'
   const g=fixture();openVoting(g);applyAction(g,'p0',{type:'ballot',target:'p2',performed:true},now);applyAction(g,'p1',{type:'ballot',target:'p3',performed:true},now);
   applyAction(g,'p0',{type:'finishVoting'},now);assert.equal(g.results.murderedId,null);assert.equal(g.results.murderMethod,null);
 });
+
+test('only the Game Master can set a valid duration at start and change it before a final round',()=>{
+  const g=makeGame('ABC234','Timer',{id:'a',name:'Alice'},now);
+  addPlayer(g,{id:'b',name:'Ben'});
+  const start={type:'start',round:0,expectedFinalRound:null,asFinal:false,roundMinutes:45};
+  assert.throws(()=>applyAction(g,'b',start,now));
+  assert.throws(()=>applyAction(g,'a',{...start,roundMinutes:44},now),/15-minute/);
+  assert.equal(g.roundMinutes,60);
+  applyAction(g,'a',start,now);
+  assert.equal(publicView(g,'b',now).roundMinutes,45);
+  assert.throws(()=>applyAction(g,'a',{...start,roundMinutes:15},now));
+  assert.equal(g.deadline,now+45*60000);
+  openVoting(g);applyAction(g,'a',{type:'finishVoting'},now);
+  startConfirmedRound(g,'a',{type:'nextRound',round:1,expectedFinalRound:null,asFinal:true,roundMinutes:75},now,()=>0);
+  assert.equal(g.finalRound,2);
+  assert.equal(publicView(g,'b',now).roundMinutes,75);
+  assert.equal(g.deadline,now+75*60000);
+});
