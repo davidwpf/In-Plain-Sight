@@ -1,5 +1,5 @@
-import {CheckCheck,ChevronDown,Crown,Shield,Swords,Trophy,Vote} from 'lucide-react';
-import {roleLabel,scoreBreakdown,resultDetails,resultOutcome,roundSummary,pointsLabel} from '../lib/game/presentation.mjs';
+import {CheckCheck,ChevronDown,Crown,Shield,Trophy,Vote} from 'lucide-react';
+import {roleLabel,scoreBreakdown,resultDetails,resultOutcome,roundSummary,pointsLabel,playerOutcomeBadges} from '../lib/game/presentation.mjs';
 import {ROUND_RULES_VERSION} from '../lib/game/engine.mjs';
 import type {GameView,Standing,Finish,RoundResult} from '../lib/game/contracts';
 import {initials,timeLeft} from '../lib/game/display';
@@ -38,36 +38,69 @@ export function DisputePanel({view,now,busy,open,vote}:{view:GameView;now:number
     <p className="dispute-progress" role="status">{expired?'Closing the vote…':`${d.submittedCount} of ${d.totalEligible} voted. Choices stay private.`}</p>
   </section>;
 }
-function MurderedBadge(){return <span className="murdered-badge"><Mark/> Murdered</span>;}
+function VictimBadge({kind}:{kind:string}){
+  const label=kind==='murdered'?'Murdered':kind==='mistaken'?'Mistaken attack':'Attempted murder';
+  return <span className={`victim-badge ${kind}`}><Mark/> {label}</span>;
+}
+
 export function RoundStory({results}:{results:RoundResult}){
   if(results.review?.status==='discarded')return null;
   const story=roundSummary(results);
+  if('sections' in story&&story.sections)return <section className="round-story structured-story" aria-label="Round outcome">
+    {story.sections.map((section,index)=><div className="story-part" key={index}>
+      <h3 className={`murder-outcome-title outcome-${section.kind}`}>
+        {section.daggers>0&&<span className="outcome-daggers" aria-hidden="true">
+          {Array.from({length:section.daggers},(_,i)=><Mark key={i}/>)}
+        </span>}
+        {section.title}
+      </h3>
+      <p className="story-body">{section.text}</p>
+    </div>)}
+  </section>;
+  const attempted=!story.hasMurder&&story.title==='Attempted murder';
   return <section className="round-story" aria-label="Round outcome">
-    <h3 className={`murder-outcome-title${story.hasMurder?' has-murder':''}`}>{story.hasMurder&&<Mark/>}{story.title}</h3>
+    <h3 className={`murder-outcome-title${story.hasMurder?' has-murder':attempted?' outcome-attempt':''}`}>{(story.hasMurder||attempted)&&<Mark/>}{story.title}</h3>
     <p className="story-body">{story.body}</p>
     {story.notes.map((note:string,i:number)=><p className="story-note" key={i}>{note}</p>)}
   </section>;
 }
+
+function ResultRow({player:p,results,me}:{player:RoundResult['players'][number];results:RoundResult;me:string}){
+  const role=roleLabel(p.role),killer=role==='Killer';
+  const badges=playerOutcomeBadges(p,results);
+  return <details key={`${results.round}:${p.id}`} className={`result-row ${p.id===me?'your-result':''}`} open={p.id===me}>
+    <summary className="result-person">
+      <span className="avatar">{initials(p.name)}</span>
+      <span className="result-identity">
+        <span className="result-name"><b>{p.name}{p.id===me&&<small> YOU</small>}</b></span>
+        <span className="result-meta">
+          <span className={`result-role ${role.toLowerCase()}`}>{killer?<Mark/>:<Shield size={16}/>} {role}</span>
+          <span className="result-vote-count">{p.votes??0} {(p.votes??0)===1?'vote':'votes'}</span>
+        </span>
+        {killer&&results.review?.status!=='discarded'&&<span className="result-verdict">{p.caught?'Caught':p.suspected||p.votes>0?'Suspected':'Escaped'}</span>}
+        {!!badges.length&&<span className="victim-badges">{badges.map(kind=><VictimBadge key={kind} kind={kind}/>)}</span>}
+      </span>
+      <span className="result-points"><strong>{pointsLabel(p.delta)}<span className="sr-only"> {Math.abs(p.delta)===1?'point':'points'} this round</span></strong><span>{p.score} total</span></span>
+      <ChevronDown size={17} className="result-chevron" aria-hidden="true"/>
+    </summary>
+    <div className="result-expanded">
+      <p className="result-outcome">{resultOutcome(p,results,me)}</p>
+      <ul className="score-breakdown" aria-label={`Points breakdown for ${p.name}`}>{scoreBreakdown(p,results,me).map((line:{text:string;points:number},i:number)=><li key={i}><span>{line.text}.</span><strong>{pointsLabel(line.points)}</strong></li>)}</ul>
+      <div className="result-detail">{resultDetails(p,results,me,false).map((detail:string,i:number)=><span key={i}>{detail}</span>)}</div>
+    </div>
+  </details>;
+}
 export function Results({results,me,showMurderSummary=true}:{results:RoundResult;me:string;showMurderSummary?:boolean}){
   if(!results)return null;
-  const {hasMurder}=roundSummary(results);
+  const groups=[{label:'Killers',players:results.players.filter(p=>roleLabel(p.role)==='Killer')},{label:'Innocents',players:results.players.filter(p=>roleLabel(p.role)==='Innocent')}];
   return <section className="results-list" aria-label={`Round ${results.round} results`}>
-    <div className="results-list-heading"><span className="eyebrow">ROUND {results.round} · RESULTS</span><span>{results.submittedCount} / {results.totalActive} submitted</span></div>
+    <div className="results-list-heading"><h3>Round {results.round} scores</h3><span>{results.submittedCount} / {results.totalActive} submitted</span></div>
     {(results.rulesVersion??1)<ROUND_RULES_VERSION&&<p className="fine legacy-rules">Scored using the previous rules.</p>}
     {showMurderSummary&&<><ReviewNotice results={results}/><RoundStory results={results}/><RoundTask results={results}/><MostLikelyResult result={results.mostLikely}/></>}
-    <p className="results-help">Tap a name to see their answers and how they earned their points.</p>
-    {[...results.players].sort((a,b)=>(a.role==='traitor'?0:1)-(b.role==='traitor'?0:1)||b.delta-a.delta).map((p)=><details key={`${results.round}:${p.id}`} className={`result-row ${p.id===me?'your-result':''}`} open={p.id===me}>
-      <summary className="result-person">
-        <span className="avatar">{initials(p.name)}</span>
-        <span className="result-identity"><span className="result-name"><b>{p.name}{p.id===me&&<small> YOU</small>}</b>{hasMurder&&(p.murdered||p.id===results.murderedId)&&<MurderedBadge/>}</span><span className={`result-role ${roleLabel(p.role).toLowerCase()}`}>{p.role==='traitor'?<Swords size={12}/>:<Shield size={12}/>} {roleLabel(p.role)}<span className="result-vote-count">{p.votes??0} {(p.votes??0)===1?'vote':'votes'}</span></span></span>
-        <span className="result-points"><strong className={p.delta<0?'negative':p.delta>0?'positive':''}>{pointsLabel(p.delta)}<span className="sr-only"> {Math.abs(p.delta)===1?'point':'points'} this round</span></strong><span>{p.score} total</span></span>
-        <ChevronDown size={17} className="result-chevron" aria-hidden="true"/>
-      </summary>
-      <div className="result-expanded">
-        <p className="result-outcome">{resultOutcome(p,results,me)}</p>
-        <ul className="score-breakdown" aria-label={`Points breakdown for ${p.name}`}>{scoreBreakdown(p,results,me).map((line:{text:string;points:number},i:number)=><li key={i}><span>{line.text}.</span><strong>{pointsLabel(line.points)}</strong></li>)}</ul>
-        <div className="result-detail">{resultDetails(p,results,me,false).map((detail:string,i:number)=><span key={i}>{detail}</span>)}</div>
-      </div>
-    </details>)}
+    <p className="results-help">Tap a player for their points breakdown.</p>
+    {groups.filter(group=>group.players.length).map(group=><div className="result-group" key={group.label}>
+      <h4 className="result-group-heading">{group.label}<span>{group.players.length}</span></h4>
+      {[...group.players].sort((a,b)=>b.delta-a.delta).map(player=><ResultRow key={`${results.round}:${player.id}`} player={player} results={results} me={me}/>)}
+    </div>)}
   </section>;
 }

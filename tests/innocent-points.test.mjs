@@ -44,7 +44,7 @@ test('a version 7 Court already accepting answers finishes with its original +4 
 });
 test('a correct accusation and spotted attempt total +4, and discarded points are reversed once',()=>{
   const g=game();openVoting(g);
-  for(const [id,performed] of [['p0',true],['p1',false]])applyAction(g,id,{type:'ballot',target:'p2',performed},now);
+  for(const [id,performed] of [['p0',true],['p1',false]])applyAction(g,id,{type:'ballot',target:performed?'p2':null,performed},now);
   accuse(g,'p2','p0',true);finish(g);
   const p=result(g,'p2');assert.equal(p.delta,4);assert.equal(p.awareness.points,1);
   assert.deepEqual(scoreBreakdown(p,g.results).map(line=>line.points),[3,1]);

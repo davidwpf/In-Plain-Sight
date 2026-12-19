@@ -21,7 +21,7 @@ function results(g){
 }
 for(const [status,did,helped] of [['escape',6,3],['teammate caught',4,1],['suspected',3,1],['caught',2,-1],['no votes',3,1]]){
   for(const performer of [true,false])test('Group murder: '+status+', performed='+performer,()=>{
-    const g=deal();report(g,'p0','p2',performer);report(g,'p1','p2',!performer);
+    const g=deal();g.roundRulesVersion=14;report(g,'p0','p2',performer);report(g,'p1','p2',!performer);
     if(status==='escape')vote(g,'p3',['p4']);
     if(status==='teammate caught')vote(g,'p3',['p1']);
     if(status==='caught')vote(g,'p3',['p0','p1']);
@@ -34,17 +34,17 @@ for(const [targets,attackers,points,award] of [
   [['p4','p5'],['p4','p5'],-2,0],[['p0','p1'],['p0'],1,1],[['p0'],[],-1,0]
 ])test('Attacker choices '+JSON.stringify([targets,attackers]),()=>{
   const g=deal(9,3);
-  report(g,'p0','p3',true);report(g,'p1','p3',true);report(g,'p2','p3',false);
+  report(g,'p0','p3',true);report(g,'p1','p3',true);report(g,'p2',null,false);
   vote(g,'p3',targets,attackers);const p=results(g)[3];
   assert.equal(p.awareness.points,points);
   assert.equal(gameStandings(g.players,g.history).find(x=>x.id==='p3').attemptsSpotted,award);
   send(g,'p0',{type:'openDispute'});for(const id of g.active.slice(0,5))send(g,id,{type:'disputeVote',choice:'discard'});
   assert.equal(g.players[3].score,0);assert.equal(gameStandings(g.players,g.history).find(x=>x.id==='p3').attemptsSpotted,0);
 });
-test('Failed murder can earn an attacker point, and a single wrong accusation costs one',()=>{
+test('An independent spotted attempt earns an attacker point, and a single wrong accusation costs one',()=>{
   const g=deal();report(g,'p0','p2',true);report(g,'p1','p4',true);
   vote(g,'p2',['p0'],['p0']);vote(g,'p5',['p3']);const p=results(g);
-  assert.equal(g.results.murderedId,null);assert.equal(p[2].awareness.points,1);assert.equal(p[5].delta,-1);
+  assert.deepEqual(g.results.murderedIds,['p4']);assert.equal(p[2].awareness.points,1);assert.equal(p[5].delta,-1);
 });
 for(const [ballot,killer,innocent] of [
   ['miss',1,-2],['no killer',3,-1],['accuse',1,1],['spot',0,3],
@@ -178,12 +178,12 @@ test('All incorrect accusations and attacker deductions still count with no loss
   assert.equal(results(g)[3].delta,-10);
 });
 
-test('A spotted task counts for the performer award and an accomplice earns the revised points',()=>{
+test('A spotted task counts for the performer award even when the other Killer did nothing',()=>{
   const g=deal();
   report(g,'p0','p2',true);
-  report(g,'p1','p2',false);
+  report(g,'p1',null,false);
   vote(g,'p2',['p0'],['p0']);
-  assert.deepEqual(results(g).slice(0,3).map(p=>p.delta),[2,1,4]);
+  assert.deepEqual(results(g).slice(0,3).map(p=>p.delta),[2,0,4]);
   const award=publicView(g,'p0').finishSummary.awards.find(a=>a.id==='murders');
   assert.equal(award.title,'Most murder tasks completed');
   assert.deepEqual(award.winners.map(p=>p.id),['p0']);

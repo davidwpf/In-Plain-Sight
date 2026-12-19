@@ -52,8 +52,8 @@ test('the murder method stays private until results and is retained when later t
   g.mission.title='Changed task';assert.deepEqual(g.history[0].murderMethod,method);
   nextRound(g,now,()=>0);assert.deepEqual(publicView(g,'p2',now).history[0].murderMethod,method);
 });
-test('results without a confirmed murder do not name a successful murder method',()=>{
-  const g=fixture();openVoting(g);applyAction(g,'p0',{type:'ballot',target:'p2',performed:true},now);applyAction(g,'p1',{type:'ballot',target:'p3',performed:true},now);
+test('saved version 14 results without a confirmed murder do not name a successful murder method',()=>{
+  const g=fixture();g.roundRulesVersion=14;openVoting(g);applyAction(g,'p0',{type:'ballot',target:'p2',performed:true},now);applyAction(g,'p1',{type:'ballot',target:'p3',performed:true},now);
   applyAction(g,'p0',{type:'finishVoting'},now);assert.equal(g.results.murderedId,null);assert.equal(g.results.murderMethod,null);
 });
 

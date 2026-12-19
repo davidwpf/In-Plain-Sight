@@ -75,7 +75,7 @@ test('the eight-player demo shows its Killer a question and reveals the answer o
   for(const id of g.active){
     assert.equal(g.phase,'voting');assert.equal(publicView(g,actor,now).results,null);
     const killer=g.roles[id]==='traitor';
-    applyAction(g,id,{type:'ballot',target:killer?victim:suspect,...(killer?{performed:!killers(g).some(other=>g.ballots[other]?.targetId===victim&&g.ballots[other].performed===true)}:{suspectedAttempt:id===victim})},now,fixed);
+    applyAction(g,id,{type:'ballot',target:killer?victim:suspect,...(killer?{performed:true}:{suspectedAttempt:id===victim})},now,fixed);
   }
   const summary={question,winners:[{id:target,name:'Charlie'}]},results=publicView(g,actor,now);
   assert.equal(results.phase,'results');assert.equal(results.secret,null);assert.equal(results.results.mode,'group');

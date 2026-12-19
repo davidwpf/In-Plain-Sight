@@ -42,18 +42,18 @@ const returnedAdmin=await request({type:'login',code:admin.view.code,passcode:ad
 await request({type:'resume'},admin);
 await assert.rejects(()=>request({type:'ballot',target:traitors[0].view.me.id},late),/next round/);
 const victim=faithful[0].view.me.id,attempted=faithful[1].view.me.id,caught=traitors[2].view.me.id;
-assert.equal((await raw({type:'ballot',target:victim},traitors[0])).status,400);
+assert.equal((await raw({type:'ballot',target:victim,performed:false},traitors[0])).status,400);
 assert.equal((await view(traitors[0])).myBallot,null);
-await request({type:'ballot',target:victim,performed:true},traitors[0]);await request({type:'ballot',target:victim,performed:false},traitors[1]);await request({type:'ballot',target:attempted,performed:true},traitors[2]);
+await request({type:'ballot',target:victim,performed:true},traitors[0]);await request({type:'ballot',target:victim,performed:true},traitors[1]);await request({type:'ballot',target:attempted,performed:true},traitors[2]);
 const hidden=await view(faithful[0]);assert.equal(hidden.results,null);assert.equal(hidden.murderedId,undefined);assert.equal(hidden.myBallot,null);assert.equal(hidden.voteDeadline,null);for(const p of hidden.players){assert.equal(p.submitted,p.active?traitors.some(s=>s.view.me.id===p.id):undefined);assert.equal(p.performed,undefined);}
 await request({type:'ballot',target:traitors[0].view.me.id,suspectedAttackerIds:[traitors[0].view.me.id]},faithful[0]);await request({type:'ballot',target:caught,suspectedAttempt:true},faithful[1]);const half=await view(admin);assert.equal(half.submittedCount,5);assert.ok(half.voteDeadline>Date.now()+290000);
 for(const s of faithful.slice(0,2)){const mine=await view(s);assert.equal(mine.phase,'voting');assert.equal(mine.myBallot.suspectedAttempt,true);}
 await Promise.all(faithful.slice(2).map(s=>request({type:'ballot',target:caught,suspectedAttempt:false},s)));
-const result=await view(admin);assert.equal(result.phase,'results');assert.equal(result.history.length,1);assert.equal(result.results.submittedCount,10);assert.equal(result.results.murderedId,victim);assert.equal(result.results.attempts[0].targetId,attempted);
+const result=await view(admin);assert.equal(result.phase,'results');assert.equal(result.history.length,1);assert.equal(result.results.submittedCount,10);assert.equal(result.results.murderedId,victim);assert.ok(result.results.murderGroups.some(group=>group.targetId===attempted&&group.spottedIds.includes(caught)));
 assert.deepEqual(result.results.murderMethod,initial.find(v=>v.me.id===traitors[0].view.me.id).secret.mission);
-assert.equal(result.results.rulesVersion,ROUND_RULES_VERSION);assert.equal(result.results.players.find(p=>p.id===traitors[0].view.me.id).delta,3);assert.equal(result.results.players.find(p=>p.id===traitors[1].view.me.id).delta,1);assert.equal(result.results.players.find(p=>p.id===caught).delta,-2);
-assert.deepEqual(new Set(result.results.murdererIds),new Set([traitors[0].view.me.id]));
-const named=result.results.murdererIds.map(id=>result.players.find(p=>p.id===id).name);assert.equal(result.results.players.find(p=>p.id===victim).blurb,`You were murdered. ${named[0]} killed you.`);
+assert.equal(result.results.rulesVersion,ROUND_RULES_VERSION);assert.equal(result.results.players.find(p=>p.id===traitors[0].view.me.id).delta,5);assert.equal(result.results.players.find(p=>p.id===traitors[1].view.me.id).delta,6);assert.equal(result.results.players.find(p=>p.id===caught).delta,2);
+assert.deepEqual(new Set(result.results.murdererIds),new Set([traitors[1].view.me.id]));
+assert.equal(result.results.players.find(p=>p.id===victim).murdered,true);assert.deepEqual(result.results.players.find(p=>p.id===victim).attemptedBy,[traitors[0].view.me.id]);
 for(const s of faithful.slice(0,2)){const p=result.results.players.find(p=>p.id===s.view.me.id);assert.equal(p.awareness.points,1);assert.equal(p.delta,4);}
 for(const s of faithful.slice(2)){const p=result.results.players.find(p=>p.id===s.view.me.id);assert.equal(p.awareness.points,0);assert.equal(p.delta,3);}
 const lateResult=await view(late);assert.equal(lateResult.me.active,false);assert.equal(lateResult.secret,null);
@@ -73,8 +73,8 @@ for(const round of [2,3]){
   for(const p of active)assert.equal(completed.results.players.find(r=>r.id===p.view.me.id).role,p.view.secret.role);
   if(round===3){
     const player=id=>completed.results.players.find(p=>p.id===id);
-    assert.equal(player(team[0].view.me.id).delta,2);assert.equal(player(team[0].view.me.id).penalties.traitorTarget,0);
-    assert.equal(player(team[1].view.me.id).delta,4);
+    assert.equal(player(team[0].view.me.id).delta,4);assert.equal(player(team[0].view.me.id).penalties.traitorTarget,0);
+    assert.equal(player(team[1].view.me.id).delta,6);
     assert.equal(player(team[2].view.me.id).delta,-2);assert.equal(player(team[2].view.me.id).penalties.mistakenAttack,-2);
     assert.equal(completed.results.murderedId,others[0].view.me.id);
   }

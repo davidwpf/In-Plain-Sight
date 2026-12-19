@@ -10,7 +10,7 @@ export type Player=Standing & {isAdmin:boolean;nextActive:boolean;active:boolean
 export type Finish={winners:Standing[];standings:Standing[];completedRounds:number;hasDiscardedRounds:boolean;awards:{id:string;value:number;title:string;winners:Person[]}[]};
 type Task={title:string;instruction:string};
 export type RoundResult={
-  round:number;rulesVersion?:number;players:(Person & {role:string;votes:number;score:number;delta:number;murdered:boolean})[];
+  round:number;rulesVersion?:number;players:(Person & {role:string;votes:number;score:number;delta:number;murdered:boolean;caught?:boolean;suspected?:boolean})[];
   submittedCount:number;totalActive:number;murderedId?:string|null;
   recognitionSignal?:{prompt:string;reply?:string}|null;murderTask?:Task|null;murderMethod?:Task|null;
   mostLikely?:{question:{id:string;prompt:string};winners:Person[]}|null;
@@ -20,8 +20,8 @@ export type GameView=Omit<ReturnType<typeof publicView>,'players'|'history'|'sta
   players:Player[];history:RoundResult[];results:RoundResult|null;standings:Standing[];finishSummary:Finish|null;
   inviteKey?:string|null;expiresAt?:number;
 };
-export type DemoGame={code:string;round:number;phase:string;players:(Person & {left?:boolean})[];active:string[];roles:Record<string,string>;
-  ballots:Record<string,{targetId:string|null;performed:boolean}>;attendance:{id:number};pausedAt:number|null;deadline:number|null;
+export type DemoGame={code:string;roundRulesVersion:number;round:number;phase:string;players:(Person & {left?:boolean})[];active:string[];roles:Record<string,string>;
+  ballots:Record<string,{targetId:string|null;performed:boolean;killerGuesses?:string[]}>;killerReveals?:Record<string,boolean>;attendance:{id:number};pausedAt:number|null;deadline:number|null;
   dispute?:{status:string};traitorCount:number;mission:{id:string};missionChangeRequest?:{id:string;round:number;missionId:string;status:string;voters:string[];votes:Record<string,boolean>}};
 
 export type LoginResponse={view:GameView;token:string;passcode:string;error?:string};

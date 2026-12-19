@@ -33,7 +33,7 @@ try{
   await action(admin,{type:'roundtable'});assert.match((await action(killer,{type:'changeMission',round,missionId:finalTask.id},400)).error,/before Court opens/);
   await action(killer,{type:'ballot',target:innocent.view.me.id});
   for(const p of players.filter(p=>p!==killer&&p!==late))await action(p,{type:'ballot',target:killer.view.me.id,suspectedAttempt:p===innocent});
-  await read(admin);assert.equal(admin.view.phase,'results');assert.deepEqual(admin.view.results.murderMethod,finalTask);
+  await read(admin);assert.equal(admin.view.phase,'results');assert.deepEqual(admin.view.results.murderTask,finalTask);
   await action(admin,{type:'nextRound',...await confirmRoster(admin),round,expectedFinalRound:null,asFinal:false});await Promise.all(players.map(read));
   killer=players.find(p=>p.view.secret?.role==='traitor');assert.equal(killer.view.secret.missionChangesRemaining,2);
   await join('Player five');await join('Player six');await action(admin,{type:'roundtable'});await action(admin,{type:'finishVoting'});await action(admin,{type:'nextRound',...await confirmRoster(admin),round:admin.view.round,expectedFinalRound:null,asFinal:false});

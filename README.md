@@ -61,7 +61,7 @@ Before results, only the current player's own question and saved answer are retu
 - After the chosen round length, Court opens. The length is fixed for that Game and defaults to 60 minutes, including for existing Games without a saved duration. The Game Master can open it sooner using **Call court** above the countdown. Innocents accuse one other player and explicitly answer Yes or No to “Do you think someone tried to murder you this round?” Neither answer is preselected. Both answers must be given before locking the ballot, and both appear in the confirmation and private submission. Killers report one victim or “No murder”. With multiple killers, choosing a victim also requires an explicit Yes/No answer to “Did you personally complete the murder task on [Name]?” Neither answer is preselected, and changing the victim clears it. A solo killer naming a victim implicitly confirms completing the task. Both answers are shown before locking and in the private locked submission. Everyone’s submission is final. No victim or report is revealed during voting.
 - At least half the active players submitting starts a five-minute deadline. All submissions in closes immediately. Before halfway, there is no voting deadline. Both accusation ballots and murder reports count towards submission progress. Everyone can see who has submitted and who has not, while roles and choices stay private until results.
 - The Game Master can choose **Finish voting**, confirm the submission count and close a stalled vote at any point, including before halfway. Missing innocent votes receive the usual missed-vote score; missing killer reports count as no report. Repeated requests cannot award points twice.
-- Reports confirm a murder only when a majority of the assigned killers name the same innocent: 1 of 1, 2 of 2 or 2 of 3. At least one matching reporter must also confirm personally completing the task. Matching reporters who did the task are murderers; the others are accomplices. Missing reports do not reduce the majority needed. Other named targets are attempted murders. Naming another killer cannot murder them and produces a failed attempt.
+- In rules version 15, each Killer reports their own completed task or No murder. Any completed task on an Innocent earns individual points. Two or three Killers completing the task on the same Innocent each get a coordination bonus. Killers can optionally guess teammates unless they bought the reveal. Innocent accusations alone determine Court votes. Earlier rounds preserve the matching-report and accomplice rules.
 - Roles, accusations, reports, murders, attempts and points appear together. The victim’s name is followed by the murder method, such as “Method: Sticker”. This task snapshot is saved in past rounds too; results completed before this update have no recorded method. A personal reveal can say: “You were murdered. Alice and Ben both killed you.”
 - Results remain on screen until the Game Master chooses **Start next round**. There is no countdown or time limit between rounds. Players can sit out or return without losing their score. New arrivals receive a role with everyone else when the Game Master starts. At least two players must be ready; otherwise the start button is disabled and the results remain visible.
 - The group chooses when to finish; the Game Master ends the Game. An unfinished round earns no points.
@@ -82,7 +82,7 @@ Every ended game shows the highest-scoring player prominently, then final standi
 
 Each leaderboard row shows **rounds played** alongside points. Counts are derived from completed result rosters, including a player who missed the ballot, rather than joins, current readiness or number of submissions. In-progress, unfinished and discarded rounds do not count. Sitting out does not add a round. This applies immediately to older saved games without new counters and stays correct after a discard. The current active roles and ballots are never used to reveal statistics.
 
-Awards use only counted result snapshots: **Most murder tasks completed** counts each performer who reported the confirmed victim, even when spotted. Accomplices, unconfirmed reports and mistaken attacks on another Killer do not count. **Most correct accusations** counts an Innocent naming a Killer, whether or not that Killer received the most votes. Correct No killer answers do not count as accusations. **Most murder attempts spotted** counts a correct named-attacker answer worth +1, including a failed coordinated murder. Each correct name counts, even when other names were wrong. Version 11 requires all selected names to be correct. Versions 4–10 keep their original Yes/No award rule. Older results without an awareness answer add no guessed award. Tied leaders share an award. Zero-value awards are not shown, and awards never change any points.
+Awards use only counted result snapshots: **Most murder tasks completed** counts each Killer who personally completed the task on an Innocent, even when spotted. Mistaken attacks do not count. Before version 15, only performers of confirmed shared or solo murders count. **Most correct accusations** counts an Innocent naming a Killer, whether or not that Killer received the most votes. Correct No killer answers do not count as accusations. **Most murder attempts spotted** counts a correct named-attacker answer worth +1, including a failed coordinated murder. Each correct name counts, even when other names were wrong. Version 11 requires all selected names to be correct. Versions 4–10 keep their original Yes/No award rule. Older results without an awareness answer add no guessed award. Tied leaders share an award. Zero-value awards are not shown, and awards never change any points.
 
 `lib/game/standings.mjs` derives standings and award counts without mutating scores or history. `tests/final-rounds.test.mjs` covers existing saved plans, handover, final confirmation, disputes and replays, joining and sitting out, ties, negative totals, awards and legacy results. `tests/round-start-choice.test.mjs` covers both explicit start choices, stale and duplicate requests, failed starts, final continuation, stored-plan overrides, disputes, readiness and groups from two to thirty. `node tests/round-start-choice-flow.mjs` checks simultaneous start choices, authentication and final confirmation through the local API. The local-only `node tests/final-rounds-flow.mjs` additionally checks real concurrent requests and cross-game authentication.
 
@@ -108,17 +108,20 @@ One accusation earns +3 if correct or −1 if wrong. With several accusations, o
 
 The attacker question adds 1 per correctly selected performer and deducts 1 per wrong selection. Only accused people are eligible. A matching report without personal completion does not qualify. Choosing nobody earns 0 if correct and −1 if any task was completed on the voter, even if the overall murder failed. The attempts spotted award counts correct names independently of deductions.
 
-### Killers in groups of three or more
+### Killers in groups of three or more (rules version 15)
 
-| Confirmed victim reported | Did the task | Accomplice |
-| --- | ---: | ---: |
-| No votes against you, no Killer caught, at least one Innocent voted | +6 | +3 |
-| No votes against you, a teammate caught | +4 | +1 |
-| Suspected below the highest vote total | +3 | +1 |
-| Caught, including a tie | +2 | −1 |
-| No Innocents voted | +3 | +1 |
+| Court outcome | Independent task | Coordinated task | Sole Killer |
+| --- | ---: | ---: | ---: |
+| No votes against you, Innocents voted | +4 | +6 | +6 |
+| Suspected below the highest vote total | +3 | +5 | +3 |
+| Caught, including a tie | +2 | +4 | +2 |
+| No Innocents voted | +2 | +4 | +3 |
 
-An unsuccessful report earns 0 if uncaught or −2 if caught. Missing a report costs 2. Buying a teammate reveal costs 2 once. Doing the task on another Killer costs that performer 2 extra points. The target has no penalty. Two-player task rewards are described above. Completed and underway rounds retain their saved rules.
+At least two Killers must personally complete the task on the same Innocent to earn the two-point coordination bonus. A spotted task still qualifies in groups. Each Killer can complete the task on one target. No task earns 0 if uncaught or −2 if caught, and a missing report costs −2. A mistaken attack on another Killer deducts 2 extra points from the performer; the target has no penalty.
+
+With multiple Killers, a private Court question offers up to one guess per other Killer. Each correct guess earns +1 and each wrong guess costs −1. Skipping earns 0. Buying the teammate reveal costs 2 points and removes the guess question. Guesses never count towards Innocent vote totals.
+
+Two-player task rewards are described above. Version 15 records every valid target, separates spotted and unspotted performers, and retains the shared task and signal in the round history. Completed and underway rounds retain their saved rules.
 
 ### Next-round attendance
 
@@ -268,7 +271,7 @@ Only Innocent accusations contribute to vote totals. Each selected name receives
 
 The API stores all selections as `targetIds` alongside the first-choice compatibility field, and results retain `votedForIds` and a scoring breakdown. Only the submitting player can see their choices before results. Invalid, duplicate, self, out-of-round and excessive selections are rejected. Rounds already underway retain their saved rules; later versions keep these ballot and Killer-count controls.
 
-Results reveal a saved recognition signal directly below the murder task. A missing historical signal is never inferred from a later round. Summary text names murderers and accomplices separately, describes failed murders in plain English, and distinguishes caught, suspected and unnoticed Killers. Vote counts are visible next to each player's role in the results list; the expanded details do not repeat that tally.
+Results reveal a saved recognition signal directly below the murder task. A missing historical signal is never inferred from a later round. Historical rounds describe the original murder reports and accomplices. Current rounds group independent murders, spotted attempts, mistaken attacks and coordinated attacks, and distinguish caught, suspected and unnoticed Killers. Vote counts are visible next to each player's role in the results list; the expanded details do not repeat that tally.
 
 ## Private Killer reveal (rules version 10)
 
@@ -276,4 +279,4 @@ A Killer with at least one teammate can choose Reveal other Killers before Court
 
 The API stores one boolean per buyer in the current round and treats duplicate requests as the same purchase. Scores are unchanged until Court results. The fixed two-point cost is then added as a separate scoring-breakdown penalty, even when the buyer fails to kill, is caught or misses the report. It is not charged again on refresh. A discarded round reverses its saved net delta, refunding this cost with every other point. An unfinished round that ends without results remains unscored.
 
-Any or all Killers may complete the shared task on the same chosen victim. Each matching performer earns the full individual task score; accomplice points apply to matching reporters who did not personally complete it. Current role instructions, scoring tables and full rules explain this. Version 9 and earlier keep their saved suspicion scores and do not offer the paid reveal.
+In versions 10–14, matching performers earn the individual task score and accomplice points apply to matching reporters who did not personally complete it. Version 15 allows independent murders and replaces accomplice points with a coordination bonus. Version 9 and earlier keep their saved suspicion scores and do not offer the paid reveal.

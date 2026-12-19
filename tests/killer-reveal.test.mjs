@@ -1,13 +1,13 @@
 import {startConfirmedRound} from './confirmed-round.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {makeGame,addPlayer,startRound,openVoting,finishRound,applyAction,publicView,tick,KILLER_REVEAL_COST,ROUND_RULES_VERSION} from '../lib/game/engine.mjs';
+import {makeGame,addPlayer,startRound,openVoting,finishRound,applyAction,publicView,tick,KILLER_REVEAL_COST} from '../lib/game/engine.mjs';
 import {scoreBreakdown} from '../lib/game/presentation.mjs';
 const now=1800000000000;
 function game(count=6,choice){
  const g=makeGame('ABC234','Private reveal',{id:'p0',name:'Alex'},now);
  for(let i=1;i<count;i++)addPlayer(g,{id:`p${i}`,name:`Player ${i}`});
- startRound(g,now,n=>n-1,choice);return g;
+ startRound(g,now,n=>n-1,choice);g.roundRulesVersion=14;return g;
 }
 const reveal=(g,id='p0',round=g.round)=>applyAction(g,id,{type:'revealKillers',round},now);
 const report=(g,id,target,performed)=>applyAction(g,id,{type:'ballot',target,performed},now);
@@ -119,7 +119,7 @@ test('joining, leaving next round and changing the task do not reset or widen a 
  applyAction(g,'p1',{type:'respondMissionChange',round:1,missionId:g.mission.id,requestId:g.missionChangeRequest.id,accept:true},now);
  assert.equal(publicView(g,'p0',now).secret.killerReveal.used,true);assert.equal(g.players[0].score,0);
 });
-for(const version of [7,8,9,11,ROUND_RULES_VERSION])test(`saved rules version ${version} uses its own suspicion score`,()=>{
+for(const version of [7,8,9,11,14])test(`saved rules version ${version} uses its own suspicion score`,()=>{
  const g=game();g.roundRulesVersion=version;successful(g,true,'suspected');
  assert.equal(result(g).delta,version>=12?3:version>=10?4:2);
  if(version<10){assert.equal(result(g).killerRevealCost,undefined);assert.equal(publicView(g,'p0',now).secret,null);}

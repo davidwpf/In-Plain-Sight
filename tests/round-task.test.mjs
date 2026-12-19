@@ -12,10 +12,10 @@ test('results reveal the assigned task to everyone even when no murder was repor
  const g=game(6),task=structuredClone(g.mission);openVoting(g);finishRound(g,now);assert.equal(g.results.murderedId,null);assert.equal(g.results.murderMethod,null);
  for(const id of g.active){const v=publicView(g,id,now);assert.deepEqual(v.results.murderTask,task);assert.deepEqual(v.history[0].murderTask,task);}
 });
-test('an attempted murder still reveals the shared task',()=>{
+test('independent murders reveal the shared task',()=>{
  const g=game(6),ids=g.active.filter(id=>g.roles[id]==='traitor'),victims=g.active.filter(id=>g.roles[id]==='faithful'),task=structuredClone(g.mission);openVoting(g);
  for(const [i,id] of ids.entries())applyAction(g,id,{type:'ballot',target:victims[i],performed:true},now);finishRound(g,now);
- assert.equal(g.results.murderedId,null);assert.equal(g.results.attempts.length,2);assert.deepEqual(g.results.murderTask,task);
+ assert.deepEqual(g.results.murderedIds,victims.slice(0,ids.length));assert.equal(g.results.murderGroups.length,2);assert.deepEqual(g.results.murderTask,task);
 });
 test('a successful murder keeps both the task description and the existing murder method',()=>{
  const g=game(),id=killer(g),victim=g.active.find(id=>g.roles[id]==='faithful'),task=structuredClone(g.mission);openVoting(g);applyAction(g,id,{type:'ballot',target:victim},now);finishRound(g,now);
