@@ -183,7 +183,7 @@ test('A spotted task counts for the performer award even when the other Killer d
   report(g,'p0','p2',true);
   report(g,'p1',null,false);
   vote(g,'p2',['p0'],['p0']);
-  assert.deepEqual(results(g).slice(0,3).map(p=>p.delta),[2,0,4]);
+  assert.deepEqual(results(g).slice(0,3).map(p=>p.delta),[0,0,4]);
   const award=publicView(g,'p0').finishSummary.awards.find(a=>a.id==='murders');
   assert.equal(award.title,'Most murder tasks completed');
   assert.deepEqual(award.winners.map(p=>p.id),['p0']);

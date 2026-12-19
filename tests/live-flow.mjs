@@ -51,7 +51,7 @@ for(const s of faithful.slice(0,2)){const mine=await view(s);assert.equal(mine.p
 await Promise.all(faithful.slice(2).map(s=>request({type:'ballot',target:caught,suspectedAttempt:false},s)));
 const result=await view(admin);assert.equal(result.phase,'results');assert.equal(result.history.length,1);assert.equal(result.results.submittedCount,10);assert.equal(result.results.murderedId,victim);assert.ok(result.results.murderGroups.some(group=>group.targetId===attempted&&group.spottedIds.includes(caught)));
 assert.deepEqual(result.results.murderMethod,initial.find(v=>v.me.id===traitors[0].view.me.id).secret.mission);
-assert.equal(result.results.rulesVersion,ROUND_RULES_VERSION);assert.equal(result.results.players.find(p=>p.id===traitors[0].view.me.id).delta,5);assert.equal(result.results.players.find(p=>p.id===traitors[1].view.me.id).delta,6);assert.equal(result.results.players.find(p=>p.id===caught).delta,2);
+assert.equal(result.results.rulesVersion,ROUND_RULES_VERSION);assert.equal(result.results.players.find(p=>p.id===traitors[0].view.me.id).delta,1);assert.equal(result.results.players.find(p=>p.id===traitors[1].view.me.id).delta,6);assert.equal(result.results.players.find(p=>p.id===caught).delta,0);
 assert.deepEqual(new Set(result.results.murdererIds),new Set([traitors[1].view.me.id]));
 assert.equal(result.results.players.find(p=>p.id===victim).murdered,true);assert.deepEqual(result.results.players.find(p=>p.id===victim).attemptedBy,[traitors[0].view.me.id]);
 for(const s of faithful.slice(0,2)){const p=result.results.players.find(p=>p.id===s.view.me.id);assert.equal(p.awareness.points,1);assert.equal(p.delta,4);}
@@ -73,7 +73,7 @@ for(const round of [2,3]){
   for(const p of active)assert.equal(completed.results.players.find(r=>r.id===p.view.me.id).role,p.view.secret.role);
   if(round===3){
     const player=id=>completed.results.players.find(p=>p.id===id);
-    assert.equal(player(team[0].view.me.id).delta,4);assert.equal(player(team[0].view.me.id).penalties.traitorTarget,0);
+    assert.equal(player(team[0].view.me.id).delta,1);assert.equal(player(team[0].view.me.id).penalties.traitorTarget,0);
     assert.equal(player(team[1].view.me.id).delta,6);
     assert.equal(player(team[2].view.me.id).delta,-2);assert.equal(player(team[2].view.me.id).penalties.mistakenAttack,-2);
     assert.equal(completed.results.murderedId,others[0].view.me.id);

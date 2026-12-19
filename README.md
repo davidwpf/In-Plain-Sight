@@ -100,7 +100,7 @@ Discarding subtracts each saved signed round delta exactly once, including all b
 
 ## Scoring
 
-Only innocent accusations count. “Caught” means the highest accusation total across the whole group, including ties and requiring at least one accusation. Killer reports are never accusations.
+Only innocent accusations count. Court identifies the highest accusation total across the whole group, including ties and requiring at least one accusation. A spotted attempt occurs only when the victim correctly names their own attacker. Killer reports are never accusations.
 
 ### Innocents
 
@@ -108,16 +108,17 @@ One accusation earns +3 if correct or −1 if wrong. With several accusations, o
 
 The attacker question adds 1 per correctly selected performer and deducts 1 per wrong selection. Only accused people are eligible. A matching report without personal completion does not qualify. Choosing nobody earns 0 if correct and −1 if any task was completed on the voter, even if the overall murder failed. The attempts spotted award counts correct names independently of deductions.
 
-### Killers in groups of three or more (rules version 15)
+### Killers in groups of three or more (rules version 16)
 
 | Court outcome | Independent task | Coordinated task | Sole Killer |
 | --- | ---: | ---: | ---: |
 | No votes against you, Innocents voted | +4 | +6 | +6 |
 | Suspected below the highest vote total | +3 | +5 | +3 |
-| Caught, including a tie | +2 | +4 | +2 |
+| Identified by Court, attempt unnoticed | +2 | +4 | +2 |
+| Attempt spotted by the victim | 0 | +1 | +1 |
 | No Innocents voted | +2 | +4 | +3 |
 
-At least two Killers must personally complete the task on the same Innocent to earn the two-point coordination bonus. A spotted task still qualifies in groups. Each Killer can complete the task on one target. No task earns 0 if uncaught or −2 if caught, and a missing report costs −2. A mistaken attack on another Killer deducts 2 extra points from the performer; the target has no penalty.
+At least two Killers must personally complete the task on the same Innocent to earn the coordination bonus. Each unnoticed performer earns 2 bonus points and each spotted performer earns 1 bonus point. A spotted attempt takes priority over Court votes. Version 15 used the Court-based task score and two-point bonus for all performers. Each Killer can complete the task on one target. No task earns 0 if uncaught or −2 if identified by Court, and a missing report costs −2. A mistaken attack on another Killer deducts 2 extra points from the performer; the target has no penalty.
 
 With multiple Killers, a private Court question offers up to one guess per other Killer. Each correct guess earns +1 and each wrong guess costs −1. Skipping earns 0. Buying the teammate reveal costs 2 points and removes the guess question. Guesses never count towards Innocent vote totals.
 

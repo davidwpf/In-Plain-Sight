@@ -1,5 +1,5 @@
 import {CheckCheck,ChevronDown,Crown,Shield,Trophy,Vote} from 'lucide-react';
-import {roleLabel,scoreBreakdown,resultDetails,resultOutcome,roundSummary,pointsLabel,playerOutcomeBadges} from '../lib/game/presentation.mjs';
+import {roleLabel,scoreBreakdown,resultDetails,resultOutcome,roundSummary,pointsLabel,playerOutcomeBadges,killerVerdict} from '../lib/game/presentation.mjs';
 import {ROUND_RULES_VERSION} from '../lib/game/engine.mjs';
 import type {GameView,Standing,Finish,RoundResult} from '../lib/game/contracts';
 import {initials,timeLeft} from '../lib/game/display';
@@ -77,7 +77,7 @@ function ResultRow({player:p,results,me}:{player:RoundResult['players'][number];
           <span className={`result-role ${role.toLowerCase()}`}>{killer?<Mark/>:<Shield size={16}/>} {role}</span>
           <span className="result-vote-count">{p.votes??0} {(p.votes??0)===1?'vote':'votes'}</span>
         </span>
-        {killer&&results.review?.status!=='discarded'&&<span className="result-verdict">{p.caught?'Caught':p.suspected||p.votes>0?'Suspected':'Escaped'}</span>}
+        {killer&&results.review?.status!=='discarded'&&<span className="result-verdict">{killerVerdict(p,results)}</span>}
         {!!badges.length&&<span className="victim-badges">{badges.map(kind=><VictimBadge key={kind} kind={kind}/>)}</span>}
       </span>
       <span className="result-points"><strong>{pointsLabel(p.delta)}<span className="sr-only"> {Math.abs(p.delta)===1?'point':'points'} this round</span></strong><span>{p.score} total</span></span>

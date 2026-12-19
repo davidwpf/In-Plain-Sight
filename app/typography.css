@@ -112,7 +112,7 @@ button,input,select,textarea{font-family:var(--sans)}
 .site-shell .result-row .result-role.killer { color:#705267 }
 .site-shell .result-row .result-role .mark { width:18px; height:18px; color:inherit }
 .site-shell .result-row .result-vote-count { margin:0; padding:0; border:0; color:var(--muted); font-size:.8125rem }
-.site-shell .result-row .result-verdict { font-size:.8125rem; line-height:1.3; color:var(--muted) }
+.site-shell .result-row .result-verdict { font-size:.8125rem; line-height:1.3; color:var(--muted); overflow-wrap:anywhere }
 .site-shell .victim-badges { display:flex; flex-wrap:wrap; gap:3px 9px; margin-top:2px }
 .site-shell .victim-badge { display:inline-flex; align-items:center; gap:3px; font-size:.8125rem; line-height:1.4; font-weight:600; white-space:nowrap }
 .site-shell .victim-badge .mark { width:18px; height:18px; flex-shrink:0; color:inherit }

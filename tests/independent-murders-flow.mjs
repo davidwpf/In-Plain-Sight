@@ -53,10 +53,10 @@ try{
   const result=(await read(host)).results;
   const score=player=>result.players.find(p=>p.id===id(player)).delta;
   if(accepted.targetId===id(v)){
-    assert.deepEqual([score(a),score(b),score(c)],[8,5,1]);
+    assert.deepEqual([score(a),score(b),score(c)],[8,2,-2]);
     assert.deepEqual(result.murderedIds,[id(v)]);
   }else{
-    assert.deepEqual([score(a),score(b),score(c)],[5,3,3]);
+    assert.deepEqual([score(a),score(b),score(c)],[5,1,-1]);
     assert.deepEqual(result.murderedIds,[id(w)]);
   }
   assert.deepEqual([score(v),score(w)],[4,4]);
