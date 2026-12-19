@@ -151,3 +151,23 @@ test('accepted task changes leave scoring unchanged and preserve the final metho
  assert.equal(g.results.murderedId,victim);assert.deepEqual(g.results.murderMethod,method);assert.equal(g.results.players.find(p=>p.id===ids[0]).delta,1);assert.equal(g.results.players.find(p=>p.id===ids[1]).delta,6);assert.equal(g.results.players.find(p=>p.id===victim).delta,4);
  assert.ok(!JSON.stringify(g.history).includes('missionChangeRequest'));const saved=snapshot(g.history);startConfirmedRound(g,g.adminId,{type:'nextRound',round:1,expectedFinalRound:null,asFinal:false},now,n=>n-1);agree(g);assert.deepEqual(g.history,saved);
 });
+
+for(const mode of ['open','close'])for(const [signal,conflict] of [['pretend-sneeze','bless-you'],['thumbs-up','give-thumbs-up']]){
+ test(mode+' keeps '+signal+' separate from '+conflict+' on the deal and both changes',()=>{
+  const g=game(9);
+  const others=CONTENT.murders.filter(t=>t.id!==conflict&&(mode==='open'||t.seated)).slice(0,3);
+  g.usedTaskIds={
+   recognition:CONTENT.recognition.map(t=>t.id).filter(id=>id!==signal),
+   murders:CONTENT.murders.map(t=>t.id).filter(id=>id!==conflict&&!others.some(t=>t.id===id))
+  };
+  startRound(g,now,n=>n-1,3,mode);
+  assert.equal(g.signal.id,signal);
+  const tasks=[g.mission.id];
+  for(let i=0;i<2;i++){agree(g);tasks.push(g.mission.id);assert.equal(g.signal.id,signal);}
+  assert.deepEqual(new Set(tasks),new Set(others.map(t=>t.id)));
+  assert.equal(g.usedTaskIds.murders.includes(conflict),false);
+  startRound(g,now,n=>n-1,2,mode);
+  assert.notEqual(g.signal.id,signal);
+  assert.equal(g.mission.id,conflict);
+ });
+}

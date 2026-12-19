@@ -741,3 +741,47 @@ input::placeholder{color:#777}
   .game-main .lobby-panel .lobby-invite-actions {grid-template-columns:1fr}
   .site-shell .game-main .game-heading h1 {font-size:28px}
 }
+
+/* Keep the next action within reach, especially with longer player lists. */
+.clock-panel .clock-label { display:flex;align-items:center;gap:4px }
+.clock-panel .refresh-game { color:var(--ink);background:transparent }
+.game-main .clock-panel strong { font-variant-numeric:tabular-nums; font-size:clamp(24px,8vw,32px) }
+.game-main .killer-role-card .secret-details { gap:16px }
+.game-main .killer-role-card .secret-details>.murder-task-block { padding:0 }
+.game-main .killer-role-card .secret-details>.recognition-block { margin:0; padding:12px 14px }
+.game-main .killer-role-card .recognition-block .signal-instruction { margin:4px 0 0;color:var(--ink);line-height:1.35;font-size:20px }
+.game-main .killer-role-card .secret-details h3 { font-size:20px; line-height:1.35 }
+.game-main .mission-actions { display:grid;gap:10px }
+.game-main .mission-actions :is(.task-change-button,.killer-reveal-button) { margin:0; font-size:15px; min-height:46px }
+.game-main .role-rules .killer-court-note { margin-block:16px }
+.game-main .role-rules .killer-plan { margin:0 0 12px }
+.game-main .ballot-panel { scroll-margin-top:10px; overflow:visible }
+.ballot-steps { display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0 }
+.ballot-steps .eyebrow { margin-left:auto;text-transform:uppercase }
+.game-main .demo-banner {flex-direction:row;align-items:center;justify-content:space-between;padding:6px 12px}
+.game-main .demo-banner button {min-height:40px}
+.ballot-actions { position:sticky;bottom:0;z-index:3;background:var(--panel);padding:10px 0 }
+.ballot-panel .ballot-actions button { margin:0;gap:6px }
+.ballot-panel .ballot-selection-count { display:none }
+.ballot-panel :is(.ballot,.attacker-option) { scroll-margin-bottom:150px }
+.game-main .ballot-panel .participation-step { margin-top:12px }
+.game-main .my-result { width:100%;text-align:left; color:var(--ink); overflow-wrap:anywhere }
+.my-result .score-summary { display:block;font-size:15px;line-height:1.55;margin-top:6px }
+.my-result .score-link { display:flex;align-items:center;gap:4px;font-size:14px;margin-top:6px;text-decoration:underline;text-underline-offset:3px }
+.game-main .your-result { scroll-margin-top:16px }
+.results-followup .back-top { margin-left:auto }
+.back-top svg { transform:rotate(180deg) }
+.result-expanded .score-breakdown .round-total { font-weight:600; border-top:1px solid var(--border) }
+.modal .dispute-panel { border:0;padding:0;margin:0 }
+
+@media(min-width:350px) {
+  .site-shell .help-button>span { display:inline }
+  .site-shell .help-button { font-size:14px; gap:6px; white-space:nowrap }
+}
+@media(max-width:700px) {
+  .site-shell .hero-copy:has(.recent-games) { display:flex; flex-direction:column }
+  .site-shell .hero-copy:has(.recent-games) .hero-description { order:1; margin:16px 0 0 }
+  .game-main .ballot-actions { bottom:calc(55px + env(safe-area-inset-bottom)); background:white; box-shadow:0 1px white }
+  .game-main .clock-panel>div:first-child { gap:5px }
+  .game-main .role-card .private-heading { flex-wrap:wrap; gap:6px }
+}

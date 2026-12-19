@@ -90,3 +90,12 @@ for(const mode of ['open','close'])test(mode+' excludes group tasks from two-pla
   }
   assert.deepEqual(seen,new Set(eligible.map(t=>t.id)));
 });
+
+test('Round countdown uses hours for long rounds and keeps short timers readable',async()=>{
+ const {timeLeft}=await import('../lib/game/display.ts');
+ assert.equal(timeLeft(9000000,1000),'2:29:59');
+ assert.equal(timeLeft(3600000,0),'1:00:00');
+ assert.equal(timeLeft(3600000,1000),'59:59');
+ assert.equal(timeLeft(300000,0),'05:00');
+ assert.equal(timeLeft(0,1),'00:00');
+});

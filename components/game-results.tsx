@@ -23,15 +23,15 @@ function ReviewNotice({results}:{results:RoundResult}){
   const review=results?.review;if(!review)return null;
   return <div className="review-notice" role="status"><b>{review.status==='discarded'?'Round discarded by group vote':'Round kept'}</b><p>{review.status==='discarded'?'This round has been removed from the scores. Earlier points stay the same.':'This round and its points still count.'}</p><span className="fine">{review.keepVotes} keep · {review.discardVotes} discard · {review.submittedCount} of {review.totalEligible} voted.{review.adminTieBreak?' The Game Master tie-break decided the vote.':review.resolution==='timeout'?' There were not enough votes to discard the round.':''}</span></div>;
 }
-export function DisputePanel({view,now,busy,open,vote}:{view:GameView;now:number;busy:boolean;open:()=>void;vote:(choice:'keep'|'discard')=>void}){
+export function DisputePanel({view,now,busy,open,vote,inDialog=false}:{inDialog?:boolean;view:GameView;now:number;busy:boolean;open:()=>void;vote:(choice:'keep'|'discard')=>void}){
   const d=view.dispute,review=view.results?.review;
   if(!view.results)return null;
   if(review)return <ReviewNotice results={view.results}/>;
   if(!d)return view.results.players.some((p)=>p.id===view.me.id)?<div className="dispute-entry"><span>Think something went wrong?</span><button className="text-button" disabled={busy||view.paused} onClick={open}>Dispute this round <Vote size={15}/></button></div>:null;
   if(d.status!=='open')return null;
   const expired=now>=d.deadline;
-  return <section className="dispute-panel" aria-labelledby="dispute-heading">
-    <div className="dispute-heading"><div><span className="eyebrow">ROUND {d.round} · DISPUTE VOTE</span><h2 id="dispute-heading">Should this round count?</h2></div><span className="dispute-clock" aria-label={`${timeLeft(d.deadline,now)} remaining`}>{timeLeft(d.deadline,now)}</span></div>
+  return <section className="dispute-panel" aria-label={inDialog?"Dispute vote":undefined} aria-labelledby={inDialog?undefined:"dispute-heading"}>
+    <div className="dispute-heading"><div><span className="eyebrow">ROUND {d.round} · DISPUTE VOTE</span>{!inDialog&&<h2 id="dispute-heading">Should this round count?</h2>}</div><span className="dispute-clock" aria-label={`${timeLeft(d.deadline,now)} remaining`}>{timeLeft(d.deadline,now)}</span></div>
     <p>Talk it through, then decide together. Discarding needs <b>{d.majority} of {d.totalEligible}</b> players from this round.</p>
     <p className="fine">{d.tieBreakAdminName?`${d.tieBreakAdminName} gets one extra vote only if this vote ends in a tie. `:''}Without a majority to discard, the round is kept.</p>
     {d.eligible?d.myVote?<div className="dispute-locked" role="status"><CheckCheck size={18}/><span>Your vote: <b>{d.myVote==='keep'?'Keep this round':'Discard this round'}</b>. Waiting for the result.</span></div>:<div className="dispute-actions"><button className="button primary" disabled={busy||expired} onClick={()=>vote('keep')}>Keep this round</button><button className="button secondary" disabled={busy||expired} onClick={()=>vote('discard')}>Discard this round</button></div>:<p className="dispute-locked">Only players from this round can vote. You can join the next round.</p>}
@@ -85,7 +85,9 @@ function ResultRow({player:p,results,me}:{player:RoundResult['players'][number];
     </summary>
     <div className="result-expanded">
       <p className="result-outcome">{resultOutcome(p,results,me)}</p>
-      <ul className="score-breakdown" aria-label={`Points breakdown for ${p.name}`}>{scoreBreakdown(p,results,me).map((line:{text:string;points:number},i:number)=><li key={i}><span>{line.text}.</span><strong>{pointsLabel(line.points)}</strong></li>)}</ul>
+      <ul className="score-breakdown" aria-label={`Points breakdown for ${p.name}`}>{scoreBreakdown(p,results,me).map((line:{text:string;points:number},i:number)=><li key={i}><span>{line.text}.</span><strong>{pointsLabel(line.points)}</strong></li>)}
+        <li className="round-total"><span>Round total</span><strong>{pointsLabel(p.delta)}</strong></li>
+      </ul>
       <div className="result-detail">{resultDetails(p,results,me,false).map((detail:string,i:number)=><span key={i}>{detail}</span>)}</div>
     </div>
   </details>;

@@ -312,3 +312,14 @@ test('A saved version 15 coordinated attempt keeps its original full task score 
   assert.equal(p(g,'p0').coordination.points,2);assert.equal(killerVerdict(p(g,'p0'),r),'Suspected');
   assert.match(roundSummary(r).body,/Court caught Player 1/);
 });
+
+test('An Innocent can correctly accuse Sam and still miss the attempt, without repeating the Court verdict',()=>{
+  const g=game(6,2);openVoting(g);
+  murder(g,'p0','p2');murder(g,'p1',null);
+  accuse(g,'p2',['p0']);accuse(g,'p3',['p0']);
+  const results=finish(g),victim=p(g,'p2');
+  assert.equal(resultOutcome(victim,results),'You correctly accused Sam, but missed the attempt on your life.');
+  assert.equal(resultOutcome(victim,results,'p3'),'Player 2 correctly accused Sam, but missed the attempt on their life.');
+  assert.deepEqual(scoreBreakdown(victim,results),[{text:'Correctly accused Sam',points:3},{text:'Missed a murder attempt',points:-1}]);
+  assert.equal(victim.delta,2);
+});
