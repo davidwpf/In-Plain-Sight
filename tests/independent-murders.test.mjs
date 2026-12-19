@@ -221,6 +221,22 @@ test('An incorrect attacker guess cannot reduce a Killer’s murder points',()=>
   assert.match(roundSummary(r).sections.find(s=>s.title==='Court').text,/tied for the most votes/);
   assert.ok(r.players.slice(0,2).every(player=>killerVerdict(player,r)==='Identified by Court'));
 });
+test('Incorrect attacker guesses explain whether each suspect is an Innocent or a Killer',()=>{
+  const g=game(6,2);openVoting(g);
+  murder(g,'p0','p2');murder(g,'p1','p3');
+  accuse(g,'p2',['p1','p4'],['p1','p4']);
+  accuse(g,'p3',['p1'],['p1']);
+  const r=finish(g),victim=p(g,'p2');
+  assert.deepEqual(scoreBreakdown(victim,r).slice(-2),[
+    {text:'Player 1 did not attempt to murder you. They were a Killer',points:-1},
+    {text:'Player 4 did not attempt to murder you. They were an Innocent',points:-1},
+  ]);
+  assert.deepEqual(scoreBreakdown(victim,r,'p5').slice(-2),[
+    {text:'Player 1 did not attempt to murder Player 2. They were a Killer',points:-1},
+    {text:'Player 4 did not attempt to murder Player 2. They were an Innocent',points:-1},
+  ]);
+  assert.ok(scoreBreakdown(p(g,'p3'),r).some(row=>row.text==='Spotted a murder attempt by Player 1'&&row.points===1));
+});
 test('In a coordinated attack the spotted and unspotted bonuses are independent',()=>{
   const g=game(6,2);applyAction(g,'p0',{type:'revealKillers',round:1},now);
   openVoting(g);murder(g,'p0','p2');murder(g,'p1','p2',['p0']);

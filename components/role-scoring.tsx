@@ -129,13 +129,13 @@ export function CurrentScores({killer,twoPlayer=false,solo=false,limit=3,allMode
     ]}/>
     {twoPlayer
       ?<p>Choosing No killer skips the question about an attempt on you.</p>
-      :<p>Choose from your suspects. Only someone who personally did the task on you counts. If you name someone, you lose no points for leaving out another attacker.</p>}
+      :<p>Choose from your suspects. Only a Killer who personally attempted to murder you counts. If you name someone, you lose no points for leaving out another attacker.</p>}
   </>;
   const spottedRules=rulesVersion>=VICTIM_SPOTTED_SCORING_VERSION;
   if(rulesVersion>=INDEPENDENT_MURDERS_VERSION)return <>
     {(!solo&&!twoPlayer||allModes)&&<>
       <table className="role-score-table killer-score-table task-points">
-        <caption>Completed murder task{allModes?' (multiple Killers)':''}</caption>
+        <caption>Murder and attempted murder{allModes?' (multiple Killers)':''}</caption>
         <thead><tr><th scope="col">Outcome</th><th scope="col">Alone</th><th scope="col">Together</th></tr></thead>
         <tbody>{[
           {label:'No votes against you, and Innocents voted',points:independentTaskPoints.clear},
@@ -155,7 +155,7 @@ export function CurrentScores({killer,twoPlayer=false,solo=false,limit=3,allMode
       {label:'No Innocents voted',points:pointsLabel(groupTaskPoints.noVotes.performer)},
     ]}/>}
     {solo&&!twoPlayer&&spottedRules&&<p>The spotted-attempt score takes priority over Court votes.</p>}
-    {(allModes||twoPlayer)&&<ScoreTable title={allModes?'Completed murder task (2 players)':'Completed murder task'} rows={[
+    {(allModes||twoPlayer)&&<ScoreTable title={allModes?'Murder and attempted murder (2 players)':'Murder and attempted murder'} rows={[
       {label:'The Innocent chose No killer this round',points:pointsLabel(duelTaskPoints.escaped)},
       {label:'Accused you but missed the attempt',points:pointsLabel(duelTaskPoints.caughtUnspotted)},
       {label:'Accused you and spotted the attempt',points:pointsLabel(duelTaskPoints.spotted)},
@@ -165,7 +165,7 @@ export function CurrentScores({killer,twoPlayer=false,solo=false,limit=3,allMode
       {label:spottedRules?'No murder and no Court identification':'No murder and you escape',points:'0'},
       {label:spottedRules?'No murder and identified by Court':'No murder and you get caught',points:'−2'},
       {label:'Miss your murder report',points:'−2'},
-      ...(!solo&&!twoPlayer||allModes?[{label:'Do the task on another Killer',points:'−2 extra'},{label:'Reveal the other Killers',points:'−2 extra'}]:[]),
+      ...(!solo&&!twoPlayer||allModes?[{label:'Attempt to murder another Killer',points:'−2 extra'},{label:'Reveal the other Killers',points:'−2 extra'}]:[]),
     ]}/>
     {(!solo&&!twoPlayer||allModes)&&<>
       <ScoreTable title="Identify the other Killers" rows={[

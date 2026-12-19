@@ -135,6 +135,6 @@ test('discarding a round reverses all scores and removes the named-attacker awar
 });
 test('a spotted Killer’s result describes the task and verdict in both views',()=>{
  const g=game(3);report(g,'p0','p1');vote(g,'p1',['p0'],['p0']);vote(g,'p2',['p0'],[]);
- assert.equal(resultOutcome(person(g,'p0'),g.results),'You completed the task on Ben, who spotted the attempt. You were caught.');
- assert.equal(resultOutcome(person(g,'p0'),g.results,'p2'),'Alice completed the task on Ben, who spotted the attempt. Alice was caught.');checkTotals(g);
+ assert.equal(resultOutcome(person(g,'p0'),g.results),'You attempted to murder Ben, who spotted the attempt. You were caught.');
+ assert.equal(resultOutcome(person(g,'p0'),g.results,'p2'),'Alice attempted to murder Ben, who spotted the attempt. Alice was caught.');checkTotals(g);
 });
