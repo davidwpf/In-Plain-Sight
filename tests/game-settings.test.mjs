@@ -13,22 +13,43 @@ function begin(g,gameType,killerCount=2){
   if(g.round){openVoting(g);finishRound(g,now);}
   startConfirmedRound(g,'0',{type:g.round?'nextRound':'start',gameType,killerCount,round:g.round,expectedFinalRound:null,asFinal:false},now,first);
 }
-for(const [mode,count] of [['open',72],['close',48]])test(mode+' cycles through eligible tasks and signals and preserves questions',()=>{
+const removedMurderIds=['make-heart','tell-joke','nod-agreement','the-shrug','shake-your-head'];
+const removedSignalId='would-you-believe-it';
+for(const [mode,count] of [['open',67],['close',43]])test(mode+' cycles through eligible tasks and signals and preserves questions',()=>{
   const g=game(mode),tasks=new Set(),signals=new Set(),questions=new Set();
   for(let i=0;i<CONTENT.murders.length;i++){
     begin(g);
     assert.equal(publicView(g,'0',now).gameType,mode);
     if(mode==='close'){assert.equal(g.mission.seated,true);assert.equal(g.signal.seated,true);}
     if(i<count)tasks.add(g.mission.id);
-    if(i<32)signals.add(g.signal.id);
+    if(i<31)signals.add(g.signal.id);
+    assert.ok(!removedMurderIds.includes(g.mission.id),g.mission.id);
+    assert.notEqual(g.signal.id,removedSignalId);
     if(i<45)questions.add(g.mostLikely.question.id);
   }
-  for(const id of ['the-warning','the-countdown','absolutely-not','the-clock','say-hello','say-yes','name-colour','name-animal','what-day-is-it','got-the-time','say-it-again','the-compliment','the-shrug','look-behind','shake-your-head'])assert.ok(tasks.has(id),id);
+  for(const id of ['the-warning','the-countdown','absolutely-not','the-clock','say-hello','say-yes','name-colour','name-animal','what-day-is-it','got-the-time','say-it-again','the-compliment','look-behind'])assert.ok(tasks.has(id),id);
   for(const id of ['the-handover','the-photocopier','the-grand-entrance','the-inspection','the-photographer','take-a-seat','up-you-get','fancy-a-drink','the-shortcut']){
     assert.equal(tasks.has(id),mode==='open',id);
   }
   assert.equal(tasks.size,count);assert.deepEqual(tasks,new Set(CONTENT.murders.filter(task=>mode==='open'||task.seated).map(task=>task.id)));
-  assert.equal(signals.size,32);assert.equal(questions.size,45);
+  assert.equal(signals.size,31);assert.deepEqual(signals,new Set(CONTENT.recognition.filter(signal=>mode==='open'||signal.seated).map(signal=>signal.id)));
+  assert.equal(questions.size,45);
+});
+for(const mode of ['open','close'])test(mode+' preserves an already assigned removed task but excludes it from new deals',()=>{
+  let g=game(mode);begin(g,mode);
+  const oldTask={id:'make-heart',title:'Make a heart',kind:'action',difficulty:'easy',instruction:'Make a heart shape with your hands while your chosen person is looking at you.',seated:true};
+  const oldSignal={id:removedSignalId,prompt:'Say “Would you believe it?”',seated:true};
+  g.mission=oldTask;g.signal=oldSignal;g.roundMissionIds=[oldTask.id];
+  g.usedTaskIds.murders=[...removedMurderIds,...CONTENT.murders.filter(task=>mode==='open'||task.seated).map(task=>task.id)];
+  g.usedTaskIds.recognition=[oldSignal.id,...CONTENT.recognition.map(signal=>signal.id)];
+  g=JSON.parse(JSON.stringify(g));
+  const killer=g.active.find(id=>g.roles[id]==='traitor');
+  assert.deepEqual(publicView(g,killer,now).secret.mission,oldTask);
+  assert.deepEqual(publicView(g,killer,now).secret.signal,oldSignal);
+  begin(g,mode);
+  assert.deepEqual(g.history[0].murderTask,oldTask);assert.deepEqual(g.history[0].recognitionSignal,oldSignal);
+  assert.ok(!removedMurderIds.includes(g.mission.id));assert.notEqual(g.signal.id,removedSignalId);
+  if(mode==='close'){assert.equal(g.mission.seated,true);assert.equal(g.signal.seated,true);}
 });
 test('switch settings with the roster check, retaining history and supporting old games',()=>{
   const g=game();delete g.gameType;

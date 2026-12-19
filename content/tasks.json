@@ -86,11 +86,6 @@
       "seated": true
     },
     {
-      "id": "would-you-believe-it",
-      "prompt": "Say “Would you believe it?”",
-      "seated": true
-    },
-    {
       "id": "pretend-coughs",
       "prompt": "Give two small, pretend coughs.",
       "seated": true
@@ -163,14 +158,6 @@
   ],
   "murders": [
     {
-      "id": "make-heart",
-      "title": "Make a heart",
-      "kind": "action",
-      "difficulty": "easy",
-      "instruction": "Make a heart shape with your hands while your chosen person is looking at you.",
-      "seated": true
-    },
-    {
       "id": "hold-object",
       "title": "Hold an object",
       "kind": "prop",
@@ -219,14 +206,6 @@
       "kind": "spoken",
       "difficulty": "easy",
       "instruction": "Get your chosen person to read something aloud.",
-      "seated": true
-    },
-    {
-      "id": "tell-joke",
-      "title": "Tell a joke",
-      "kind": "spoken",
-      "difficulty": "medium",
-      "instruction": "Get your chosen person to tell you a joke.",
       "seated": true
     },
     {
@@ -360,14 +339,6 @@
       "kind": "spoken",
       "difficulty": "easy",
       "instruction": "Get your chosen person to say “please” to you.",
-      "seated": true
-    },
-    {
-      "id": "nod-agreement",
-      "title": "Nod in agreement",
-      "kind": "action",
-      "difficulty": "easy",
-      "instruction": "Get your chosen person to nod in answer to a question.",
       "seated": true
     },
     {
@@ -667,27 +638,11 @@
       "seated": true
     },
     {
-      "id": "the-shrug",
-      "title": "The shrug",
-      "kind": "action",
-      "difficulty": "easy",
-      "instruction": "Shrug your shoulders at your chosen person.",
-      "seated": true
-    },
-    {
       "id": "look-behind",
       "title": "Look behind",
       "kind": "action",
       "difficulty": "easy",
       "instruction": "Get your chosen person to look over their shoulder.",
-      "seated": true
-    },
-    {
-      "id": "shake-your-head",
-      "title": "Shake your head",
-      "kind": "action",
-      "difficulty": "easy",
-      "instruction": "Get your chosen person to shake their head.",
       "seated": true
     },
     {

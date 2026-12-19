@@ -1,6 +1,6 @@
 # Editing recognition signals and murder tasks
 
-Edit `tasks.json` in this folder. The library contains 32 recognition signals and 72 murder tasks, including 48 suitable for Close Quarters. These are site content, separate from admin controls and player settings.
+Edit `tasks.json` in this folder. The library contains 31 recognition signals and 67 murder tasks, including 43 suitable for Close Quarters. These are site content, separate from admin controls and player settings.
 
 Open Season includes every entry. Add `"seated": true` to a signal or task only if players can do it from their seats in Close Quarters. Leave the field out for Open Season only.
 
