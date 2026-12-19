@@ -1,5 +1,5 @@
 import {INDEPENDENT_MURDERS_VERSION,VICTIM_SPOTTED_SCORING_VERSION,SPOTTED_TASK_POINTS,SPOTTED_SOLO_TASK_POINTS,SPOTTED_COORDINATION_BONUS,COORDINATION_BONUS,IDENTIFICATION_POINTS,independentTaskPoints} from '../lib/game/independent-murders.mjs';
-import {TASK_SCORING_VERSION,groupTaskPoints,duelTaskPoints} from '../lib/game/task-scoring.mjs';
+import {TASK_SCORING_VERSION,groupTaskPoints,soloSuspectedPoints,duelTaskPoints} from '../lib/game/task-scoring.mjs';
 import {pointsLabel} from '../lib/game/presentation.mjs';
 import {ROUND_RULES_VERSION,DUEL_SCORING_RULES_VERSION} from '../lib/game/engine.mjs';
 import {ChevronDown} from 'lucide-react';
@@ -149,7 +149,7 @@ export function CurrentScores({killer,twoPlayer=false,solo=false,limit=3,allMode
     </>}
     {(allModes||solo&&!twoPlayer)&&<ScoreTable title="Only Killer in a group game" rows={[
       {label:'No votes against you, and Innocents voted',points:pointsLabel(groupTaskPoints.clear.performer)},
-      {label:spottedRules?'Suspected by Court, attempt unnoticed':'Suspected, but got away',points:pointsLabel(groupTaskPoints.suspected.performer)},
+      {label:spottedRules?'Suspected by Court, attempt unnoticed':'Suspected, but got away',points:pointsLabel(soloSuspectedPoints(rulesVersion))},
       {label:spottedRules?'Identified by Court, attempt unnoticed':'Caught',points:pointsLabel(groupTaskPoints.caught.performer)},
       ...(spottedRules?[{label:'Attempt spotted by victim',points:pointsLabel(SPOTTED_SOLO_TASK_POINTS)}]:[]),
       {label:'No Innocents voted',points:pointsLabel(groupTaskPoints.noVotes.performer)},

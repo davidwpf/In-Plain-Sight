@@ -13,7 +13,7 @@ function begin(g,gameType,killerCount=2){
   if(g.round){openVoting(g);finishRound(g,now);}
   startConfirmedRound(g,'0',{type:g.round?'nextRound':'start',gameType,killerCount,round:g.round,expectedFinalRound:null,asFinal:false},now,first);
 }
-for(const [mode,count] of [['open',57],['close',37]])test(mode+' cycles through eligible tasks and signals and preserves questions',()=>{
+for(const [mode,count] of [['open',72],['close',48]])test(mode+' cycles through eligible tasks and signals and preserves questions',()=>{
   const g=game(mode),tasks=new Set(),signals=new Set(),questions=new Set();
   for(let i=0;i<CONTENT.murders.length;i++){
     begin(g);
@@ -23,11 +23,12 @@ for(const [mode,count] of [['open',57],['close',37]])test(mode+' cycles through 
     if(i<32)signals.add(g.signal.id);
     if(i<45)questions.add(g.mostLikely.question.id);
   }
-  for(const id of ['the-warning','the-countdown','absolutely-not','the-clock'])assert.ok(tasks.has(id),id);
-  for(const id of ['the-handover','the-photocopier','the-grand-entrance','the-inspection','the-photographer']){
+  for(const id of ['the-warning','the-countdown','absolutely-not','the-clock','say-hello','say-yes','name-colour','name-animal','what-day-is-it','got-the-time','say-it-again','the-compliment','the-shrug','look-behind','shake-your-head'])assert.ok(tasks.has(id),id);
+  for(const id of ['the-handover','the-photocopier','the-grand-entrance','the-inspection','the-photographer','take-a-seat','up-you-get','fancy-a-drink','the-shortcut']){
     assert.equal(tasks.has(id),mode==='open',id);
   }
-  assert.equal(tasks.size,count);assert.equal(signals.size,32);assert.equal(questions.size,45);
+  assert.equal(tasks.size,count);assert.deepEqual(tasks,new Set(CONTENT.murders.filter(task=>mode==='open'||task.seated).map(task=>task.id)));
+  assert.equal(signals.size,32);assert.equal(questions.size,45);
 });
 test('switch settings with the roster check, retaining history and supporting old games',()=>{
   const g=game();delete g.gameType;

@@ -1,6 +1,6 @@
 # Editing recognition signals and murder tasks
 
-Edit `tasks.json` in this folder. The library contains 32 recognition signals and 57 murder tasks, including 37 suitable for Close Quarters. These are site content, separate from admin controls and player settings.
+Edit `tasks.json` in this folder. The library contains 32 recognition signals and 72 murder tasks, including 48 suitable for Close Quarters. These are site content, separate from admin controls and player settings.
 
 Open Season includes every entry. Add `"seated": true` to a signal or task only if players can do it from their seats in Close Quarters. Leave the field out for Open Season only.
 
@@ -31,7 +31,7 @@ Only `id` and `prompt` are required. Older question-and-answer entries can still
 }
 ```
 
-All killers receive the same task. At least one must complete it. The app compares their victim reports at Court; it does not observe the real-world action.
+All killers receive the same task. Each can complete it on their own chosen person, and Killers who complete it on the same Innocent earn a coordination bonus. The app uses their reports at Court to score the round.
 
 - `title`: the short name shown on the killer screen and beside a confirmed victim in results.
 - `instruction`: what the killer must do and what completes the task.

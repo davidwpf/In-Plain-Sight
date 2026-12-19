@@ -10,7 +10,7 @@ function game(count=9,killers=3){
   const g=makeGame('ABC234','Independent murders',{id:'p0',name:'Sam'},now);
   for(let i=1;i<count;i++)addPlayer(g,{id:'p'+i,name:'Player '+i});
   startRound(g,now,n=>n-1,count===2?undefined:killers);
-  assert.equal(g.roundRulesVersion,VICTIM_SPOTTED_SCORING_VERSION);
+  assert.equal(g.roundRulesVersion,ROUND_RULES_VERSION);
   return g;
 }
 const send=(g,id,action)=>applyAction(g,id,{type:'ballot',round:g.round,...action},now);
@@ -96,6 +96,40 @@ for(const court of ['clear','suspected','caught','no votes'])for(const together 
     const expected={'clear':4,'suspected':3,'caught':2,'no votes':2}[court]+(together?2:0);
     assert.equal(p(g,'p0').delta,expected);
     assert.equal(p(g,'p0').coordination?.points,together?2:undefined);
+  });
+}
+
+for(const count of [5,9])for(const version of [VICTIM_SPOTTED_SCORING_VERSION,ROUND_RULES_VERSION]){
+  const scenarios=[
+    ['clear',6, 'p1', []],
+    ['suspected',version===VICTIM_SPOTTED_SCORING_VERSION?3:4,'p1',[]],
+    ['identified',2,'p1',[]],
+    ['spotted',1,'p1',['p0']],
+    ['no votes',3,'p1',[]],
+    ['no murder, suspected',0,null,[]],
+    ['no murder, identified',-2,null,[]],
+  ];
+  for(const [outcome,points,target,attackers] of scenarios)test(`Solo Killer, ${count} players, rules ${version}: ${outcome}`,()=>{
+    let g=game(count,1);
+    g.roundRulesVersion=version;
+    openVoting(g);
+    murder(g,'p0',target);
+    if(outcome==='clear')accuse(g,'p2',['p4']);
+    if(outcome.includes('suspected')||outcome==='spotted'){
+      accuse(g,'p1',['p0'],attackers);
+      accuse(g,'p2',['p4']);accuse(g,'p3',['p4']);
+      assert.equal(g.ballots.p1.targetId,'p0');
+    }
+    if(outcome.includes('identified')){
+      accuse(g,'p2',['p0']);accuse(g,'p3',['p0']);
+    }
+    g=JSON.parse(JSON.stringify(g));
+    const r=finish(g),killer=p(g,'p0');
+    assert.equal(killer.delta,points);
+    assert.equal(killer.suspected,outcome.includes('suspected')||outcome==='spotted');
+    assert.equal(killer.caught,outcome.includes('identified'));
+    assert.equal(r.rulesVersion,version);
+    assert.equal(scoreBreakdown(killer,r)[0].points,points);
   });
 }
 

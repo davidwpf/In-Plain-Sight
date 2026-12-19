@@ -601,6 +601,122 @@
       "difficulty": "easy",
       "instruction": "Tap your wrist as though checking the time while your chosen person is watching.",
       "seated": true
+    },
+    {
+      "id": "say-hello",
+      "title": "Say hello",
+      "kind": "spoken",
+      "difficulty": "easy",
+      "instruction": "Get your chosen person to say “hello” to you.",
+      "seated": true
+    },
+    {
+      "id": "say-yes",
+      "title": "Say yes",
+      "kind": "spoken",
+      "difficulty": "easy",
+      "instruction": "Get your chosen person to answer a question with “yes”.",
+      "seated": true
+    },
+    {
+      "id": "name-colour",
+      "title": "Name a colour",
+      "kind": "spoken",
+      "difficulty": "easy",
+      "instruction": "Get your chosen person to say the name of a colour.",
+      "seated": true
+    },
+    {
+      "id": "name-animal",
+      "title": "Name an animal",
+      "kind": "spoken",
+      "difficulty": "easy",
+      "instruction": "Get your chosen person to name an animal.",
+      "seated": true
+    },
+    {
+      "id": "what-day-is-it",
+      "title": "What day is it?",
+      "kind": "spoken",
+      "difficulty": "easy",
+      "instruction": "Get your chosen person to tell you the day of the week.",
+      "seated": true
+    },
+    {
+      "id": "got-the-time",
+      "title": "Got the time?",
+      "kind": "spoken",
+      "difficulty": "easy",
+      "instruction": "Ask your chosen person for the time and get an answer.",
+      "seated": true
+    },
+    {
+      "id": "say-it-again",
+      "title": "Say it again",
+      "kind": "spoken",
+      "difficulty": "easy",
+      "instruction": "Get your chosen person to repeat a word.",
+      "seated": true
+    },
+    {
+      "id": "the-compliment",
+      "title": "The compliment",
+      "kind": "spoken",
+      "difficulty": "easy",
+      "instruction": "Give your chosen person a compliment.",
+      "seated": true
+    },
+    {
+      "id": "the-shrug",
+      "title": "The shrug",
+      "kind": "action",
+      "difficulty": "easy",
+      "instruction": "Shrug your shoulders at your chosen person.",
+      "seated": true
+    },
+    {
+      "id": "look-behind",
+      "title": "Look behind",
+      "kind": "action",
+      "difficulty": "easy",
+      "instruction": "Get your chosen person to look over their shoulder.",
+      "seated": true
+    },
+    {
+      "id": "shake-your-head",
+      "title": "Shake your head",
+      "kind": "action",
+      "difficulty": "easy",
+      "instruction": "Get your chosen person to shake their head.",
+      "seated": true
+    },
+    {
+      "id": "take-a-seat",
+      "title": "Take a seat",
+      "kind": "action",
+      "difficulty": "easy",
+      "instruction": "Offer your chosen person a seat and get them to sit down."
+    },
+    {
+      "id": "up-you-get",
+      "title": "Up you get",
+      "kind": "action",
+      "difficulty": "easy",
+      "instruction": "Get your chosen person to stand up."
+    },
+    {
+      "id": "fancy-a-drink",
+      "title": "Fancy a drink?",
+      "kind": "prop",
+      "difficulty": "easy",
+      "instruction": "Offer your chosen person a drink and have them accept it."
+    },
+    {
+      "id": "the-shortcut",
+      "title": "The shortcut",
+      "kind": "action",
+      "difficulty": "easy",
+      "instruction": "Get your chosen person to show you where something is."
     }
   ]
 }

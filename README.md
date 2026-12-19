@@ -108,12 +108,12 @@ One accusation earns +3 if correct or −1 if wrong. With several accusations, o
 
 The attacker question adds 1 per correctly selected performer and deducts 1 per wrong selection. Only accused people are eligible. A matching report without personal completion does not qualify. Choosing nobody earns 0 if correct and −1 if any task was completed on the voter, even if the overall murder failed. The attempts spotted award counts correct names independently of deductions.
 
-### Killers in groups of three or more (rules version 16)
+### Killers in groups of three or more (rules version 17)
 
 | Court outcome | Independent task | Coordinated task | Sole Killer |
 | --- | ---: | ---: | ---: |
 | No votes against you, Innocents voted | +4 | +6 | +6 |
-| Suspected below the highest vote total | +3 | +5 | +3 |
+| Suspected below the highest vote total | +3 | +5 | +4 |
 | Identified by Court, attempt unnoticed | +2 | +4 | +2 |
 | Attempt spotted by the victim | 0 | +1 | +1 |
 | No Innocents voted | +2 | +4 | +3 |
@@ -122,7 +122,7 @@ At least two Killers must personally complete the task on the same Innocent to e
 
 With multiple Killers, a private Court question offers up to one guess per other Killer. Each correct guess earns +1 and each wrong guess costs −1. Skipping earns 0. Buying the teammate reveal costs 2 points and removes the guess question. Guesses never count towards Innocent vote totals.
 
-Two-player task rewards are described above. Version 15 records every valid target, separates spotted and unspotted performers, and retains the shared task and signal in the round history. Completed and underway rounds retain their saved rules.
+Two-player task rewards are described above. Version 15 records every valid target, separates spotted and unspotted performers, and retains the shared task and signal in the round history. Version 17 increases the sole Killer's suspected score from +3 to +4 when the attempt goes unnoticed. Completed and underway rounds retain their saved rules.
 
 ### Next-round attendance
 
@@ -130,7 +130,7 @@ After results, **Start next round** opens attendance for everyone. Players can c
 
 ## Editable phrases and tasks
 
-The complete library is in **[content/tasks.json](content/tasks.json)**. **[content/README.md](content/README.md)** explains how to add and edit entries. Editing the library is separate from gameplay; the Game Master does not choose or edit tasks. The library contains 32 recognition signals and 41 distinct murder tasks. Each list is drawn without repeats within a Game until all its entries have been used, then a new random cycle starts. The next cycle avoids repeating the immediately previous entry when alternatives exist. Recognition signals are only drawn for rounds with multiple killers. Draw history survives signing in again and server restarts. The engine validates required fields and duplicate identifiers. Repeated suggestions were consolidated into one entry per distinct task, so duplicates do not bias the draw. Already assigned tasks and past result snapshots are kept; new deals and approved replacements use the updated library.
+The complete library is in **[content/tasks.json](content/tasks.json)**. **[content/README.md](content/README.md)** explains how to add and edit entries. Editing the library is separate from gameplay; the Game Master does not choose or edit tasks. The library contains 32 recognition signals and 72 distinct murder tasks, including 48 suitable for Close Quarters. Each list is drawn without repeats within a Game until all its entries have been used, then a new random cycle starts. The next cycle avoids repeating the immediately previous entry when alternatives exist. Recognition signals are only drawn for rounds with multiple killers. Draw history survives signing in again and server restarts. The engine validates required fields and duplicate identifiers. Repeated suggestions were consolidated into one entry per distinct task, so duplicates do not bias the draw. Already assigned tasks and past result snapshots are kept; new deals and approved replacements use the updated library.
 
 The site includes a demo with sample players and controls to move through the stages. Demo progression controls do not exist in the live Game API.
 
