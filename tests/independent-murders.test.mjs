@@ -78,6 +78,7 @@ for(const spot of [false,true]){
     assert.equal(roundSummary(r).sections.find(section=>section.kind==='coordinated').daggers,3);
     assert.match(roundSummary(r).sections.find(section=>section.kind==='coordinated').text,spot?/Player 3 spotted attempts by Sam, Player 1 and Player 2/:/all murdered/);
     assert.deepEqual(r.players.slice(0,3).map(x=>x.delta),spot?[1,1,1]:[6,6,6]);
+    assert.ok(scoreBreakdown(p(g,'p0'),r,'p3').some(row=>row.text===(spot?'Coordinated attempt with Player 1 and Player 2':'Coordinated with Player 1 and Player 2')));
     assert.deepEqual(r.murderedIds,spot?[]:['p3']);
     assert.deepEqual(playerOutcomeBadges(p(g,'p3'),r),spot?['attempted']:['murdered']);
     if(spot)assert.equal(p(g,'p3').delta,8);
@@ -281,6 +282,8 @@ test('In a coordinated attack the spotted and unspotted bonuses are independent'
   assert.deepEqual(r.players.slice(0,2).map(player=>player.delta),[-1,5]);
   assert.deepEqual(p(g,'p0').coordination,{partnerIds:['p1'],points:1});
   assert.deepEqual(p(g,'p1').coordination,{partnerIds:['p0'],points:2});
+  assert.ok(scoreBreakdown(p(g,'p0'),r).some(row=>row.text==='Coordinated attempt with Player 1'&&row.points===1));
+  assert.ok(scoreBreakdown(p(g,'p1'),r).some(row=>row.text==='Coordinated with Sam'&&row.points===2));
   assert.equal(p(g,'p0').identification,undefined);
   assert.equal(p(g,'p0').killerRevealCost,2);
   assert.equal(p(g,'p0').caught,false);
