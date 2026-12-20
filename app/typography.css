@@ -140,3 +140,22 @@ button,input,select,textarea{font-family:var(--sans)}
 .site-shell .killer-guesses .attacker-option { padding:9px; gap:8px; min-height:44px; overflow-wrap:anywhere }
 .site-shell .killer-guesses .no-guess { grid-column:1/-1 }
 @media(max-width:360px){.site-shell .killer-guesses .attacker-options { grid-template-columns:1fr }}
+
+/* Keep the discussion public and the task-change timer on the private card. */
+.site-shell .game-main .sealed-ballot .court-question {
+  font-size:1.125rem;line-height:1.4;letter-spacing:-.015em;font-weight:500;
+  color:var(--ink);border-left:2px solid;padding:3px 0 3px 14px;margin:4px 0;text-wrap:pretty
+}
+.site-shell .game-main .sealed-ballot .court-instruction { font-size:var(--text-small);color:var(--muted) }
+.site-shell .killer-role-card .secret-details .killer-plan { margin:0 }
+.site-shell .killer-role-card .secret-details .killer-plan p { line-height:1.5 }
+.site-shell .killer-role-card .killer-plan .team-bonus {
+  display:flex;flex-wrap:wrap;gap:2px 18px;font-size:var(--text-small);margin:8px 0 0
+}
+.site-shell .task-change-progress { display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;color:var(--ink) }
+.site-shell .task-change-progress strong { font-variant-numeric:tabular-nums;font-size:1.25rem;line-height:1.35 }
+.site-shell .task-change-dialog .task-change-progress { padding:12px 14px;background:#f5f5f5;margin:0 0 14px }
+.site-shell .task-change-pending { margin:0 }
+.site-shell .task-change-pending>div { flex:1;min-width:0 }
+.site-shell .task-change-pending .task-change-progress { margin:6px 0 0;font-weight:450 }
+.site-shell .mission-actions .task-change-limit { margin:0;color:var(--muted);font-size:var(--text-small) }

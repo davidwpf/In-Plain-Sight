@@ -5,8 +5,9 @@ export function KillerPlan({killerCount,independent,spottedRules}:{killerCount:n
 
   return <div className="killer-plan">
     {independent?<section>
-      <h4>Choose one person.</h4>
-      <p>Act alone or work together. If two or more Killers complete the task on the same Innocent, each earns a bonus of <b>+{COORDINATION_BONUS} points{spottedRules?` if unnoticed or +${SPOTTED_COORDINATION_BONUS} if spotted`:null}</b>.</p>
+      <h4>Work together</h4>
+      <p>Act alone or team up. When two or more Killers do the task on the same Innocent, each earns a bonus.</p>
+      <p className="team-bonus"><b>+{COORDINATION_BONUS} {spottedRules?'if unnoticed':'points each'}</b>{spottedRules&&<b>+{SPOTTED_COORDINATION_BONUS} if spotted</b>}</p>
     </section>:<section>
       <h4>Working together</h4>
       <p>Choose one victim together. Any or all of you can do the task to earn more points.</p>

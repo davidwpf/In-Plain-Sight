@@ -15,6 +15,8 @@ const groups=[];
 try{
  const large=await create(10,'Shared-task integration');groups.push(large);const a=large[0];let team=killers(large),original=structuredClone(team[0].view.secret.mission),scores=a.view.players.map(p=>p.score);
  const simultaneous=await Promise.all(team.slice(0,2).map(p=>request(p,ask(p))));assert.deepEqual(simultaneous.map(r=>r.status).sort(),[200,400]);await Promise.all(large.map(read));
+ assert.equal(new Set(team.map(p=>p.view.secret.missionChange.deadline)).size,1);
+ assert.ok(team[0].view.secret.missionChange.deadline>Date.now());
  const proposer=team.find(p=>p.view.secret.missionChange.requestedByMe),others=team.filter(p=>p!==proposer),oldAnswer=answer(others[0],true);
  for(const p of large.filter(p=>!team.includes(p)))assert.equal(p.view.secret.missionChange,undefined);
  await act(large.find(p=>!team.includes(p)),ask(proposer),400);await act(a,{type:'pause'});await act(others[0],answer(others[0],true),400);await act(a,{type:'resume'});
@@ -29,7 +31,10 @@ try{
  await act(pending[1],answer(pending[1],true));await Promise.all(team.map(read));const second=team[0].view.secret.mission.id;assert.notEqual(second,original.id);assert.ok(team.every(p=>p.view.secret.missionChangesRemaining===1));
  await act(team[0],ask(team[0]));await Promise.all(team.map(read));const acceptors=team.filter(p=>p.view.secret.missionChange.canRespond);const together=await Promise.all(acceptors.map(p=>request(p,answer(p,true))));assert.ok(together.every(r=>r.status===200));await Promise.all(team.map(read));const final=structuredClone(team[0].view.secret.mission);
  assert.equal(new Set([original.id,second,final.id]).size,3);assert.ok(team.every(p=>p.view.secret.mission.id===final.id&&p.view.secret.missionChangesRemaining===0));await act(team[0],ask(team[0]),400);assert.deepEqual(team[0].view.players.map(p=>p.score),scores);
- await act(a,{type:'roundtable'});await Promise.all(large.map(read));const victim=large.find(p=>p.view.secret.role==='faithful');
+ await act(a,{type:'roundtable'});await Promise.all(large.map(read));
+ assert.ok(a.view.courtPrompt?.endsWith('?'));
+ assert.ok(large.every(p=>p.view.courtPrompt===a.view.courtPrompt));
+ const victim=large.find(p=>p.view.secret.role==='faithful');
  for(const p of large)await act(p,{type:'ballot',target:team.includes(p)?victim.view.me.id:team[0].view.me.id,...(team.includes(p)?{performed:true}:{suspectedAttempt:p===victim})});await read(a);assert.equal(a.view.phase,'results');assert.deepEqual(a.view.results.murderMethod,final);const history=structuredClone(a.view.history);
  await act(a,{type:'nextRound',...await confirmRoster(a),round:2,expectedFinalRound:null,asFinal:false});await Promise.all(large.map(read));assert.deepEqual(a.view.history,history);assert.ok(killers(large).every(p=>p.view.secret.missionChangesRemaining===2&&p.view.secret.missionChange===null));
  const small=await create(6,'Court and approval race');groups.push(small);const admin=small[0],pair=killers(small);

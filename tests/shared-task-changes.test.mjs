@@ -17,7 +17,7 @@ function next(g,count=team(g).length){openVoting(g);finishRound(g,now);startConf
 for(const count of [6,10,30])test(`${count} players: all Killers must accept before the shared task changes`,()=>{
  const g=game(count),ids=team(g),old=snapshot(g.mission),fixed=snapshot({roles:g.roles,players:g.players,deadline:g.deadline,signal:g.signal,history:g.history});
  ask(g);assert.deepEqual(g.mission,old);assert.equal(g.missionChanges,0);
- assert.deepEqual(publicView(g,ids[0],now).secret.missionChange,{id:'1:1',status:'open',total:ids.length,acceptedCount:1,requestedByMe:true,myDecision:true,canRespond:false});
+ assert.deepEqual(publicView(g,ids[0],now).secret.missionChange,{id:'1:1',status:'open',deadline:now+90_000,total:ids.length,acceptedCount:1,requestedByMe:true,myDecision:true,canRespond:false});
  for(const [index,id] of ids.slice(1).entries()){
   answer(g,id);if(index<ids.length-2){assert.equal(g.missionChangeRequest.status,'open');assert.deepEqual(g.mission,old);assert.equal(g.missionChanges,0);}
  }
@@ -126,7 +126,7 @@ test('an approval at the round deadline cannot change the task after Court opens
  const g=game(),id=team(g)[1],old=snapshot(g.mission);ask(g);const action=replyAction(g,true);
  assert.throws(()=>applyAction(g,id,action,g.deadline),/before Court/);assert.equal(g.phase,'voting');assert.equal(g.missionChangeRequest,null);assert.deepEqual(g.mission,old);assert.equal(g.missionChanges,0);
 });
-test('an unanswered request is not a scheduled deadline or a reason to advance the round',()=>{
+test('an unanswered request leaves the round unchanged after 60 seconds',()=>{
  const g=game();ask(g);const before=snapshot(g);tick(g,now+60_000);assert.deepEqual(g,before);
 });
 test('ending a game closes a pending request without scoring or replacing the task',()=>{
@@ -171,3 +171,58 @@ for(const mode of ['open','close'])for(const [signal,conflict] of [['pretend-sne
   assert.equal(g.mission.id,conflict);
  });
 }
+
+for(const size of [6,9])test(`A ${size}-player change expires once, even after partial acceptance and reconnect`,()=>{
+ let g=game(size);
+ const ids=team(g),old=snapshot(g.mission),end=g.deadline;
+ ask(g);
+ if(ids.length===3)applyAction(g,ids[1],replyAction(g,true),now+65_000);
+ g=snapshot(g);
+ tick(g,now+89_999);
+ const response=replyAction(g,true);
+ assert.equal(g.missionChangeRequest.status,'open');
+ assert.equal(publicView(g,ids.at(-1),now+89_999).secret.missionChange.deadline,now+90_000);
+ assert.throws(()=>applyAction(g,ids.at(-1),response,now+90_000),/no longer open/);
+ assert.equal(g.phase,'playing');assert.equal(g.deadline,end);
+ assert.deepEqual(g.mission,old);assert.equal(g.missionChanges,0);
+ for(const id of ids){
+   const secret=publicView(g,id,now+90_000).secret;
+   assert.equal(secret.missionChange.status,'expired');assert.equal(secret.missionChange.canRespond,false);
+   assert.equal(secret.missionChangesRemaining,0);
+   assert.throws(()=>applyAction(g,id,askAction(g),now+90_001),/No more requests/);
+ }
+ assert.equal(publicView(g,innocent(g),now+90_000).secret.missionChange,undefined);
+ next(g);agree(g);assert.equal(g.missionChanges,1);
+});
+
+test('A request pauses with the game and can succeed one millisecond before the adjusted deadline',()=>{
+ const g=game();ask(g);
+ applyAction(g,g.adminId,{type:'pause'},now+50_000);
+ tick(g,now+200_000);
+ assert.equal(g.missionChangeRequest.status,'open');
+ applyAction(g,g.adminId,{type:'resume'},now+200_000);
+ assert.equal(g.missionChangeRequest.deadline,now+240_000);
+ applyAction(g,team(g)[1],replyAction(g,true),now+239_999);
+ tick(g,now+240_000);
+ assert.equal(g.missionChangeRequest.status,'accepted');assert.equal(g.missionChanges,1);
+});
+test('A second request has its own window, and timing out keeps the first replacement',()=>{
+ const g=game();agree(g);const replacement=snapshot(g.mission);
+ applyAction(g,team(g)[1],askAction(g),now+42_000);
+ tick(g,now+131_999);assert.equal(g.missionChangeRequest.status,'open');
+ tick(g,now+132_000);assert.equal(g.missionChangeRequest.status,'expired');
+ assert.equal(g.missionChanges,1);assert.deepEqual(g.mission,replacement);
+});
+test('The request clock never shows more time than remains before Court',()=>{
+ const g=game(),end=g.deadline;
+ applyAction(g,team(g)[1],askAction(g),end-25_000);
+ assert.equal(g.missionChangeRequest.deadline,end);
+ tick(g,end);assert.equal(g.phase,'voting');assert.equal(g.missionChangeRequest,null);
+});
+test('A legacy request gets one window on upgrade, including while paused',()=>{
+ const g=game();ask(g);delete g.missionChangeRequest.deadline;
+ g.pausedAt=now+1000;
+ tick(g,now+500_000);applyAction(g,g.adminId,{type:'resume'},now+600_000);
+ tick(g,now+660_000);assert.equal(g.missionChangeRequest.deadline,now+690_000);
+ tick(g,now+690_000);assert.equal(g.missionChangeRequest.status,'expired');
+});

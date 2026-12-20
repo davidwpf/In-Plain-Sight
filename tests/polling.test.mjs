@@ -121,3 +121,13 @@ test('an online event can recover immediately during backoff without leaving ext
   assert.deepEqual(f.calls,[6_000,6_000]);assert.equal(f.time.pending(),1);
   await f.time.advance(6_000);assert.deepEqual(f.calls,[6_000,6_000,12_000]);f.poller.stop();
 });
+
+test('Only Killers with a pending request refresh at the earlier change deadline',()=>{
+ const state={phase:'playing',paused:false,deadline:120_000,secret:{role:'traitor',missionChange:{status:'open',deadline:90_000}}};
+ assert.equal(pollDelay(state,0,89_000),1100);
+ assert.equal(pollDelay({...state,deadline:89_500},0,89_000),600);
+ assert.equal(pollDelay({...state,paused:true},0,89_000),30_000);
+ assert.equal(pollDelay({...state,secret:{role:'faithful'}},0,89_000),30_000);
+ state.secret.missionChange.status='expired';
+ assert.equal(pollDelay(state,0,89_000),30_000);
+});

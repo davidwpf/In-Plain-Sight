@@ -28,6 +28,11 @@ test('a handover withdraws Game Master controls and protects the new Game Master
 
 test('a replacement task invalidates the old request confirmation',()=>{
   assert.equal(dialogAfterUpdate('changeMission',player,player,false),'changeMission');
+  for(const status of ['expired','rejected']){
+    const locked={...player,secret:{...player.secret,missionChange:{status}}};
+    assert.equal(dialogAfterUpdate('changeMission',player,locked,false),null);
+    assert.equal(dialogAfterUpdate('missionChange',player,locked,false),'missionChange');
+  }
   assert.equal(dialogAfterUpdate('changeMission',player,{...player,secret:{mission:{id:'two'}}},false),null);
 });
 
