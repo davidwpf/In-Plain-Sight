@@ -1,3 +1,4 @@
+import {testGameName} from './fixture-name.mjs';
 import {confirmRoster} from './attendance-flow-helper.mjs';
 import assert from 'node:assert/strict';
 const origin=process.env.GAME_TEST_ORIGIN||'http://127.0.0.1:5173';
@@ -9,7 +10,7 @@ async function request(player,body){
 async function action(player,body,status=200){const r=await request(player,body);assert.equal(r.status,status,JSON.stringify(r.data));if(status===200)player.view=r.data;return r.data;}
 async function read(player){const r=await request(player);assert.equal(r.status,200);player.view=r.data;return r.data;}
 async function create(count,name){
-  const r=await request(null,{type:'create',name:'Alex',gameName:name,adminPasscode:'123456'});assert.equal(r.status,201);const a=r.data,players=[a];
+  const r=await request(null,{type:'create',name:'Alex',gameName:testGameName(name),adminPasscode:'123456'});assert.equal(r.status,201);const a=r.data,players=[a];
   for(const name of ['Ben','Charlie','Isla','Jamie','Grace'].slice(0,count-1)){const r=await request(a,{type:'join',name,invite:a.view.inviteKey});assert.equal(r.status,200);players.push(r.data);}
   return players;
 }

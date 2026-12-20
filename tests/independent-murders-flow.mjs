@@ -1,3 +1,4 @@
+import {testGameName} from './fixture-name.mjs';
 import assert from 'node:assert/strict';
 const origin=process.env.GAME_TEST_ORIGIN||'http://127.0.0.1:5173';
 if(!['localhost','127.0.0.1','[::1]'].includes(new URL(origin).hostname))throw new Error('This test only runs against a local preview.');
@@ -21,7 +22,7 @@ async function read(actor){
   return response.json();
 }
 const id=actor=>actor.view.me.id;
-const host=await act({type:'create',name:'Master',gameName:'Independent murder API',passcode:'4928'});
+const host=await act({type:'create',name:'Master',gameName:testGameName('Independent murder API'),passcode:'4928'});
 try{
   const actors=[host];
   for(let i=1;i<9;i++)actors.push(await act({type:'join',code:host.view.code,invite:host.view.inviteKey,name:'Guest '+i,passcode:'4928'}));

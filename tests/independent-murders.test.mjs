@@ -142,9 +142,9 @@ test('No murder and mistaken attacks cannot earn coordination points; guesses re
   const r=finish(g);
   assert.deepEqual(r.murderedIds,[]);assert.deepEqual(r.murdererIds,[]);
   assert.deepEqual(r.attempts[0].performerIds,['p0','p2']);
-  assert.deepEqual(r.players.slice(0,3).map(x=>x.delta),[-2,1,-2]);
+  assert.deepEqual(r.players.slice(0,3).map(x=>x.delta),[-2,0,-2]);
   assert.deepEqual(playerOutcomeBadges(p(g,'p1'),r),['mistaken']);
-  assert.equal(p(g,'p1').penalties.traitorTarget,0);
+  assert.equal(p(g,'p1').penalties.traitorTarget,-1);
   assert.equal(p(g,'p0').penalties.mistakenAttack,-2);
   assert.ok(r.players.every(x=>!x.coordination));
   assert.match(roundSummary(r).sections[0].text,/fellow Killer/);
@@ -327,4 +327,20 @@ test('An Innocent can correctly accuse Sam and still miss the attempt, without r
   assert.equal(resultOutcome(victim,results,'p3'),'Player 2 correctly accused Sam, but missed the attempt on their life.');
   assert.deepEqual(scoreBreakdown(victim,results),[{text:'Correctly accused Sam',points:3},{text:'Missed a murder attempt',points:-1}]);
   assert.equal(victim.delta,2);
+});
+
+test('Mutual mistaken attacks cost each Killer two points for attacking and one for being targeted',()=>{
+  const g=game(6,2);openVoting(g);
+  murder(g,'p0','p1',[]);murder(g,'p1','p0',[]);
+  const r=finish(g);
+  for(const player of r.players.slice(0,2)){
+    assert.equal(player.delta,-3);
+    assert.deepEqual(player.penalties,{mistakenAttack:-2,traitorTarget:-1});
+  }
+});
+
+test('Rounds already in progress keep the original mistaken attack scoring',()=>{
+  const g=game(6,2);g.roundRulesVersion=17;openVoting(g);
+  murder(g,'p0','p1',[]);murder(g,'p1',null,[]);
+  assert.deepEqual(finish(g).players.slice(0,2).map(player=>player.delta),[-2,0]);
 });

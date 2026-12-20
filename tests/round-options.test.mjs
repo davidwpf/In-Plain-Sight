@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {makeGame,addPlayer,startRound,openVoting,applyAction,publicView,validateRoundMinutes,ROUND_MS,CONTENT,tick} from '../lib/game/engine.mjs';
 const nextRound=(g,at,rng)=>startConfirmedRound(g,g.adminId,{type:'nextRound',round:g.round,expectedFinalRound:g.finalRound??null,asFinal:false},at,rng);
 const now=1000000;
-function fixture(minutes=60){
+function fixture(minutes){
   const g=makeGame('ABC234','Options',{id:'p0',name:'Admin'},now,minutes);
   for(let i=1;i<6;i++)addPlayer(g,{id:`p${i}`,name:`Player ${i}`});
   startRound(g,now,n=>n-1);return g;
@@ -16,9 +16,9 @@ for(const minutes of [15,30,45,60,75,90,105,120,150,1440,10080,30000])test(`roun
   const next=now+minutes*60000+5000;nextRound(g,next,()=>0);assert.equal(g.deadline,next+minutes*60000);assert.equal(g.roundMinutes,minutes);
 });
 for(const value of [0,-30,14,16,30.5,'60',null,NaN,Infinity,Number.MAX_SAFE_INTEGER])test(`invalid round length ${String(value)} is rejected`,()=>assert.throws(()=>validateRoundMinutes(value),/15-minute steps/));
-test('new Games and existing Games without a duration default to 60 minutes',()=>{
-  const g=fixture();assert.equal(g.roundMinutes,60);delete g.roundMinutes;
-  assert.equal(publicView(g,'p2',now).roundMinutes,60);startRound(g,now,n=>n-1);assert.equal(g.deadline,now+ROUND_MS);
+test('new Games and existing Games without a duration default to 30 minutes',()=>{
+  const g=fixture();assert.equal(g.roundMinutes,30);delete g.roundMinutes;
+  assert.equal(publicView(g,'p2',now).roundMinutes,30);startRound(g,now,n=>n-1);assert.equal(g.deadline,now+ROUND_MS);
 });
 for(const count of [0,1,3])test(`admin can finish voting with ${count} of six submitted`,()=>{
   const g=fixture();openVoting(g);
@@ -63,7 +63,7 @@ test('only the Game Master can set a valid duration at start and change it befor
   const start={type:'start',round:0,expectedFinalRound:null,asFinal:false,roundMinutes:45};
   assert.throws(()=>applyAction(g,'b',start,now));
   assert.throws(()=>applyAction(g,'a',{...start,roundMinutes:44},now),/15-minute/);
-  assert.equal(g.roundMinutes,60);
+  assert.equal(g.roundMinutes,30);
   applyAction(g,'a',start,now);
   assert.equal(publicView(g,'b',now).roundMinutes,45);
   assert.throws(()=>applyAction(g,'a',{...start,roundMinutes:15},now));

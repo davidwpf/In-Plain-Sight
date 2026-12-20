@@ -1,3 +1,4 @@
+import {testGameName} from './fixture-name.mjs';
 import {confirmRoster} from './attendance-flow-helper.mjs';
 import assert from 'node:assert/strict';
 const origin=process.env.GAME_TEST_ORIGIN||'http://127.0.0.1:5173';
@@ -10,7 +11,7 @@ async function action(player,body,status=200){const result=await request({code:p
 async function read(player){const result=await request(null,player);assert.equal(result.status,200);player.view=result.data;return result.data;}
 let admin;
 try{
-  const created=await request({type:'create',name:'Alex',gameName:'Task-change integration',adminPasscode:'031415'});assert.equal(created.status,201);admin=created.data;
+  const created=await request({type:'create',name:'Alex',gameName:testGameName('Task-change integration'),adminPasscode:'031415'});assert.equal(created.status,201);admin=created.data;
   const players=[admin],invite=admin.view.inviteKey;
   async function join(name){const r=await request({type:'join',name,code:admin.view.code,invite});assert.equal(r.status,200);players.push(r.data);return r.data;}
   await join('Sam');await join('Jo');await action(admin,{type:'start',round:0,expectedFinalRound:null,asFinal:false});await Promise.all(players.map(read));

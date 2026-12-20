@@ -10,9 +10,9 @@ const vote=(g,id,target,suspectedAttempt=false,time=now)=>applyAction(g,id,{type
 const report=(g,target,time=now)=>applyAction(g,'p0',{type:'ballot',target},time);
 const result=(g,id)=>g.results.players.find(p=>p.id===id);
 
-test('two ready players can start with the unchanged sixty-minute default',()=>{
+test('two ready players can start with the 30-minute default',()=>{
   const g=lobby();assert.equal(MIN_PLAYERS,2);applyAction(g,'p0',{type:'start',round:g.round,expectedFinalRound:g.finalRound??null,asFinal:false},now,()=>0);
-  assert.equal(g.phase,'playing');assert.equal(g.active.length,2);assert.equal(g.roundMinutes,60);assert.equal(g.deadline,now+ROUND_MS);
+  assert.equal(g.phase,'playing');assert.equal(g.active.length,2);assert.equal(g.roundMinutes,30);assert.equal(g.deadline,now+ROUND_MS);
   assert.equal(g.roundRulesVersion,ROUND_RULES_VERSION);assert.equal(publicView(g,'p1',now).roundMode,'two-player');
 });
 test('the 75/25 zero-or-one draw is exact and separate from the weighted player draw',()=>{

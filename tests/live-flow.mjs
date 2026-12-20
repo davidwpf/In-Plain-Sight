@@ -1,3 +1,4 @@
+import {testGameName} from './fixture-name.mjs';
 import {confirmRoster} from './attendance-flow-helper.mjs';
 import assert from 'node:assert/strict';
 import {ROUND_RULES_VERSION} from '../lib/game/engine.mjs';
@@ -14,8 +15,8 @@ async function raw(body,s){
 async function request(body,session){const {status,data}=await raw(body,session);if(status>=400)throw new Error(`${status}: ${data.error}`);return data;}
 async function view(s){const res=await fetch(`${origin}/api/game?code=${s.view.code}`,{headers:{Authorization:`Bearer ${s.token}`}});assert.equal(res.status,200);return res.json();}
 async function advance(){const current=await view(admin);await request({type:'nextRound',...await confirmRoster(admin),round:current.round,expectedFinalRound:null,asFinal:false},admin);}
-assert.equal((await raw({type:'create',name:'Test Admin',gameName:'Invalid duration',roundMinutes:44})).status,400);
-const admin=await request({type:'create',name:'Test Admin',gameName:'Shared-device integration test',roundMinutes:90});const sessions=[admin];
+assert.equal((await raw({type:'create',name:'Test Admin',gameName:testGameName('Invalid duration'),roundMinutes:44})).status,400);
+const admin=await request({type:'create',name:'Test Admin',gameName:testGameName('Shared-device integration test'),roundMinutes:90});const sessions=[admin];
 assert.equal(admin.view.roundMinutes,90);
 assert.match(admin.passcode,/^\d{6}$/);assert.ok(admin.view.me.isAdmin);
 const joined=await Promise.all(Array.from({length:9},(_,i)=>request({type:'join',code:admin.view.code,name:`Guest ${i+1}`})));sessions.push(...joined);
@@ -73,7 +74,7 @@ for(const round of [2,3]){
   for(const p of active)assert.equal(completed.results.players.find(r=>r.id===p.view.me.id).role,p.view.secret.role);
   if(round===3){
     const player=id=>completed.results.players.find(p=>p.id===id);
-    assert.equal(player(team[0].view.me.id).delta,1);assert.equal(player(team[0].view.me.id).penalties.traitorTarget,0);
+    assert.equal(player(team[0].view.me.id).delta,0);assert.equal(player(team[0].view.me.id).penalties.traitorTarget,-1);
     assert.equal(player(team[1].view.me.id).delta,6);
     assert.equal(player(team[2].view.me.id).delta,-2);assert.equal(player(team[2].view.me.id).penalties.mistakenAttack,-2);
     assert.equal(completed.results.murderedId,others[0].view.me.id);

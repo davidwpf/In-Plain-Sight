@@ -2,12 +2,13 @@ import { sqliteTable, text, integer, index, uniqueIndex } from 'drizzle-orm/sqli
 export const games = sqliteTable('games', {
   code: text('code').primaryKey(),
   state: text('state').notNull(),
+  nameKey: text('name_key'),
   version: integer('version').notNull().default(0),
   expiresAt: integer('expires_at').notNull(),
   inviteHash: text('invite_hash'),
   nextEventAt: integer('next_event_at'),
   notificationRound: integer('notification_round').notNull().default(0),
-}, table => [index('games_expires_at_idx').on(table.expiresAt), uniqueIndex('games_invite_hash_idx').on(table.inviteHash), index('games_next_event_idx').on(table.nextEventAt)]);
+}, table => [uniqueIndex('games_name_key_idx').on(table.nameKey), index('games_expires_at_idx').on(table.expiresAt), uniqueIndex('games_invite_hash_idx').on(table.inviteHash), index('games_next_event_idx').on(table.nextEventAt)]);
 export const pushConfig = sqliteTable('push_config', {
   id: integer('id').primaryKey(),
   publicKey: text('public_key').notNull(),

@@ -22,8 +22,8 @@ for(const [caught,wantedAttacker,wantedTarget] of [['neither',-2,-1],['attacker'
     assert.equal(result(g,'p0').delta,wantedAttacker);assert.equal(result(g,'p1').delta,wantedTarget);
     assert.deepEqual(result(g,'p0').penalties,{mistakenAttack:-2,traitorTarget:0});
     assert.deepEqual(result(g,'p1').penalties,{mistakenAttack:0,traitorTarget:-1});
-    assert.match(result(g,'p0').reason,/Completed the task on another traitor \(−2\)/);
-    assert.match(result(g,'p1').reason,/Targeted by another traitor \(−1\)/);
+    assert.match(result(g,'p0').reason,/Attempted to murder another Killer \(−2\)/);
+    assert.match(result(g,'p1').reason,/Targeted by another Killer \(−1\)/);
     assert.deepEqual(result(g,'p1').attemptedBy,['p0']);assert.equal(result(g,'p1').murdered,false);
   });
 }
@@ -31,7 +31,7 @@ test('two actual attackers each lose two points, while their target loses only o
   const g=game(10);submit(g,'p0','p2',true);submit(g,'p1','p2',true);submit(g,'p2',null);finishRound(g,now);
   assert.equal(g.results.murderedId,null);assert.equal(result(g,'p0').delta,-2);assert.equal(result(g,'p1').delta,-2);assert.equal(result(g,'p2').delta,-1);
   assert.deepEqual(result(g,'p2').attemptedBy,['p0','p1']);assert.equal(result(g,'p2').penalties.traitorTarget,-1);
-  assert.equal((result(g,'p2').reason.match(/Targeted by another traitor/g)||[]).length,1);
+  assert.equal((result(g,'p2').reason.match(/Targeted by another Killer/g)||[]).length,1);
 });
 test('a non-performing reporter avoids the attacker penalty when another reporter actually attacks',()=>{
   const g=game(10);submit(g,'p0','p2',true);submit(g,'p1','p2',false);submit(g,'p2',null);finishRound(g,now);
@@ -50,7 +50,7 @@ test('even a majority of name-only reports creates no mistaken-attack penalties'
 for(const caught of [false,true])test(`a missing target report still has a separate one-point target penalty, caught=${caught}`,()=>{
   const g=game();submit(g,'p0','p1',true);if(caught)submit(g,'p2','p1');finishRound(g,now);
   assert.equal(result(g,'p1').submitted,false);assert.equal(result(g,'p1').delta,-3);
-  assert.equal(result(g,'p1').reason,'Did not submit a murder report (−2) · Targeted by another traitor (−1)');
+  assert.equal(result(g,'p1').reason,'Did not submit a murder report (−2) · Targeted by another Killer (−1)');
 });
 for(const caught of [false,true])test(`mutual attacks apply both distinct penalties, caught=${caught}`,()=>{
   const g=game();submit(g,'p0','p1',true);submit(g,'p1','p0',true);

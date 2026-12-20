@@ -1,3 +1,4 @@
+import {testGameName} from './fixture-name.mjs';
 import {confirmRoster} from './attendance-flow-helper.mjs';
 import assert from 'node:assert/strict';
 import {ROUND_RULES_VERSION} from '../lib/game/engine.mjs';
@@ -14,13 +15,13 @@ async function raw(body,s){
 async function action(body,s){const r=await raw(body,s);assert.ok(r.status<400,JSON.stringify(r));return r.data;}
 async function view(s){const r=await fetch(`${origin}/api/game?code=${s.view.code}`,{headers:{Authorization:`Bearer ${s.token}`}});assert.equal(r.status,200);return r.json();}
 async function advance(){const current=await view(admin);await action({type:'nextRound',...await confirmRoster(admin),round:current.round,expectedFinalRound:null,asFinal:false},admin);}
-const admin=await action({type:'create',name:'Alex',gameName:'Two-player integration'});let ended=false;
+const admin=await action({type:'create',name:'Alex',gameName:testGameName('Two-player integration')});let ended=false;
 try{
  const other=await action({type:'join',code:admin.view.code,name:'Sam'}),sessions=[admin,other];
- assert.equal(other.view.roundMinutes,60);assert.equal(other.view.readyCount,2);assert.equal(other.view.nextTraitorCount,null);
+ assert.equal(other.view.roundMinutes,30);assert.equal(other.view.readyCount,2);assert.equal(other.view.nextTraitorCount,null);
  await action({type:'start',round:0,expectedFinalRound:null,asFinal:false},admin);
  let activeViews=await Promise.all(sessions.map(view));assert.ok(activeViews.every(v=>v.roundMode==='two-player'&&v.activeCount===2&&v.traitorCount===null));
- assert.ok(activeViews[0].deadline>Date.now()+59*60000);assert.ok(activeViews[0].deadline<=Date.now()+60*60000);
+ assert.ok(activeViews[0].deadline>Date.now()+29*60000);assert.ok(activeViews[0].deadline<=Date.now()+30*60000);
  const roles=activeViews.map(v=>v.secret.role),killers=roles.filter(r=>r==='traitor').length;assert.ok(killers<=1);
  const late=await action({type:'join',code:admin.view.code,name:'Taylor'});sessions.push(late);
  assert.equal(late.view.me.active,false);assert.equal(late.view.secret,null);assert.equal(late.view.activeCount,2);assert.equal(late.view.roundMode,'two-player');assert.equal(late.view.traitorCount,null);assert.equal(late.view.nextTraitorCount,1);
@@ -47,10 +48,10 @@ try{
  await action({type:'ready',ready:false},admin);await action({type:'roundtable'},admin);await action({type:'finishVoting'},admin);await advance();
  const spectator=await view(admin);assert.equal(spectator.me.isAdmin,true);assert.equal(spectator.me.active,false);assert.equal(spectator.secret,null);assert.equal(spectator.traitorCount,null);assert.equal(spectator.activeCount,2);
  await action({type:'leave'},returned);await action({type:'roundtable'},admin);await action({type:'finishVoting'},admin);
- const heldCheck=await confirmRoster(admin);const held=await view(other);assert.equal(held.phase,'results');assert.equal(held.readyCount,1);assert.equal(held.roundMinutes,60);assert.equal((await raw({type:'nextRound',...heldCheck,round:held.round,expectedFinalRound:null,asFinal:false},admin)).status,400);
+ const heldCheck=await confirmRoster(admin);const held=await view(other);assert.equal(held.phase,'results');assert.equal(held.readyCount,1);assert.equal(held.roundMinutes,30);assert.equal((await raw({type:'nextRound',...heldCheck,round:held.round,expectedFinalRound:null,asFinal:false},admin)).status,400);
  const newPlayer=await action({type:'join',code:admin.view.code,name:'Robin'});await action({type:'ready',ready:true,round:held.round,...heldCheck},newPlayer);assert.equal((await view(admin)).readyCount,2);
  const adminReturn=await action({type:'login',code:admin.view.code,passcode:admin.passcode});assert.equal(adminReturn.view.me.isAdmin,true);assert.equal(adminReturn.view.me.nextActive,false);
  await action({type:'nextRound',...heldCheck,round:held.round,expectedFinalRound:null,asFinal:false},adminReturn);const restarted=await view(newPlayer);assert.equal(restarted.roundMode,'two-player');assert.equal(restarted.activeCount,2);assert.ok(restarted.secret);assert.deepEqual(restarted.history[0],firstResult);
  await action({type:'end'},adminReturn);ended=true;
- console.log('PASS: persisted two-player start with 60-minute default, hidden counts, No killer voting and scoring, joins during play, 2→3→2→3→2 transitions, leave and private-code return, sitting-out admin control, fewer-than-two results hold and admin start after a new player joins; completed history preserved.');
+ console.log('PASS: persisted two-player start with 30-minute default, hidden counts, No killer voting and scoring, joins during play, 2→3→2→3→2 transitions, leave and private-code return, sitting-out admin control, fewer-than-two results hold and admin start after a new player joins; completed history preserved.');
 }finally{if(!ended)await action({type:'end'},admin).catch(()=>{});}

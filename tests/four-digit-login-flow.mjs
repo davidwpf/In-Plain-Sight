@@ -1,3 +1,4 @@
+import {testGameName} from './fixture-name.mjs';
 import assert from 'node:assert/strict';
 const base=new URL(process.env.GAME_TEST_ORIGIN||'http://127.0.0.1:5173');
 if(!['localhost','127.0.0.1','[::1]'].includes(base.hostname))throw Error('This test only uses local disposable games.');
@@ -5,12 +6,12 @@ const origin=base.origin,groups=[];
 async function request(player,body){const r=await fetch(origin+'/api/game'+(body?'':'?code='+player.view.code),{method:body?'POST':'GET',headers:{'Content-Type':'application/json',Origin:origin,...(player?{Authorization:'Bearer '+player.token}:{})},...(body?{body:JSON.stringify({code:player?.view.code,...body})}:{})});return {status:r.status,data:await r.json()};}
 async function act(player,body,status=200){const r=await request(player,body);assert.equal(r.status,status,JSON.stringify(r.data));if(status===200&&player)player.view=r.data;return r.data;}
 async function read(player){const r=await request(player);assert.equal(r.status,200,JSON.stringify(r.data));player.view=r.data;return r.data;}
-async function create(name='Alex Smith',pin='0123'){const r=await request(null,{type:'create',name,gameName:'Same game name',...(pin===undefined?{}:{passcode:pin})});assert.equal(r.status,201,JSON.stringify(r.data));const players=[r.data];groups.push(players);return players;}
+async function create(name='Alex Smith',pin='0123'){const r=await request(null,{type:'create',name,gameName:testGameName('Login'),...(pin===undefined?{}:{passcode:pin})});assert.equal(r.status,201,JSON.stringify(r.data));const players=[r.data];groups.push(players);return players;}
 async function join(players,name,pin){const r=await request(players[0],{type:'join',access:'code',name,passcode:pin});assert.equal(r.status,200,JSON.stringify(r.data));players.push(r.data);return r.data;}
 async function signIn(player,name=player.view.me.name,pin=player.passcode){const r=await request(player,{type:'login',access:'code',name,passcode:pin});assert.equal(r.status,200,JSON.stringify(r.data));assert.equal(r.data.view.me.id,player.view.me.id);player.token=r.data.token;player.view=r.data.view;return r.data;}
 async function preview(code){const r=await fetch(origin+'/api/game?'+new URLSearchParams({preview:'1',access:'code',code}));return {status:r.status,data:await r.json()};}
 try{
- for(const passcode of ['123','12345','123456','12ab',1234,null])assert.equal((await request(null,{type:'create',name:'Invalid',gameName:'Invalid',passcode})).status,400);
+ for(const passcode of ['123','12345','123456','12ab',1234,null])assert.equal((await request(null,{type:'create',name:'Invalid',gameName:testGameName('Invalid'),passcode})).status,400);
  const players=await create(),a=players[0];assert.equal(a.passcode,'0123');assert.ok(a.view.me.isAdmin);
  const found=await preview(a.view.code.toLowerCase());assert.equal(found.status,200);assert.equal(found.data.name,a.view.name);assert.deepEqual(Object.keys(found.data).sort(),['code','ended','expiresAt','name']);
  await join(players,'Ben','0123');await join(players,'Charlie','0123');await join(players,'Isla','9999');await join(players,'Jamie','0000');await join(players,'Ｋate','4567');
@@ -36,7 +37,7 @@ try{
  for(const p of players.filter(p=>p!==first))await act(p,{type:'ballot',target:p.view.secret.role==='traitor'?victim.view.me.id:team[0].view.me.id,...(p.view.secret.role==='traitor'?{performed:true}:{suspectedAttempt:p===victim})});
  await read(a);assert.equal(a.view.phase,'results');assert.equal(a.view.results.mostLikely.winners[0].id,victim.view.me.id);
  const result=structuredClone(a.view.results);await signIn(a);assert.deepEqual(a.view.results,result);
- const legacyResult=await request(null,{type:'create',name:'Legacy admin',gameName:'Old client'});assert.equal(legacyResult.status,201);const legacy=legacyResult.data;groups.push([legacy]);assert.match(legacy.passcode,/^\d{6}$/);
+ const legacyResult=await request(null,{type:'create',name:'Legacy admin',gameName:testGameName('Old client')});assert.equal(legacyResult.status,201);const legacy=legacyResult.data;groups.push([legacy]);assert.match(legacy.passcode,/^\d{6}$/);
  const old=await request(legacy,{type:'login',invite:legacy.view.inviteKey,passcode:legacy.passcode});assert.equal(old.status,200);assert.equal(old.data.view.me.id,legacy.view.me.id);legacy.token=old.data.token;
  assert.equal((await request(legacy,{type:'login',access:'code',name:'Somebody else',passcode:legacy.passcode})).status,401);await signIn(legacy);
  const mixed=await request(legacy,{type:'join',access:'code',name:'New player',passcode:'0123'});assert.equal(mixed.status,200);assert.equal(mixed.data.passcode,'0123');await signIn(mixed.data);

@@ -1,3 +1,4 @@
+import {testGameName} from './fixture-name.mjs';
 import {confirmRoster} from './attendance-flow-helper.mjs';
 import assert from 'node:assert/strict';
 const origin=process.env.GAME_TEST_ORIGIN||'http://127.0.0.1:5173';
@@ -6,7 +7,7 @@ async function request(p,body){const r=await fetch(origin+'/api/game'+(body?'':'
 async function act(p,body){const r=await request(p,body);assert.equal(r.status,200,JSON.stringify(r.data));p.view=r.data;return p.view;}
 async function read(p){const r=await request(p);assert.equal(r.status,200,JSON.stringify(r.data));p.view=r.data;}
 const names=['Ben','Charlie','Isla','Jamie','Noah'];
-async function create(count){const r=await request(null,{type:'create',name:'Alex',gameName:'Returning players test'});assert.equal(r.status,201,JSON.stringify(r.data));const players=[r.data],a=players[0];for(const name of names.slice(0,count-1)){const r=await request(a,{type:'join',name,invite:a.view.inviteKey});assert.equal(r.status,200);players.push(r.data);}return players;}
+async function create(count){const r=await request(null,{type:'create',name:'Alex',gameName:testGameName('Returning players test')});assert.equal(r.status,201,JSON.stringify(r.data));const players=[r.data],a=players[0];for(const name of names.slice(0,count-1)){const r=await request(a,{type:'join',name,invite:a.view.inviteKey});assert.equal(r.status,200);players.push(r.data);}return players;}
 const groups=[];
 try{
  for(const count of [2,3,6]){

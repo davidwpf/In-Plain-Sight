@@ -5,7 +5,7 @@ export function KillerGuesses({players,limit,selected,disabled,onChange}:{
   players:Person[];limit:number;selected:string[];disabled:boolean;onChange:(ids:string[])=>void;
 }){
   return <fieldset className="participation-step killer-guesses" disabled={disabled}>
-    <legend>{limit===1?'Who do you think the other Killer is?':'Who do you think the other Killers are?'}</legend>
+    <legend>{limit===1?'Who do you think is your fellow Killer?':'Who do you think are your fellow Killers?'}</legend>
     <p className="fine">Choose up to {limit===1?'one player':'two players'}. Each correct guess earns 1 point and each wrong guess costs 1.</p>
     <div className="attacker-options">
       {players.map(player=>{

@@ -1,7 +1,7 @@
 import {INDEPENDENT_MURDERS_VERSION,VICTIM_SPOTTED_SCORING_VERSION,SPOTTED_TASK_POINTS,SPOTTED_SOLO_TASK_POINTS,SPOTTED_COORDINATION_BONUS,COORDINATION_BONUS,IDENTIFICATION_POINTS,independentTaskPoints} from '../lib/game/independent-murders.mjs';
 import {TASK_SCORING_VERSION,groupTaskPoints,soloSuspectedPoints,duelTaskPoints} from '../lib/game/task-scoring.mjs';
 import {pointsLabel} from '../lib/game/presentation.mjs';
-import {ROUND_RULES_VERSION,DUEL_SCORING_RULES_VERSION} from '../lib/game/engine.mjs';
+import {MISTAKEN_TARGET_VERSION,ROUND_RULES_VERSION,DUEL_SCORING_RULES_VERSION} from '../lib/game/engine.mjs';
 import {ChevronDown} from 'lucide-react';
 
 type ScoreRow={label:string;points:string};
@@ -165,7 +165,11 @@ export function CurrentScores({killer,twoPlayer=false,solo=false,limit=3,allMode
       {label:spottedRules?'No murder and no Court identification':'No murder and you escape',points:'0'},
       {label:spottedRules?'No murder and identified by Court':'No murder and you get caught',points:'−2'},
       {label:'Miss your murder report',points:'−2'},
-      ...(!solo&&!twoPlayer||allModes?[{label:'Attempt to murder another Killer',points:'−2 extra'},{label:'Reveal the other Killers',points:'−2 extra'}]:[]),
+      ...(!solo&&!twoPlayer||allModes?[
+        {label:'Attempt to murder another Killer',points:'−2 extra'},
+        ...(rulesVersion>=MISTAKEN_TARGET_VERSION?[{label:'Targeted by another Killer (once per round)',points:'−1 extra'}]:[]),
+        {label:'Reveal the other Killers',points:'−2 extra'},
+      ]:[]),
     ]}/>
     {(!solo&&!twoPlayer||allModes)&&<>
       <ScoreTable title="Identify the other Killers" rows={[

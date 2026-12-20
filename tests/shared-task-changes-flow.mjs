@@ -1,3 +1,4 @@
+import {testGameName} from './fixture-name.mjs';
 import {confirmRoster} from './attendance-flow-helper.mjs';
 import assert from 'node:assert/strict';
 const origin=process.env.GAME_TEST_ORIGIN||'http://127.0.0.1:5173';
@@ -8,7 +9,7 @@ async function read(p){const r=await request(p);assert.equal(r.status,200);p.vie
 const ask=p=>({type:'requestMissionChange',round:p.view.round,missionId:p.view.secret.mission.id,requestRevision:p.view.secret.missionChangeRevision});
 const answer=(p,accept)=>({type:'respondMissionChange',round:p.view.round,missionId:p.view.secret.mission.id,requestId:p.view.secret.missionChange.id,accept});
 const names=['Ben','Charlie','Isla','Jamie','Noah','Grace','Robin','Taylor','Alexandria Montgomery'];
-async function create(count,name){const r=await request(null,{type:'create',name:'Alex',gameName:name,adminPasscode:'123456'});assert.equal(r.status,201);const players=[r.data],a=players[0];for(const name of names.slice(0,count-1)){const r=await request(a,{type:'join',name,invite:a.view.inviteKey});assert.equal(r.status,200);players.push(r.data);}await act(a,{type:'start',round:0,expectedFinalRound:null,asFinal:false});await Promise.all(players.map(read));return players;}
+async function create(count,name){const r=await request(null,{type:'create',name:'Alex',gameName:testGameName(name),adminPasscode:'123456'});assert.equal(r.status,201);const players=[r.data],a=players[0];for(const name of names.slice(0,count-1)){const r=await request(a,{type:'join',name,invite:a.view.inviteKey});assert.equal(r.status,200);players.push(r.data);}await act(a,{type:'start',round:0,expectedFinalRound:null,asFinal:false});await Promise.all(players.map(read));return players;}
 const killers=players=>players.filter(p=>p.view.secret?.role==='traitor');
 const groups=[];
 try{

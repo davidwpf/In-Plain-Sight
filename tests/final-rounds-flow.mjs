@@ -1,3 +1,4 @@
+import {testGameName} from './fixture-name.mjs';
 import {confirmRoster} from './attendance-flow-helper.mjs';
 import assert from 'node:assert/strict';
 const origin=process.env.GAME_TEST_ORIGIN||'http://127.0.0.1:5173';
@@ -5,7 +6,7 @@ if(!['localhost','127.0.0.1','[::1]'].includes(new URL(origin).hostname))throw n
 async function request(player,body){const r=await fetch(`${origin}/api/game${body?'':`?code=${player.view.code}`}`,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(player?.token?{Authorization:`Bearer ${player.token}`}:{})},...(body?{body:JSON.stringify({code:player?.view.code,...body})}:{})});return {status:r.status,data:await r.json()};}
 async function action(p,body,status=200){const r=await request(p,body);assert.equal(r.status,status,JSON.stringify(r.data));if(status===200)p.view=r.data;return r.data;}
 async function read(p){const r=await request(p);assert.equal(r.status,200);p.view=r.data;return r.data;}
-async function create(count,name){const r=await request(null,{type:'create',name:'Alex',gameName:name,adminPasscode:'123456'});assert.equal(r.status,201);const players=[r.data];for(const name of ['Ben','Charlie','Isla','Jamie','Alexandria Montgomery'].slice(0,count-1))await join(players,name);return players;}
+async function create(count,name){const r=await request(null,{type:'create',name:'Alex',gameName:testGameName(name),adminPasscode:'123456'});assert.equal(r.status,201);const players=[r.data];for(const name of ['Ben','Charlie','Isla','Jamie','Alexandria Montgomery'].slice(0,count-1))await join(players,name);return players;}
 async function join(players,name){const r=await request(players[0],{type:'join',name,invite:players[0].view.inviteKey});assert.equal(r.status,200);players.push(r.data);return r.data;}
 const finalPlan=(p,enabled)=>({type:'setFinalRound',round:p.view.round,expectedFinalRound:p.view.finalRound??null,enabled});
 async function start(players){const a=players[0];await action(a,{...await confirmRoster(a),type:a.view.round?'nextRound':'start',round:a.view.round,expectedFinalRound:a.view.finalRound??null,asFinal:a.view.finalRound===a.view.round+1||a.view.finalRound===a.view.round&&a.view.results?.review?.status==='discarded'});await Promise.all(players.map(read));}

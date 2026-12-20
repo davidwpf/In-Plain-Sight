@@ -35,6 +35,8 @@ test('existing six-digit codes remain compatible and a supplied name must match 
 });
 test('duplicate names are rejected after normalising case and whitespace',()=>{
   const g=makeGame('ABC234','Game',{id:'a',name:'Alex Smith'});
-  for(const name of ['alex smith',' ALEX  SMITH ','Ａlex Smith'])assert.throws(()=>addPlayer(g,{id:name,name}),/already in the game/);
+  for(const name of ['alex smith',' ALEX  SMITH ','Ａlex Smith','Al\u200bex Smith'])assert.throws(()=>addPlayer(g,{id:name,name}),/already in the game/);
   addPlayer(g,{id:'b',name:'Alex S'});assert.equal(g.players.length,2);
+  g.players[1].left=true;
+  assert.throws(()=>addPlayer(g,{id:'c',name:'Alex S'}),/already in the game/);
 });

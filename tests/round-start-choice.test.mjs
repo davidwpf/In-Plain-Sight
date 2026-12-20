@@ -17,7 +17,7 @@ for(const phase of ['lobby','results'])for(const savedPlan of [false,true])test(
  start(g,savedPlan);assert.equal(g.phase,'playing');assert.equal(g.round,before.round+1);assert.equal(g.finalRound,savedPlan?g.round:null);
 });
 for(const final of [false,true])test(`the first round can start directly with asFinal ${final}`,()=>{
- const g=game();start(g,final);assert.equal(g.round,1);assert.equal(g.phase,'playing');assert.equal(g.finalRound,final?1:null);assert.equal(g.deadline,now+10+60*60000);assert.equal(g.history.length,0);assert.ok(publicView(g,'p0').secret);
+ const g=game();start(g,final);assert.equal(g.round,1);assert.equal(g.phase,'playing');assert.equal(g.finalRound,final?1:null);assert.equal(g.deadline,now+10+30*60000);assert.equal(g.history.length,0);assert.ok(publicView(g,'p0').secret);
 });
 for(const final of [false,true])test(`the next round starts atomically with asFinal ${final}`,()=>{
  const g=game();start(g);complete(g);const history=snapshot(g.history),scores=g.players.map(p=>p.score);start(g,final);assert.equal(g.round,2);assert.equal(g.finalRound,final?2:null);assert.deepEqual(g.history,history);assert.deepEqual(g.players.map(p=>p.score),scores);assert.deepEqual(g.ballots,{});assert.equal(g.results,null);
