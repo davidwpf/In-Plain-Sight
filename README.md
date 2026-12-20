@@ -182,7 +182,7 @@ The dispute integration test (`node tests/disputes-flow.mjs`) checks concurrent 
 
 The task-change integration test (`node tests/task-changes-flow.mjs`) runs only against a local disposable database. It checks simultaneous duplicate requests, sign-in persistence, the two-change limit, private metadata, pause/role restrictions, final murder-method recording, next-round reset and multiple-Killer rejection.
 
-The invitation/isolation integration test creates simultaneous Games with identical names and chosen Game Master codes. It verifies distinct players, roles, sessions, state, scores and history; rejects cross-Game tokens and mismatched invites; checks per-Game login limits, old invites and physical expiry deletion. All integration tests refuse non-local origins. Cleanup unit tests execute real SQLite migrations and deletion queries, checking the exact expiry boundary and that active Games survive.
+The invitation and isolation test creates separate games using the same Game Master name and code. It checks that only one concurrent claim succeeds for a game name or a player name, that older and ended games still reserve their names, and that names can be reused at expiry. It also checks that players, roles, sessions, scores, history and sign-in limits stay separate, mismatched invites and tokens are rejected, older invites still work and expired records are deleted. All integration tests refuse non-local origins. Cleanup unit tests execute real SQLite migrations and deletion queries, checking the exact expiry boundary and that active Games survive.
 
 ## GitHub and deployment
 
