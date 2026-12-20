@@ -205,3 +205,21 @@ test('Saved version 13 ballots and breakdowns retain their original scores',()=>
     assert.equal(results(duel)[0].delta,expected);
   }
 });
+
+test('Declining during a round survives attendance and bulk opt-in for one round only',()=>{
+  let g=deal();
+  addPlayer(g,{id:'new',name:'Robin'});
+  for(const id of ['p0','p1','p2','new'])send(g,id,{type:'ready',ready:false});
+  send(g,'p2',{type:'ready',ready:true});
+  results(g);
+  g=JSON.parse(JSON.stringify(g));
+  send(g,'p0',{type:'openAttendance',check:0});
+  assert.deepEqual(publicView(g,'p1').attendance.answers,{p0:false,p1:false,new:false});
+  send(g,'p0',{type:'optInWaiting',check:1});
+  assert.equal(publicView(g,'p1').readyCount,4);
+  send(g,'p1',{type:'ready',ready:true,check:1});
+  send(g,'p0',{type:'nextRound',check:1,asFinal:false,expectedFinalRound:null});
+  assert.deepEqual(g.active,['p1','p2','p3','p4','p5']);
+  openVoting(g);results(g);send(g,'p0',{type:'openAttendance',check:0});
+  assert.deepEqual(publicView(g,'new').attendance.answers,{});
+});

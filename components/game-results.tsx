@@ -1,5 +1,6 @@
 import {CheckCheck,ChevronDown,Crown,Shield,Trophy,Vote} from 'lucide-react';
 import {roleLabel,scoreBreakdown,resultDetails,resultOutcome,roundSummary,pointsLabel,playerOutcomeBadges,killerVerdict} from '../lib/game/presentation.mjs';
+import {VICTIM_SPOTTED_SCORING_VERSION} from '../lib/game/independent-murders.mjs';
 import {ROUND_RULES_VERSION} from '../lib/game/engine.mjs';
 import type {GameView,Standing,Finish,RoundResult} from '../lib/game/contracts';
 import {initials,timeLeft} from '../lib/game/display';
@@ -68,6 +69,10 @@ export function RoundStory({results}:{results:RoundResult}){
 function ResultRow({player:p,results,me}:{player:RoundResult['players'][number];results:RoundResult;me:string}){
   const role=roleLabel(p.role),killer=role==='Killer';
   const badges=playerOutcomeBadges(p,results);
+  const counted=results.review?.status!=='discarded';
+  const verdict=killer&&counted?killerVerdict(p,results):'';
+  // Current Innocent point lines already name their suspects and explain each choice.
+  const outcome=counted&&(killer||(results.rulesVersion??1)<VICTIM_SPOTTED_SCORING_VERSION)?resultOutcome(p,results,me):'';
   return <details key={`${results.round}:${p.id}`} className={`result-row ${p.id===me?'your-result':''}`} open={p.id===me}>
     <summary className="result-person">
       <span className="avatar">{initials(p.name)}</span>
@@ -77,14 +82,14 @@ function ResultRow({player:p,results,me}:{player:RoundResult['players'][number];
           <span className={`result-role ${role.toLowerCase()}`}>{killer?<Mark/>:<Shield size={16}/>} {role}</span>
           <span className="result-vote-count">{p.votes??0} {(p.votes??0)===1?'vote':'votes'}</span>
         </span>
-        {killer&&results.review?.status!=='discarded'&&<span className="result-verdict">{killerVerdict(p,results)}</span>}
+        {verdict&&<span className="result-verdict">{verdict}</span>}
         {!!badges.length&&<span className="victim-badges">{badges.map(kind=><VictimBadge key={kind} kind={kind}/>)}</span>}
       </span>
       <span className="result-points"><strong>{pointsLabel(p.delta)}<span className="sr-only"> {Math.abs(p.delta)===1?'point':'points'} this round</span></strong><span>{p.score} total</span></span>
       <ChevronDown size={17} className="result-chevron" aria-hidden="true"/>
     </summary>
     <div className="result-expanded">
-      <p className="result-outcome">{resultOutcome(p,results,me)}</p>
+      {outcome&&<p className="result-outcome">{outcome}</p>}
       <ul className="score-breakdown" aria-label={`Points breakdown for ${p.name}`}>{scoreBreakdown(p,results,me).map((line:{text:string;points:number},i:number)=><li key={i}><span>{line.text}.</span><strong>{pointsLabel(line.points)}</strong></li>)}
         <li className="round-total"><span>Round total</span><strong>{pointsLabel(p.delta)}</strong></li>
       </ul>
@@ -96,7 +101,7 @@ export function Results({results,me,showMurderSummary=true}:{results:RoundResult
   if(!results)return null;
   const groups=[{label:'Killers',players:results.players.filter(p=>roleLabel(p.role)==='Killer')},{label:'Innocents',players:results.players.filter(p=>roleLabel(p.role)==='Innocent')}];
   return <section className="results-list" aria-label={`Round ${results.round} results`}>
-    <div className="results-list-heading"><h3>Round {results.round} scores</h3><span>{results.submittedCount} / {results.totalActive} submitted</span></div>
+    <div className="results-list-heading"><h3 tabIndex={-1}>Round {results.round} scores</h3><span>{results.submittedCount} / {results.totalActive} submitted</span></div>
     {(results.rulesVersion??1)<ROUND_RULES_VERSION&&<p className="fine legacy-rules">Scored using the previous rules.</p>}
     {showMurderSummary&&<><ReviewNotice results={results}/><RoundStory results={results}/><RoundTask results={results}/><MostLikelyResult result={results.mostLikely}/></>}
     <p className="results-help">Tap a player for their points breakdown.</p>

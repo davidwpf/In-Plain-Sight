@@ -10,6 +10,9 @@ export function MostLikelyQuestionCard({data,players,busy,paused,error,onSkip,on
   onSkip:()=>void;onAnswer:(target:string)=>Promise<boolean>;onClearError:()=>void;
 }){
   const [choice,setChoice]=useState('');
+  const [search,setSearch]=useState('');
+  const query=search.trim().toLowerCase();
+  const matches=players.filter(player=>player.name.toLowerCase().includes(query));
   return <section className="most-likely-question" aria-label="A question for you">
     <span className="eyebrow">A QUESTION FOR YOU…</span>
     {data.answerId?<>
@@ -18,7 +21,11 @@ export function MostLikelyQuestionCard({data,players,busy,paused,error,onSkip,on
     </>:<form onSubmit={event=>{event.preventDefault();if(choice&&!busy&&!paused)void onAnswer(choice);}}>
       <fieldset disabled={busy||paused} aria-describedby="most-likely-help">
         <legend>{data.question.prompt}</legend>
-        <div className="most-likely-choices">{players.map(player=><label key={player.id} className={`most-likely-choice${choice===player.id?' selected':''}`}>
+        {players.length>=11&&<input className="player-search" type="search" aria-label="Find a player" placeholder="Find a player" value={search} autoComplete="off"
+          onKeyDown={event=>{if(event.key==='Enter')event.preventDefault();}}
+          onChange={event=>{setSearch(event.target.value);setChoice('');onClearError();}}/>}
+        {!matches.length&&<p role="status">No matching players.</p>}
+        <div className="most-likely-choices">{matches.map(player=><label key={player.id} className={`most-likely-choice${choice===player.id?' selected':''}`}>
           <input type="radio" name="most-likely-person" value={player.id} checked={choice===player.id} onChange={()=>{setChoice(player.id);onClearError();}}/>
           <span>{player.name}</span>
         </label>)}</div>

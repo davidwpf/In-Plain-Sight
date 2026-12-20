@@ -55,10 +55,12 @@ test('A two-Killer coordinated attack and independent spotted attempt coexist',(
   assert.deepEqual(p(g,'p0').coordination,{partnerIds:['p1'],points:2});
   assert.deepEqual(p(g,'p1').coordination,{partnerIds:['p0'],points:1});
   assert.equal(p(g,'p2').coordination,undefined);
+  assert.equal(killerVerdict(p(g,'p0'),r),'','The vote count already shows zero votes');
   const story=roundSummary(r);
-  assert.deepEqual(story.sections.map(section=>section.kind),['murder','attempt','coordinated','neutral']);
-  assert.equal(story.sections[2].daggers,2);
-  assert.match(story.sections[2].text,/coordinated the murder of Player 3/);
+  assert.deepEqual(story.sections.map(section=>section.kind),['coordinated','attempt','neutral']);
+  assert.equal(story.sections[0].daggers,2);
+  assert.equal(story.sections[0].text,'Sam murdered Player 3. Player 3 spotted Player 1’s attempt.');
+  assert.equal(story.sections[1].text,'Player 4 spotted Player 2’s attempt.');
   assert.deepEqual(playerOutcomeBadges(p(g,'p3'),r),['murdered','attempted']);
   assert.deepEqual(playerOutcomeBadges(p(g,'p4'),r),['attempted']);
   assert.match(personalResult(p(g,'p3'),r),/You were murdered by Sam. You spotted the attempt by Player 1/);
@@ -74,7 +76,7 @@ for(const spot of [false,true]){
     else accuse(g,'p4',['p5']);
     const r=finish(g);
     assert.equal(roundSummary(r).sections.find(section=>section.kind==='coordinated').daggers,3);
-    assert.match(roundSummary(r).sections.find(section=>section.kind==='coordinated').text,spot?/attempted murder/:/all murdered/);
+    assert.match(roundSummary(r).sections.find(section=>section.kind==='coordinated').text,spot?/Player 3 spotted attempts by Sam, Player 1 and Player 2/:/all murdered/);
     assert.deepEqual(r.players.slice(0,3).map(x=>x.delta),spot?[1,1,1]:[6,6,6]);
     assert.deepEqual(r.murderedIds,spot?[]:['p3']);
     assert.deepEqual(playerOutcomeBadges(p(g,'p3'),r),spot?['attempted']:['murdered']);
@@ -284,7 +286,10 @@ test('In a coordinated attack the spotted and unspotted bonuses are independent'
   assert.equal(p(g,'p0').caught,false);
   assert.equal(p(g,'p1').caught,true);
   assert.deepEqual(r.murderedIds,['p2']);
-  assert.equal(roundSummary(r).sections.find(s=>s.kind==='coordinated').daggers,2);
+  const story=roundSummary(r);
+  assert.equal(story.sections[0].daggers,2);
+  assert.equal(story.title,'Murder and attempted murder');
+  assert.deepEqual(story.sections.map(s=>s.title),['Coordinated attack','Court']);
 });
 for(const courtIdentified of [true,false])test('Sole group Killer spotted by their victim, identified by Court='+courtIdentified,()=>{
   const g=game(5,1);openVoting(g);murder(g,'p0','p1');
