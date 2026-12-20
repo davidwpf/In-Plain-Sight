@@ -27,7 +27,8 @@ import {KillerReveal} from '../components/killer-reveal';
 import {AttackerChoices} from '../components/attacker-choices';
 import {TAB_SESSION_KEY,DEVICE_SESSION_KEY,browserSessionStorage,readPlayerSession,rememberPlayerSession,forgetPlayerSession,rememberedPlayerForGame,samePlayerSession} from '../lib/game/sessions.mjs';
 import {ArrowLeft,ArrowRight,Bell,Check,CheckCheck,ChevronDown,Clock,Crown,Eye,EyeOff,Flag,HelpCircle,Hourglass,KeyRound,Link as LinkIcon,LoaderCircle,LogOut,MoreHorizontal,Pause,Play,QrCode,RefreshCw,Shield,Sparkles,Trophy,Users,Vote,X} from 'lucide-react';
-import {makeGame,addPlayer,startRound,applyAction,publicView,tick,maximumKillerCount,suggestedKillerCount,correctAccusationPoints,suspectedMurderPoints,KILLER_REVEAL_RULES_VERSION,KILLER_REVEAL_COST,TARGETED_AWARENESS_RULES_VERSION,DEFAULT_ROUND_MINUTES,ROUND_RULES_VERSION,AWARENESS_RULES_VERSION,MIN_PLAYERS,MAX_MISSION_CHANGES} from '../lib/game/engine.mjs';
+import {createDemo,DEMO_SIZES} from '../lib/game/demo.mjs';
+import {applyAction,publicView,tick,maximumKillerCount,suggestedKillerCount,correctAccusationPoints,suspectedMurderPoints,KILLER_REVEAL_RULES_VERSION,KILLER_REVEAL_COST,TARGETED_AWARENESS_RULES_VERSION,DEFAULT_ROUND_MINUTES,ROUND_RULES_VERSION,AWARENESS_RULES_VERSION,MIN_PLAYERS,MAX_MISSION_CHANGES} from '../lib/game/engine.mjs';
 import type {LoginResponse,DemoGame,GameView,Session,RecentGame,EntryOptions,GameAction,RoundPlan} from '../lib/game/contracts';
 const STORE=TAB_SESSION_KEY;
 const ROUND_HOUR_OPTIONS=Array.from({length:25},(_,i)=>i);
@@ -409,13 +410,10 @@ export default function Home(){
   function acceptDemo(g:DemoGame){
     accept(publicView(g,'demo-me') as GameView);
   }
+  const [demoSize,setDemoSize]=useState(6);
   function demo(role:'traitor'|'faithful'){
-    mutation.current++;forgetSession({keepRemembered:true});const g=makeGame('DEMO24','Saturday game',{id:'demo-me',name:'Sam'}) as unknown as DemoGame;
-    ['Alice','Ben','Charlie','Isla','Jamie','Grace','Noah'].forEach((n,i)=>addPlayer(g,{id:`demo-${i}`,name:n}));startRound(g,Date.now(),n=>n-1);
-    if(g.roles['demo-me']!==role){
-      const other=g.active.find(id=>g.roles[id]===role)!;
-      g.roles[other]=g.roles['demo-me'];g.roles['demo-me']=role;
-    }
+    mutation.current++;forgetSession({keepRemembered:true});
+    const g=createDemo(demoSize,role) as unknown as DemoGame;
     latestView.current=null;lastRoleRound.current='';setSeenTaskRequest('');
     setDismissedAttendance('');setMostLikelyError('');setTaskChangeError('');
     demoGame.current=g;setSession({demo:true,code:g.code,passcode:'DEMO'});acceptDemo(g);setScreen('game');setModal(null);setError('');
@@ -435,7 +433,7 @@ export default function Home(){
       const actualKillers=g.active.filter(id=>g.roles[id]==='traitor');
       const innocents=g.active.filter(id=>g.roles[id]==='faithful');
       const myReport=g.ballots['demo-me'];
-      const sharedVictim=myReport?.targetId&&innocents.includes(myReport.targetId)?myReport.targetId:null;
+      const sharedVictim=g.roles['demo-me']==='traitor'&&myReport?.targetId&&innocents.includes(myReport.targetId)?myReport.targetId:null;
       const coordinated=g.killerReveals?.['demo-me']===true?actualKillers:myReport?.killerGuesses??[];
       for(const id of actualKillers){
         if(g.phase!=='voting'||g.ballots[id])continue;
@@ -671,8 +669,15 @@ export default function Home(){
     </main>}
 
     {modal&&<Modal title={modal==='demoRole'?'Try the game':modal==='disputePrompt'?'Should this round count?':modal==='create'?'Create game':modal==='joinGame'?'Join a game':modal==='rules'?'How to play':modal==='menu'?'Game menu':modal==='invite'?'Invite players':modal==='notifications'?'Round alerts':modal==='code'?'Player code':modal==='switchPlayer'?'Save your player code':modal==='players'?'Players':modal==='scores'?'Scores':modal==='killerReveal'?'Reveal other Killers?':modal==='changeMission'?(soloKiller?'Change murder task?':'Request task change?'):modal==='missionChange'?(missionRequest?.status==='accepted'?'Task changed':missionRequest?.status==='rejected'?'Task kept':missionRequest?.canRespond?'Change murder task?':missionRequest?.total===2?'Waiting for the other Killer':'Waiting for other Killers'):modal==='end'?'End game?':modal==='finishGame'?'Finish game?':modal==='finalPlan'?'Keep playing?':modal==='attendance'?'Playing next round?':modal==='roundStart'?(roundToStart?.type==='start'?'Start game?':'Start next round?'):modal==='roundtable'?'Call Court?':modal==='finishVoting'?'Finish voting?':modal==='adminHandover'?'Choose another Game Master?':modal==='leave'?'Leave game?':modal==='openDispute'?`Dispute round ${v.round}?`:modal==='disputeVote'?'Check your vote':'Check your answers'} close={closeModal} wide={modal==='rules'} conceal={['changeMission','missionChange','killerReveal'].includes(modal)?hidePrivateTask:undefined}>
-      {modal==='demoRole'?<div className="confirmation">
-        <p>Choose your role for the first round. The other seven players are simulated.</p>
+      {modal==='demoRole'?<div className="confirmation demo-setup">
+        <fieldset className="game-types">
+          <legend>Players</legend>
+          <div>{DEMO_SIZES.map(size=><label key={size}>
+            <input type="radio" name="demo-size" value={size} checked={size===demoSize} onChange={()=>setDemoSize(size)}/>
+            <span>{size} players</span>
+          </label>)}</div>
+        </fieldset>
+        <p>Choose your role for the first round. {demoSize===2?'The other player is simulated.':'The other players are simulated.'}</p>
         <button className="button primary full" onClick={()=>demo('traitor')}><Mark/> Play as a Killer</button>
         <button className="button secondary full" onClick={()=>demo('faithful')}><Shield size={18}/> Play as an Innocent</button>
       </div>:modal==='disputePrompt'?<>{disputePanel}<button className="text-button full" onClick={closeModal}>Check the results first</button></>:modal==='rules'?<Rules rulesVersion={v?.roundRulesVersion>=12&&['playing','voting','results'].includes(phase)?v.roundRulesVersion:undefined}/>:modal==='joinGame'?<form onSubmit={e=>{e.preventDefault();findGame();}}><p className="modal-description">Enter the game code or paste the invite link.</p><label htmlFor="find-game">Game code or invite link</label><input id="find-game" value={gameEntry} onChange={e=>setGameEntry(e.target.value)} placeholder="ABC234" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={2048} required/>{error&&<p className="form-error" role="alert">{error}</p>}<button className="button primary full" type="submit" disabled={busy}>Find game</button></form>:modal==='create'?<form onSubmit={e=>{e.preventDefault();enter('create');}}><label htmlFor="create-name">Your name</label><input id="create-name" value={name} onChange={e=>setName(e.target.value)} placeholder="Alex" maxLength={24} required autoComplete="given-name"/><label htmlFor="create-game">Game name</label><input id="create-game" value={gameName} onChange={e=>setGameName(e.target.value)} placeholder="Saturday game" maxLength={40} required/><PlayerCodeInput id="create-player-code" value={passcode} onChange={setPasscode} choosing/><GameTypeSelect value={createType} onChange={setCreateType} disabled={busy}/>{durationFields}{error&&<p className="form-error" role="alert">{error}</p>}<button className="button primary full" type="submit" disabled={busy}>{busy?<LoaderCircle className="spin" size={17}/>:<>Create the game <ArrowRight size={17}/></>}</button><p className="fine centred">2–30 players</p><p className="fine retention-note">Games and scores expire seven days after creation and are deleted automatically.</p></form>:

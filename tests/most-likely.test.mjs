@@ -1,3 +1,4 @@
+import {createDemo} from '../lib/game/demo.mjs';
 import {startConfirmedRound} from './confirmed-round.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -56,12 +57,23 @@ test('Innocents and Killers can both answer and choose a Killer as their target'
   assert.deepEqual(g.results.mostLikely.winners,[{id:killer,name:g.players.find(p=>p.id===killer).name}]);
 });
 
-test('the eight-player demo shows its Killer a question and reveals the answer only after Court ballots lock',()=>{
-  const actor='demo-me',g=makeGame('DEMO24','Saturday game',{id:actor,name:'You'},now);
-  ['Alice','Ben','Charlie','Isla','Jamie','Grace','Noah'].forEach((name,i)=>addPlayer(g,{id:`demo-${i}`,name}));
-  startRound(g,now,fixed);
+for(const size of [2,6,9])for(const role of ['traitor','faithful']){
+  test(size+' player demo starts in the selected role '+role,()=>{
+    const g=createDemo(size,role,now);
+    const view=publicView(g,'demo-me',now);
+    assert.equal(view.activeCount,size);
+    assert.equal(view.secret.role,role);
+    assert.equal(killers(g).length,size===2?1:size===6?2:3);
+    assert.equal(Boolean(view.secret.mostLikely),size>2);
+    assert.equal(Boolean(view.secret.signal),size>2&&role==='traitor');
+    assert.equal(Boolean(view.secret.mission),role==='traitor');
+  });
+}
+
+test('the six-player demo shows its Killer a question and reveals the answer only after Court ballots lock',()=>{
+  const actor='demo-me',g=createDemo(6,'traitor',now);
   const initial=clone(publicView(g,actor,now)),question=clone(g.mostLikely.question),target='demo-2';
-  assert.equal(initial.activeCount,8);assert.equal(initial.secret.role,'traitor');assert.equal(initial.secret.otherTraitors,1);
+  assert.equal(initial.activeCount,6);assert.equal(initial.secret.role,'traitor');assert.equal(initial.secret.otherTraitors,1);
   assert.deepEqual(initial.secret.mostLikely,{question,answerId:null});
   assert.ok(initial.secret.signal?.prompt);assert.ok(initial.secret.mission?.instruction);
   answer(g,actor,target);

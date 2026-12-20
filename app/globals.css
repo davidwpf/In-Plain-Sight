@@ -785,3 +785,9 @@ input::placeholder{color:#777}
   .game-main .clock-panel>div:first-child { gap:5px }
   .game-main .role-card .private-heading { flex-wrap:wrap; gap:6px }
 }
+
+.demo-setup .game-types>div { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.modal .demo-setup .game-types span { padding-inline:2px }
+.modal .demo-setup .button { min-height:52px; margin:0; gap:10px }
+.modal .demo-setup .button + .button { margin-top:10px }
+.demo-setup .button .mark { color:inherit; width:26px; height:26px }
