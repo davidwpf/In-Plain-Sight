@@ -128,8 +128,8 @@ test('the final task is saved as the murder method, while scoring and roles are 
   openVoting(g);applyAction(g,id,{type:'ballot',target:victim},now);
   applyAction(g,victim,{type:'ballot',target:id,suspectedAttempt:true},now);finishRound(g,now);
   assert.equal(g.results.murderedId,null);assert.deepEqual(g.results.murderTask,method);
-  assert.equal(g.results.players.find(p=>p.id===id).delta,1);
-  assert.equal(g.results.players.find(p=>p.id===victim).delta,4);
+  assert.equal(g.results.players.find(p=>p.id===id).delta,2);
+  assert.equal(g.results.players.find(p=>p.id===victim).delta,9);
   startConfirmedRound(g,g.adminId,{type:'nextRound',round:g.round,expectedFinalRound:g.finalRound??null,asFinal:false},now,n=>n-1);replace(g);
   assert.deepEqual(g.history[0].murderTask,method);
 });

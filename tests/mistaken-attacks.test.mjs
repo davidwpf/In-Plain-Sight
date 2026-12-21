@@ -1,7 +1,7 @@
 // Regression coverage for saved version 3 rounds; awareness tests cover new deals.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {makeGame,addPlayer,startRound,openVoting,applyAction,finishRound,publicView,ROUND_RULES_VERSION} from '../lib/game/engine.mjs';
+import {makeGame,addPlayer,startRound,openVoting,applyAction,finishRound,publicView,LAST_ORIGINAL_SCALE_VERSION} from '../lib/game/engine.mjs';
 const nextRound=(g,at,rng)=>applyAction(g,g.adminId,{type:'nextRound',round:g.round,expectedFinalRound:g.finalRound??null,asFinal:false},at,rng);
 const now=1000000;
 function game(count=8){
@@ -100,7 +100,7 @@ for(const phase of ['playing','voting'])test(`existing version 2 ${phase} rounds
   submit(g,'p0','p1',true);submit(g,'p1',null);finishRound(g,now);
   assert.equal(g.results.rulesVersion,2);assert.equal(result(g,'p0').delta,0);assert.equal(result(g,'p1').delta,0);
   assert.equal(result(g,'p0').penalties,undefined);assert.deepEqual(g.results.attempts[0].performerIds,['p0']);
-  const previous=structuredClone(g.results);nextRound(g,now+5000,n=>n-1);assert.equal(g.roundRulesVersion,ROUND_RULES_VERSION);assert.deepEqual(g.history[0],previous);
+  const previous=structuredClone(g.results);nextRound(g,now+5000,n=>n-1);assert.equal(g.roundRulesVersion,LAST_ORIGINAL_SCALE_VERSION);assert.deepEqual(g.history[0],previous);
 });
 test('version 1 rounds retain original ballots and failed-murder scoring',()=>{
   const g=game();delete g.roundRulesVersion;submit(g,'p0','p1');submit(g,'p1',null);finishRound(g,now);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {makeGame,addPlayer,startRound,openVoting,applyAction,finishRound,publicView,tick,ROUND_RULES_VERSION} from '../lib/game/engine.mjs';
+import {makeGame,addPlayer,startRound,openVoting,applyAction,finishRound,publicView,tick,LAST_ORIGINAL_SCALE_VERSION} from '../lib/game/engine.mjs';
 import {gameStandings} from '../lib/game/standings.mjs';
 import {scoreBreakdown,personalResult,resultOutcome} from '../lib/game/presentation.mjs';
 const now=1800000000000;
@@ -122,7 +122,7 @@ for(const version of [4,5,6,7,8,9,10])test(`saved version ${version} preserves t
  assert.deepEqual(person(g,'p2').awareness,{answer:true,taskCompleted:true,points:1});assert.match(person(g,'p2').reason,/Spotted a murder attempt/);
  assert.equal(gameStandings(g.players,g.history).find(p=>p.id==='p2').attemptsSpotted,1);
  const saved=JSON.stringify(g.results);applyAction(g,'p0',{type:'nextRound',round:g.round,expectedFinalRound:null,asFinal:false},now,n=>n-1);
- assert.equal(g.roundRulesVersion,ROUND_RULES_VERSION);assert.equal(JSON.stringify(g.history[0]),saved);assert.deepEqual(g.ballots,{});
+ assert.equal(g.roundRulesVersion,LAST_ORIGINAL_SCALE_VERSION);assert.equal(JSON.stringify(g.history[0]),saved);assert.deepEqual(g.ballots,{});
 });
 test('discarding a round reverses all scores and removes the named-attacker award',()=>{
  const g=game(6);report(g,'p0','p2');report(g,'p1','p2',false);vote(g,'p2',['p0'],['p0']);finish(g);

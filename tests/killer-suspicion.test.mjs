@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {makeGame,addPlayer,startRound,openVoting,applyAction,finishRound,publicView,ROUND_RULES_VERSION} from '../lib/game/engine.mjs';
+import {makeGame,addPlayer,startRound,openVoting,applyAction,finishRound,publicView,LAST_ORIGINAL_SCALE_VERSION} from '../lib/game/engine.mjs';
 import {scoreBreakdown,resultOutcome} from '../lib/game/presentation.mjs';
 
 const now=1800000000000;
@@ -131,7 +131,7 @@ test('current version 6 rounds and saved histories keep their original scoring',
   assert.equal(result(g,'p0').delta,6);assert.equal(result(g,'p0').suspected,undefined);
   assertPresentation(g);const saved=structuredClone(g.results),scores=g.players.map(p=>p.score);
   applyAction(g,'p0',{type:'nextRound',round:g.round,expectedFinalRound:null,asFinal:false},now+1,n=>n-1);
-  assert.equal(g.roundRulesVersion,ROUND_RULES_VERSION);assert.deepEqual(g.history[0],saved);assert.deepEqual(g.players.map(p=>p.score),scores);
+  assert.equal(g.roundRulesVersion,LAST_ORIGINAL_SCALE_VERSION);assert.deepEqual(g.history[0],saved);assert.deepEqual(g.players.map(p=>p.score),scores);
 });
 test('version 6 caught accomplices retain zero rather than the new minus one',()=>{
   const g=game(8,6);report(g,'p0','p2');report(g,'p1','p2',false);vote(g,'p3','p1');finish(g);

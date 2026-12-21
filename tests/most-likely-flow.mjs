@@ -79,7 +79,7 @@ try{
  for(const p of active(large))await act(p,{...firstAction,target:team[0].view.me.id},400);
  for(const p of team)assert.deepEqual(p.view.secret.mission,finalMission);
  await act(a,{type:'finishVoting'});await readAll(large);const expected=summary(question,large,targetIds);
- assert.equal(expected.winners.length,4);for(const p of large){assert.deepEqual(p.view.results.mostLikely,expected);assert.deepEqual(p.view.history[0].mostLikely,expected);assert.deepEqual(p.view.results.murderTask,finalMission);assert.ok(!JSON.stringify(p.view.results.mostLikely).includes('answers'));assert.ok(p.view.results.players.every(r=>r.delta===-2));}
+ assert.equal(expected.winners.length,4);for(const p of large){assert.deepEqual(p.view.results.mostLikely,expected);assert.deepEqual(p.view.history[0].mostLikely,expected);assert.deepEqual(p.view.results.murderTask,finalMission);assert.ok(!JSON.stringify(p.view.results.mostLikely).includes('answers'));assert.ok(p.view.results.players.every(r=>r.delta===-4));}
  const history=structuredClone(a.view.history);await start(large);assert.deepEqual(a.view.history,history);
  const nextQuestion=active(large)[0].view.secret.mostLikely.question;assert.notEqual(nextQuestion.id,question.id);
  for(const p of active(large))assert.deepEqual(p.view.secret.mostLikely,{question:nextQuestion,answerId:null});
@@ -101,7 +101,7 @@ try{
  const race=await Promise.all([request(raceAdmin,{type:'roundtable'}),request(responder,action)]);assert.equal(race[0].status,200);assert.ok([200,400].includes(race[1].status));await readAll(racePlayers);assertQuestionClosed(racePlayers);await act(responder,action,400);
  await act(raceAdmin,{type:'finishVoting'});await readAll(racePlayers);
  assert.deepEqual(raceAdmin.view.results.mostLikely,{question:raceQuestion,winners:race[1].status===200?[{id:target,name:raceAdmin.view.players.find(p=>p.id===target).name}]:[]});
- assert.ok(racePlayers.every(p=>p.view.results.players.find(r=>r.id===responder.view.me.id).delta===-2));
+ assert.ok(racePlayers.every(p=>p.view.results.players.find(r=>r.id===responder.view.me.id).delta===-4));
  console.log('PASS: one shared private question for both roles, Killer answers and targets, duplicate/concurrent protection for both roles, unchanged public views and Court counters, intact shared task controls, sign-in persistence, pause, four-way tie including Killer answers, no completion gate or question penalty, Court closure, history, 2→3→2 eligibility, cross-game authentication and Killer-answer-versus-Court race.');
 }finally{
  for(const players of groups){try{const admin=players[0];await read(admin);if(admin.view.phase!=='ended')await act(admin,{type:'end'});}catch(error){process.exitCode=1;console.error('Could not clean up a disposable Most Likely test game:',error.message);}}

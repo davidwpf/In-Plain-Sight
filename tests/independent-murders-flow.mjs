@@ -54,13 +54,13 @@ try{
   const result=(await read(host)).results;
   const score=player=>result.players.find(p=>p.id===id(player)).delta;
   if(accepted.targetId===id(v)){
-    assert.deepEqual([score(a),score(b),score(c)],[8,2,-2]);
+    assert.deepEqual([score(a),score(b),score(c)],[16,5,-3]);
     assert.deepEqual(result.murderedIds,[id(v)]);
   }else{
-    assert.deepEqual([score(a),score(b),score(c)],[5,1,-1]);
+    assert.deepEqual([score(a),score(b),score(c)],[10,3,-1]);
     assert.deepEqual(result.murderedIds,[id(w)]);
   }
-  assert.deepEqual([score(v),score(w)],[4,4]);
+  assert.deepEqual([score(v),score(w)],[9,9]);
   assert.equal(result.players.find(p=>p.id===id(a)).votes,0);
   assert.ok(result.players.every(p=>p.murdered===result.murderedIds.includes(p.id)));
   assert.equal(result.players.find(p=>p.id===id(c)).identification,undefined);

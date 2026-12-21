@@ -1,5 +1,6 @@
-import {INDEPENDENT_MURDERS_VERSION,VICTIM_SPOTTED_SCORING_VERSION,SPOTTED_TASK_POINTS,SPOTTED_SOLO_TASK_POINTS,SPOTTED_COORDINATION_BONUS,COORDINATION_BONUS,IDENTIFICATION_POINTS,independentTaskPoints} from '../lib/game/independent-murders.mjs';
-import {TASK_SCORING_VERSION,groupTaskPoints,soloSuspectedPoints,duelTaskPoints} from '../lib/game/task-scoring.mjs';
+import {pointsFor} from '../lib/game/points.mjs';
+import {INDEPENDENT_MURDERS_VERSION,VICTIM_SPOTTED_SCORING_VERSION} from '../lib/game/independent-murders.mjs';
+import {TASK_SCORING_VERSION,groupTaskPoints} from '../lib/game/task-scoring.mjs';
 import {pointsLabel} from '../lib/game/presentation.mjs';
 import {MISTAKEN_TARGET_VERSION,ROUND_RULES_VERSION,DUEL_SCORING_RULES_VERSION} from '../lib/game/engine.mjs';
 import {ChevronDown} from 'lucide-react';
@@ -111,20 +112,34 @@ export function RoleScoring({killer,solo,twoPlayer,modern,suspicionRules,suspect
 
 export function CurrentScores({killer,twoPlayer=false,solo=false,limit=3,allModes=false,rulesVersion=ROUND_RULES_VERSION}:{killer:boolean;twoPlayer?:boolean;solo?:boolean;limit?:number;allModes?:boolean;rulesVersion?:number}){
   const current=rulesVersion>=TASK_SCORING_VERSION;
-  const duelPoints=rulesVersion>=DUEL_SCORING_RULES_VERSION?2:3;
+  const rates=pointsFor(rulesVersion);
+  const {independent,solo:soloPoints,duel:duelTaskPoints}=rates;
+  const duelPoints=rulesVersion>=DUEL_SCORING_RULES_VERSION?rates.duelVerdict:3;
+  const verdict=(points:number)=>pointsLabel(points)+' / '+pointsLabel(rates.wrong);
   if(!killer)return <>
-    <ScoreTable title="Accusations" rows={[
-      {label:allModes?'Group game, one suspect (right / wrong)':'One suspect (right / wrong)',points:`+${twoPlayer?duelPoints:3} / −1`},
-      ...(allModes?[{label:'Two players, accuse the other player (right / wrong)',points:`+${duelPoints} / −1`}]:[]),
-      ...(limit>1?[{label:limit===2?'Name two suspects and find one or two Killers':'Name several suspects and find one, two or three Killers',points:limit===2?'+3 / +4':'+3 / +4 / +5'},{label:'Each wrong name on a multiple accusation',points:'−2'}]:[]),
-      ...(twoPlayer||allModes?[{label:'Choose No killer in a two-player game (right / wrong)',points:`+${duelPoints} / −1`}]:[]),
-      {label:'Miss your vote',points:'−2'},
-      ...(!twoPlayer?[{label:current?'Get the most votes, including ties, with at least two votes against you':'Most votes against you, including ties (3+ players)',points:'−1'}]:[]),
+    <ScoreTable title={allModes?"Accusations (3+ players)":"Accusations"} rows={[
+      ...(!twoPlayer?[
+        {label:'Identify one Killer',points:pointsLabel(rates.accusation[1])},
+        ...(limit>=2?[{label:'Identify two Killers in total',points:pointsLabel(rates.accusation[2])}]:[]),
+        ...(limit>=3?[{label:'Identify three Killers in total',points:pointsLabel(rates.accusation[3])}]:[]),
+        {label:'Accuse one person and get it wrong',points:pointsLabel(rates.wrong)},
+        ...(limit>=2?[{label:'Each wrong name when accusing several players',points:pointsLabel(rates.wrongMultiple)}]:[]),
+      ]:[{label:'Accuse the other player (right / wrong)',points:verdict(duelPoints)}]),
+      ...(twoPlayer?[{label:'Choose No killer this round (right / wrong)',points:verdict(duelPoints)}]:[]),
+      {label:'Miss your vote',points:pointsLabel(rates.missed)},
+      ...(!twoPlayer?[{label:current?'Get the most votes, including ties (at least two votes)':'Most votes against you, including ties (3+ players)',points:'−1'}]:[]),
     ]}/>
+    {!twoPlayer&&limit>1&&<p>Use the total for the Killers you identified, then subtract any penalties for wrong names.</p>}
+    {allModes&&<ScoreTable title="Verdict (2 players)" rows={[
+      {label:'Accuse the other player (right / wrong)',points:verdict(duelPoints)},
+      {label:'Choose No killer this round (right / wrong)',points:verdict(duelPoints)},
+      {label:'Miss your vote',points:pointsLabel(rates.missed)},
+    ]}/>}
     <ScoreTable title="Murder attempts" rows={[
-      {label:'Each attacker you correctly identify',points:'+1'},
-      {label:'Each person you wrongly name as an attacker',points:'−1'},
-      {label:limit===1?'Answer No and miss an attempt':'Miss an attempt by choosing No or Nobody',points:'−1'},
+      {label:allModes?'Each attacker you spot in a group game':'Each attacker you spot',points:pointsLabel(twoPlayer?rates.duelSpot:rates.spot)},
+      ...(allModes?[{label:'Spot the attacker in a two-player game',points:pointsLabel(rates.duelSpot)}]:[]),
+      {label:'Each person you wrongly name as an attacker',points:pointsLabel(rates.wrongAttacker)},
+      {label:limit===1?'Answer No and miss an attempt':'Miss an attempt by choosing No or Nobody',points:pointsLabel(rates.wrongAttacker)},
       {label:limit===1?'Correctly answer No':'Correctly choose No or Nobody',points:'0'},
     ]}/>
     {twoPlayer
@@ -138,21 +153,21 @@ export function CurrentScores({killer,twoPlayer=false,solo=false,limit=3,allMode
         <caption>Murder and attempted murder{allModes?' (multiple Killers)':''}</caption>
         <thead><tr><th scope="col">Outcome</th><th scope="col">Alone</th><th scope="col">Together</th></tr></thead>
         <tbody>{[
-          {label:'No votes against you, and Innocents voted',points:independentTaskPoints.clear},
-          {label:spottedRules?'Suspected by Court, attempt unnoticed':'Suspected, but got away',points:independentTaskPoints.suspected},
-          {label:spottedRules?'Identified by Court, attempt unnoticed':'Caught, including ties',points:independentTaskPoints.caught},
-          ...(spottedRules?[{label:'Attempt spotted by victim',points:SPOTTED_TASK_POINTS,bonus:SPOTTED_COORDINATION_BONUS}]:[]),
-          {label:'No Innocents voted',points:independentTaskPoints.noVotes},
-        ].map(row=><tr key={row.label}><th scope="row">{row.label}</th><td>{pointsLabel(row.points)}</td><td>{pointsLabel(row.points+('bonus' in row?row.bonus!:COORDINATION_BONUS))}</td></tr>)}</tbody>
+          {label:'No votes against you, and Innocents voted',points:independent.clear},
+          {label:spottedRules?'Suspected by Court, attempt unnoticed':'Suspected, but got away',points:independent.suspected},
+          {label:spottedRules?'Identified by Court, attempt unnoticed':'Caught, including ties',points:independent.caught},
+          ...(spottedRules?[{label:'Attempt spotted by victim',points:independent.spotted,bonus:rates.spottedCoordination}]:[]),
+          {label:'No Innocents voted',points:independent.noVotes},
+        ].map(row=><tr key={row.label}><th scope="row">{row.label}</th><td>{pointsLabel(row.points)}</td><td>{pointsLabel(row.points+('bonus' in row?row.bonus!:rates.coordination))}</td></tr>)}</tbody>
       </table>
-      <p>{spottedRules?'When at least two Killers do the task on the same Innocent, each earns a coordination bonus of 2 points if unnoticed or 1 if spotted. The spotted row takes priority, regardless of Court votes.':'When at least two Killers do the task on the same Innocent, each earns the coordination bonus. These points still count if the victim spots the attempt.'}</p>
+      <p>{spottedRules?`Together includes the bonus for completing the task on the same Innocent. Each Killer gets ${rates.coordination} extra points if unnoticed or ${rates.spottedCoordination} if spotted. A spotted attempt takes priority over Court votes.`:'When at least two Killers do the task on the same Innocent, each earns the coordination bonus. These points still count if the victim spots the attempt.'}</p>
     </>}
     {(allModes||solo&&!twoPlayer)&&<ScoreTable title="Only Killer in a group game" rows={[
-      {label:'No votes against you, and Innocents voted',points:pointsLabel(groupTaskPoints.clear.performer)},
-      {label:spottedRules?'Suspected by Court, attempt unnoticed':'Suspected, but got away',points:pointsLabel(soloSuspectedPoints(rulesVersion))},
-      {label:spottedRules?'Identified by Court, attempt unnoticed':'Caught',points:pointsLabel(groupTaskPoints.caught.performer)},
-      ...(spottedRules?[{label:'Attempt spotted by victim',points:pointsLabel(SPOTTED_SOLO_TASK_POINTS)}]:[]),
-      {label:'No Innocents voted',points:pointsLabel(groupTaskPoints.noVotes.performer)},
+      {label:'No votes against you, and Innocents voted',points:pointsLabel(soloPoints.clear)},
+      {label:spottedRules?'Suspected by Court, attempt unnoticed':'Suspected, but got away',points:pointsLabel(soloPoints.suspected)},
+      {label:spottedRules?'Identified by Court, attempt unnoticed':'Caught',points:pointsLabel(soloPoints.caught)},
+      ...(spottedRules?[{label:'Attempt spotted by victim',points:pointsLabel(soloPoints.spotted)}]:[]),
+      {label:'No Innocents voted',points:pointsLabel(soloPoints.noVotes)},
     ]}/>}
     {solo&&!twoPlayer&&spottedRules&&<p>The spotted-attempt score takes priority over Court votes.</p>}
     {(allModes||twoPlayer)&&<ScoreTable title={allModes?'Murder and attempted murder (2 players)':'Murder and attempted murder'} rows={[
@@ -163,18 +178,18 @@ export function CurrentScores({killer,twoPlayer=false,solo=false,limit=3,allMode
     ]}/>}
     <ScoreTable title="Other outcomes" rows={[
       {label:spottedRules?'No murder and no Court identification':'No murder and you escape',points:'0'},
-      {label:spottedRules?'No murder and identified by Court':'No murder and you get caught',points:'−2'},
-      {label:'Miss your murder report',points:'−2'},
+      {label:spottedRules?'No murder and identified by Court':'No murder and you get caught',points:pointsLabel(rates.noMurderIdentified)},
+      {label:'Miss your murder report',points:pointsLabel(rates.missed)},
       ...(!solo&&!twoPlayer||allModes?[
-        {label:'Attempt to murder another Killer',points:'−2 extra'},
+        {label:'Attempt to murder another Killer',points:pointsLabel(rates.mistakenAttack)+' extra'},
         ...(rulesVersion>=MISTAKEN_TARGET_VERSION?[{label:'Targeted by another Killer (once per round)',points:'−1 extra'}]:[]),
-        {label:'Reveal the other Killers',points:'−2 extra'},
+        {label:'Reveal the other Killers',points:pointsLabel(-rates.revealCost)+' extra'},
       ]:[]),
     ]}/>
     {(!solo&&!twoPlayer||allModes)&&<>
       <ScoreTable title="Identify the other Killers" rows={[
-        {label:'Each correct guess',points:pointsLabel(IDENTIFICATION_POINTS)},
-        {label:'Each wrong guess',points:pointsLabel(-IDENTIFICATION_POINTS)},
+        {label:'Each correct guess',points:pointsLabel(rates.identification)},
+        {label:'Each wrong guess',points:pointsLabel(-rates.identification)},
         {label:'Choose I do not know',points:'0'},
       ]}/>
       <p>If you reveal the other Killers, you cannot earn identification points. Guesses do not count towards Court votes.</p>

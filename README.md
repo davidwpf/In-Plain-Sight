@@ -32,7 +32,7 @@ Rounds default to 30 minutes. Before each round the Game Master can adjust the d
 
 The actual two-player killer count is hidden in `publicView`, including for waiting players and the Game Master, until that round's results. Both roles' private information remains separate. `roundMode` safely identifies the rule set; `traitorCount` is null while an unrevealed two-player round is in progress. `nextTraitorCount` is null for two ready players because the next count has not been drawn. Ending an unfinished round does not disclose its hidden count.
 
-Either correct verdict earns +2, a wrong verdict costs 1 and a missed ballot costs 2. Choosing No killer skips the attacker question. A completed and reported two-player task earns +3 if the Innocent chooses No killer, +1 if they accuse the Killer but miss the attempt, 0 if they spot the attempt, or +1 if they miss the vote. Reporting no completed task earns 0 if the Killer escapes or −2 if caught. There is no most-accusations penalty for a two-player Innocent.
+Either correct verdict earns +4, a wrong verdict costs 2 and a missed ballot costs 4. Choosing No killer skips the attacker question. If asked, spotting an attempt earns +2, a wrong answer costs 2 and correctly answering No earns 0. A completed and reported two-player task earns +6 if the Innocent chooses No killer, +2 if they accuse the Killer but miss the attempt, 0 if they spot the attempt, or +2 if they miss the vote. Reporting no completed task earns 0 if the Killer escapes or −4 if identified. There is no most-accusations penalty for a two-player Innocent.
 
 New arrivals wait until the next deal. Sit-outs and **Leave game** also affect the next deal; neither changes existing roles or ballots mid-round. Leave marks only that player as left and not ready, preserves their name, code and scores, and returns the device to the entrance screen. Signing back in marks them as present but does not automatically make them ready: choose **Play next round** to return. Switching player does not mark anyone as sitting out. If fewer than two players are ready, results stay visible and the next round cannot start until at least two are ready.
 
@@ -56,7 +56,7 @@ Before results, only the current player's own question and saved answer are retu
 
 - Everyone privately checks whether they are innocent or a killer. Roles start hidden and hide when the page goes into the background.
 - Multiple killers receive the same recognition signal: a word, phrase, sound or gesture to help recognise each other. Names remain secret. A lone killer acts alone.
-- All Killers receive the same task. They may act independently or coordinate in person. Two or more doing it on the same Innocent earn a bonus each, +2 if unnoticed or +1 if spotted. The private role card shows the bonus beneath the recognition signal. Revealing the other Killers costs 2 points and removes the chance to identify them for points at Court.
+- All Killers receive the same task. They may act independently or coordinate in person. Two or more doing it on the same Innocent earn a bonus each, +4 if unnoticed or +2 if spotted. Scoring and rules shows the bonus. Revealing the other Killers costs 4 points and removes the chance to identify them for points at Court.
 - Killers share **two task changes per round**. A solo Killer can change directly with confirmation. On a team, every Killer must agree within 90 seconds of active play and before Court opens. A rejection or timeout keeps the current task and locks further requests until the next round. Pausing freezes the timer. Court and End game close pending requests.
 - Only request a change before anyone has completed the task. Wait for the decision before acting. Reject if you have already completed the task. Approved changes never return to a task already offered this round.
 - Requests, the countdown and anonymous acceptance counts appear only in private Killer instructions. Hiding the role also hides the request. The server checks the deadline and request version on reads and actions so a delayed reply cannot change the task. D1 version checks protect simultaneous replies.
@@ -102,27 +102,29 @@ Discarding subtracts each saved signed round delta exactly once, including all b
 
 ## Scoring
 
+Games starting their first round under version 19 use the revised scale. Games already under way stay on the previous scale through their final round. Saved results retain their own rules and totals.
+
 Only innocent accusations count. Court identifies the highest accusation total across the whole group, including ties and requiring at least one accusation. A spotted attempt occurs only when the victim correctly names their own attacker. Killer reports are never accusations.
 
-### Innocents
+### Innocents in groups of three or more
 
-One accusation earns +3 if correct or −1 if wrong. With several accusations, one, two or three correctly identified Killers earn +3, +4 or +5 in total. Deduct 2 for each wrong name on a multiple accusation. Missing the vote costs 2. In groups of three or more, an Innocent who receives the most votes (including a tie) loses 1 extra point only if they receive at least two votes. Being murdered has no separate penalty.
+One accusation earns +6 if correct or −2 if wrong. With several accusations, one, two or three correctly identified Killers earn +6, +8 or +10 in total. Deduct 4 for each wrong name on a multiple accusation. Missing the vote costs 4. In groups of three or more, an Innocent who receives the most votes (including a tie) loses 1 extra point only if they receive at least two votes. Being murdered has no separate penalty.
 
-The attacker question adds 1 per correctly selected performer and deducts 1 per wrong selection. Only accused people are eligible. A matching report without personal completion does not qualify. Choosing nobody earns 0 if correct and −1 if any task was completed on the voter, even if the overall murder failed. The attempts spotted award counts correct names independently of deductions.
+The attacker question adds 3 per correctly selected performer and deducts 2 per wrong selection. Only accused people are eligible. A matching report without personal completion does not qualify. Choosing nobody earns 0 if correct and −2 if any task was completed on the voter, even if the overall murder failed. The attempts spotted award counts correct names independently of deductions.
 
-### Killers in groups of three or more (rules version 18)
+### Killers in groups of three or more (rules version 19)
 
 | Court outcome | Independent task | Coordinated task | Sole Killer |
 | --- | ---: | ---: | ---: |
-| No votes against you, Innocents voted | +4 | +6 | +6 |
-| Suspected below the highest vote total | +3 | +5 | +4 |
-| Identified by Court, attempt unnoticed | +2 | +4 | +2 |
-| Attempt spotted by the victim | 0 | +1 | +1 |
-| No Innocents voted | +2 | +4 | +3 |
+| No votes against you, Innocents voted | +8 | +12 | +12 |
+| Suspected below the highest vote total | +6 | +10 | +8 |
+| Identified by Court, attempt unnoticed | +4 | +8 | +4 |
+| Attempt spotted by the victim | +1 | +3 | +2 |
+| No Innocents voted | +4 | +8 | +6 |
 
-At least two Killers must personally complete the task on the same Innocent to earn the coordination bonus. Each unnoticed performer earns 2 bonus points and each spotted performer earns 1 bonus point. A spotted attempt takes priority over Court votes. Version 15 used the Court-based task score and two-point bonus for all performers. Each Killer can complete the task on one target. No task earns 0 if uncaught or −2 if identified by Court, and a missing report costs −2. A mistaken attack on another Killer deducts 2 extra points from the performer; from version 18, the target also loses 1 point once per round, regardless of the number of attackers.
+At least two Killers must personally complete the task on the same Innocent to earn the coordination bonus. The coordinated column includes 4 extra points per unnoticed performer or 2 per spotted performer. A spotted attempt takes priority over Court votes. Version 15 used the Court-based task score and two-point bonus for all performers. Each Killer can complete the task on one target. Reporting No murder earns 0 if not identified or −4 if identified by Court. A missing report costs 4. A mistaken attack on another Killer deducts 4 extra points from the performer. The target also loses 1 point once per round, regardless of the number of attackers.
 
-With multiple Killers, a private Court question offers up to one guess per other Killer. Each correct guess earns +1 and each wrong guess costs −1. Skipping earns 0. Buying the teammate reveal costs 2 points and removes the guess question. Guesses never count towards Innocent vote totals.
+With multiple Killers, a private Court question offers up to one guess per other Killer. Each correct guess earns +2 and each wrong guess costs 2. Skipping earns 0. Buying the teammate reveal costs 4 points and removes the guess question. Guesses never count towards Innocent vote totals.
 
 Two-player task rewards are described above. Version 15 records every valid target, separates spotted and unspotted performers, and retains the shared task and signal in the round history. Version 17 increases the sole Killer's suspected score from +3 to +4 when the attempt goes unnoticed. Completed and underway rounds retain their saved rules.
 
@@ -282,8 +284,8 @@ Results reveal a saved recognition signal directly below the murder task. A miss
 
 ## Private Killer reveal (rules version 10)
 
-A Killer with at least one teammate can choose Reveal other Killers before Court opens. The confirmation commits one two-point cost for that player and round. Only that buyer sees the other active Killers, as names and IDs in their own private view. Other players receive no purchase status, identities, notification or score change. The choice persists through reconnecting and task changes. It is reset when roles are dealt for the next round. Solo, waiting and Innocent players cannot buy it. Paused, stale, finished and pre-version-10 rounds reject the action.
+A Killer with at least one teammate can choose Reveal other Killers before Court opens. The confirmation commits one four-point cost for that player and round. Only that buyer sees the other active Killers, as names and IDs in their own private view. Other players receive no purchase status, identities, notification or score change. The choice persists through reconnecting and task changes. It is reset when roles are dealt for the next round. Solo, waiting and Innocent players cannot buy it. Paused, stale, finished and pre-version-10 rounds reject the action.
 
-The API stores one boolean per buyer in the current round and treats duplicate requests as the same purchase. Scores are unchanged until Court results. The fixed two-point cost is then added as a separate scoring-breakdown penalty, even when the buyer fails to kill, is caught or misses the report. It is not charged again on refresh. A discarded round reverses its saved net delta, refunding this cost with every other point. An unfinished round that ends without results remains unscored.
+The API stores one boolean per buyer in the current round and treats duplicate requests as the same purchase. Scores are unchanged until Court results. The fixed reveal cost is then added as a separate scoring-breakdown penalty, even when the buyer fails to kill, is caught or misses the report. It is not charged again on refresh. A discarded round reverses its saved net delta, refunding this cost with every other point. An unfinished round that ends without results remains unscored.
 
 In versions 10–14, matching performers earn the individual task score and accomplice points apply to matching reporters who did not personally complete it. Version 15 allows independent murders and replaces accomplice points with a coordination bonus. Version 9 and earlier keep their saved suspicion scores and do not offer the paid reveal.

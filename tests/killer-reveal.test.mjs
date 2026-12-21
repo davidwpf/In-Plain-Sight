@@ -1,7 +1,7 @@
 import {startConfirmedRound} from './confirmed-round.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {makeGame,addPlayer,startRound,openVoting,finishRound,applyAction,publicView,tick,KILLER_REVEAL_COST} from '../lib/game/engine.mjs';
+import {makeGame,addPlayer,startRound,openVoting,finishRound,applyAction,publicView,tick} from '../lib/game/engine.mjs';
 import {scoreBreakdown} from '../lib/game/presentation.mjs';
 const now=1800000000000;
 function game(count=6,choice){
@@ -35,7 +35,7 @@ for(const count of [6,9])test(`${count} players: only the buyer learns the other
   const view=publicView(g,id,now);
   if(id==='p0'){
    assert.equal(view.me.score,0);assert.equal(view.secret.killerReveal.used,true);
-   assert.equal(view.secret.killerReveal.cost,KILLER_REVEAL_COST);
+   assert.equal(view.secret.killerReveal.cost,2);
    assert.deepEqual(view.secret.killerReveal.others.map(p=>p.id),count===6?['p1']:['p1','p2']);
    assert.ok(view.secret.killerReveal.others.every(p=>Object.keys(p).sort().join(',')==='id,name'));
   }else assert.deepEqual(view,before.get(id));

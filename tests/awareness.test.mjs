@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {makeGame,addPlayer,startRound,openVoting,applyAction,finishRound,publicView,tick,ROUND_RULES_VERSION} from '../lib/game/engine.mjs';
+import {makeGame,addPlayer,startRound,openVoting,applyAction,finishRound,publicView,tick,LAST_ORIGINAL_SCALE_VERSION} from '../lib/game/engine.mjs';
 const nextRound=(g,at,rng)=>applyAction(g,g.adminId,{type:'nextRound',round:g.round,expectedFinalRound:g.finalRound??null,asFinal:false},at,rng);
 const now=1000000;
 function game(count=8){
@@ -97,7 +97,7 @@ for(const version of [1,2,3])for(const phase of ['playing','voting'])test(`saved
   report(g,'p0','p2');report(g,'p1','p2',false);applyAction(g,'p2',{type:'ballot',target:'p0'},now);
   finishRound(g,now);assert.equal(result(g,'p2').delta,4);assert.equal(result(g,'p2').awareness,undefined);
   const saved=structuredClone(g.results),scores=g.players.map(p=>p.score);
-  nextRound(g,now+5000,n=>n-1);assert.equal(g.roundRulesVersion,ROUND_RULES_VERSION);assert.deepEqual(g.history[0],saved);assert.deepEqual(g.players.map(p=>p.score),scores);
+  nextRound(g,now+5000,n=>n-1);assert.equal(g.roundRulesVersion,LAST_ORIGINAL_SCALE_VERSION);assert.deepEqual(g.history[0],saved);assert.deepEqual(g.players.map(p=>p.score),scores);
   openVoting(g);const innocent=g.active.find(id=>g.roles[id]==='faithful'),killer=g.active.find(id=>g.roles[id]==='traitor');
   assert.throws(()=>applyAction(g,innocent,{type:'ballot',target:killer},now+5000),/Choose/);
 });

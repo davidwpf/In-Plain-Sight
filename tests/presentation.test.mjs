@@ -144,8 +144,9 @@ test('all four awareness outcomes have clear explanations and keep the awarded p
   for(const completed of [true,false])for(const answer of [true,false]){
     const g=storyGame(3);if(completed)storyReport(g,'p0','p1');storyVote(g,'p1','p0',answer);
     const r=storyResults(g);scenarios.push(r);
-    const line=scoreBreakdown(storyPlayer(r,'p1'),r).at(-1);
-    assert.equal(line.points,answer?(completed?1:-1):(completed?-1:0));
+    const lines=scoreBreakdown(storyPlayer(r,'p1'),r);
+    if(!completed&&!answer)assert.equal(lines.length,1);
+    else assert.equal(lines.at(-1).points,completed&&answer?1:-1);
     assert.doesNotMatch(resultDetails(storyPlayer(r,'p1'),r).join(' '),/suspected a murder attempt/);
   }
 });
@@ -246,10 +247,10 @@ test('other-player awareness details and point labels never address the viewer',
   const g=storyGame();storyVote(g,'p2','p0',false);storyVote(g,'p3','p0',true);
   const r=storyResults(g),ben=storyPlayer(r,'p2'),charlie=storyPlayer(r,'p3');
   assert.deepEqual(resultDetails(ben,r,'p7'),['0 votes received']);
-  assert.ok(scoreBreakdown(ben,r,'p7').some(line=>line.text==='Correctly recognised that nobody tried to murder them'));
+  assert.equal(scoreBreakdown(ben,r,'p7').length,1);
   assert.ok(scoreBreakdown(charlie,r,'p7').some(line=>line.text==='Alice did not attempt to murder Charlie. They were a Killer'));
   assert.deepEqual(resultDetails(ben,r,ben.id),['0 votes received']);
-  assert.ok(scoreBreakdown(ben,r,ben.id).some(line=>line.text==='Correctly recognised that nobody tried to murder them'));
+  assert.equal(scoreBreakdown(ben,r,ben.id).length,1);
 });
 test('third-person results preserve names and recorded totals across outcome types',()=>{
   const g=storyGame();g.players[0].name='You Know Who';storyReport(g,'p0','p1',true);storyReport(g,'p1',null,false);

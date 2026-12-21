@@ -34,7 +34,7 @@ test('Three independent Killers can murder three different Innocents',()=>{
   const r=finish(g);
   assert.deepEqual(r.murderedIds,['p3','p4','p5']);
   assert.deepEqual(r.murdererIds,['p0','p1','p2']);
-  assert.deepEqual(r.players.slice(0,3).map(x=>x.delta),[6,4,4]);
+  assert.deepEqual(r.players.slice(0,3).map(x=>x.delta),[12,8,8]);
   assert.ok(r.murderGroups.every(group=>group.performerIds.length===1));
   assert.equal(roundSummary(r).sections.filter(s=>s.kind==='coordinated').length,0);
   assert.equal(personalResult(p(g,'p4'),r),'You were murdered by Player 1.');
@@ -64,9 +64,9 @@ test('A two-Killer coordinated attack and independent spotted attempt coexist',(
   accuse(g,'p5',['p1']);accuse(g,'p6',['p1']);accuse(g,'p7',['p1','p2']);accuse(g,'p8',['p2']);
   const r=finish(g);
   assert.deepEqual(r.murderedIds,['p3']);assert.deepEqual(r.murdererIds,['p0']);
-  assert.deepEqual(r.players.slice(0,5).map(x=>x.delta),[7,2,0,4,4]);
-  assert.deepEqual(p(g,'p0').coordination,{partnerIds:['p1'],points:2});
-  assert.deepEqual(p(g,'p1').coordination,{partnerIds:['p0'],points:1});
+  assert.deepEqual(r.players.slice(0,5).map(x=>x.delta),[14,5,1,9,9]);
+  assert.deepEqual(p(g,'p0').coordination,{partnerIds:['p1'],points:4});
+  assert.deepEqual(p(g,'p1').coordination,{partnerIds:['p0'],points:2});
   assert.equal(p(g,'p2').coordination,undefined);
   assert.equal(killerVerdict(p(g,'p0'),r),'','The vote count already shows zero votes');
   const story=roundSummary(r);
@@ -78,7 +78,7 @@ test('A two-Killer coordinated attack and independent spotted attempt coexist',(
   assert.deepEqual(playerOutcomeBadges(p(g,'p4'),r),['attempted']);
   assert.match(personalResult(p(g,'p3'),r),/You were murdered by Sam. You spotted the attempt by Player 1/);
   assert.match(resultOutcome(p(g,'p2'),r),/attempted to murder Player 4/);
-  assert.deepEqual(scoreBreakdown(p(g,'p0'),r).map(row=>row.points),[4,2,1]);
+  assert.deepEqual(scoreBreakdown(p(g,'p0'),r).map(row=>row.points),[8,4,2]);
   assert.equal(scoreBreakdown(p(g,'p0'),r)[0].text,'Murder went unnoticed by Player 3. No votes against you');
   assert.equal(scoreBreakdown(p(g,'p1'),r)[0].text,'Attempt spotted by Player 3');
 });
@@ -92,11 +92,11 @@ for(const spot of [false,true]){
     const r=finish(g);
     assert.equal(roundSummary(r).sections.find(section=>section.kind==='coordinated').daggers,3);
     assert.match(roundSummary(r).sections.find(section=>section.kind==='coordinated').text,spot?/Player 3 spotted attempts by Sam, Player 1 and Player 2/:/all murdered/);
-    assert.deepEqual(r.players.slice(0,3).map(x=>x.delta),spot?[1,1,1]:[6,6,6]);
+    assert.deepEqual(r.players.slice(0,3).map(x=>x.delta),spot?[3,3,3]:[12,12,12]);
     assert.ok(scoreBreakdown(p(g,'p0'),r,'p3').some(row=>row.text===(spot?'Coordinated attempt with Player 1 and Player 2':'Coordinated with Player 1 and Player 2')));
     assert.deepEqual(r.murderedIds,spot?[]:['p3']);
     assert.deepEqual(playerOutcomeBadges(p(g,'p3'),r),spot?['attempted']:['murdered']);
-    if(spot)assert.equal(p(g,'p3').delta,8);
+    if(spot)assert.equal(p(g,'p3').delta,19);
     assert.equal(gameStandings(g.players,g.history).filter(x=>x.murdersCompleted===1).length,3);
   });
 }
@@ -111,13 +111,13 @@ for(const court of ['clear','suspected','caught','no votes'])for(const together 
       accuse(g,'p2',['p0','p4']);accuse(g,'p3',['p4']);
     }
     finish(g);
-    const expected={'clear':4,'suspected':3,'caught':2,'no votes':2}[court]+(together?2:0);
+    const expected={'clear':8,'suspected':6,'caught':4,'no votes':4}[court]+(together?4:0);
     assert.equal(p(g,'p0').delta,expected);
-    assert.equal(p(g,'p0').coordination?.points,together?2:undefined);
+    assert.equal(p(g,'p0').coordination?.points,together?4:undefined);
   });
 }
 
-for(const count of [5,9])for(const version of [VICTIM_SPOTTED_SCORING_VERSION,ROUND_RULES_VERSION]){
+for(const count of [5,9])for(const version of [VICTIM_SPOTTED_SCORING_VERSION,18,ROUND_RULES_VERSION]){
   const scenarios=[
     ['clear',6, 'p1', []],
     ['suspected',version===VICTIM_SPOTTED_SCORING_VERSION?3:4,'p1',[]],
@@ -143,11 +143,12 @@ for(const count of [5,9])for(const version of [VICTIM_SPOTTED_SCORING_VERSION,RO
     }
     g=JSON.parse(JSON.stringify(g));
     const r=finish(g),killer=p(g,'p0');
-    assert.equal(killer.delta,points);
+    const expected=version>=19?points*2:points;
+    assert.equal(killer.delta,expected);
     assert.equal(killer.suspected,outcome.includes('suspected')||outcome==='spotted');
     assert.equal(killer.caught,outcome.includes('identified'));
     assert.equal(r.rulesVersion,version);
-    assert.equal(scoreBreakdown(killer,r)[0].points,points);
+    assert.equal(scoreBreakdown(killer,r)[0].points,expected);
   });
 }
 
@@ -158,10 +159,10 @@ test('No murder and mistaken attacks cannot earn coordination points; guesses re
   const r=finish(g);
   assert.deepEqual(r.murderedIds,[]);assert.deepEqual(r.murdererIds,[]);
   assert.deepEqual(r.attempts[0].performerIds,['p0','p2']);
-  assert.deepEqual(r.players.slice(0,3).map(x=>x.delta),[-2,0,-2]);
+  assert.deepEqual(r.players.slice(0,3).map(x=>x.delta),[-4,1,-4]);
   assert.deepEqual(playerOutcomeBadges(p(g,'p1'),r),['mistaken']);
   assert.equal(p(g,'p1').penalties.traitorTarget,-1);
-  assert.equal(p(g,'p0').penalties.mistakenAttack,-2);
+  assert.equal(p(g,'p0').penalties.mistakenAttack,-4);
   assert.ok(r.players.every(x=>!x.coordination));
   assert.match(roundSummary(r).sections[0].text,/fellow Killer/);
   assert.match(personalResult(p(g,'p1'),r),/tried to murder you, a fellow Killer/);
@@ -192,11 +193,11 @@ test('Guess answers are limited, do not affect Court, and stay private until the
   murder(g,'p2',null,['p0','p1']);
   const r=finish(g);
   assert.ok(r.players.every(player=>player.votes===0&&!player.caught));
-  assert.equal(p(g,'p0').delta,2);
+  assert.equal(p(g,'p0').delta,4);
   assert.equal(p(g,'p0').identification,undefined);
   assert.deepEqual(p(g,'p1').identification,{selectedIds:['p0','p3'],correctIds:['p0'],wrongIds:['p3'],points:0});
-  assert.equal(p(g,'p2').delta,2);
-  assert.equal(p(g,'p0').killerRevealCost,2);
+  assert.equal(p(g,'p2').delta,4);
+  assert.equal(p(g,'p0').killerRevealCost,4);
   assert.deepEqual(publicView(g,'late',now).results,r);
 });
 
@@ -207,7 +208,7 @@ test('A solo Killer and two-player Killer cannot submit guesses',()=>{
     murder(g,'p0','p1');if(count>2)accuse(g,'p2',['p1']);else accuse(g,'p1',[]);
     finish(g);
     assert.equal(p(g,'p0').identification,undefined);
-    assert.equal(p(g,'p0').delta,count===2?3:6);
+    assert.equal(p(g,'p0').delta,count===2?6:12);
   }
 });
 
@@ -245,7 +246,7 @@ test('A saved in-progress version 14 round retains accomplice scoring and histor
   assert.equal(roundSummary(g.results).title,'Attempted murder');
 });
 
-test('A spotted independent Killer earns zero even when Court identifies a different Killer',()=>{
+test('A spotted independent Killer earns one point even when Court identifies a different Killer',()=>{
   const g=game(6,2);openVoting(g);
   murder(g,'p0','p2',['p1']);
   murder(g,'p1','p3',[]);
@@ -253,11 +254,11 @@ test('A spotted independent Killer earns zero even when Court identifies a diffe
   accuse(g,'p3',['p1']);accuse(g,'p4',['p1']);accuse(g,'p5',['p1']);
   const r=finish(g);
   assert.equal(p(g,'p0').caught,false);assert.equal(p(g,'p0').suspected,true);
-  assert.equal(p(g,'p0').delta,1);assert.equal(p(g,'p1').delta,2);
-  assert.equal(p(g,'p2').delta,4);assert.equal(p(g,'p3').delta,2);
+  assert.equal(p(g,'p0').delta,3);assert.equal(p(g,'p1').delta,4);
+  assert.equal(p(g,'p2').delta,9);assert.equal(p(g,'p3').delta,4);
   assert.equal(killerVerdict(p(g,'p0'),r),'Spotted by Player 2 · Suspected by Court');
   assert.equal(killerVerdict(p(g,'p1'),r),'Identified by Court');
-  assert.deepEqual(scoreBreakdown(p(g,'p0'),r).map(row=>row.points),[0,1]);
+  assert.deepEqual(scoreBreakdown(p(g,'p0'),r).map(row=>row.points),[1,2]);
   assert.match(roundSummary(r).sections.find(s=>s.kind==='attempt').text,/Player 2 spotted Sam’s attempt/);
   assert.match(roundSummary(r).sections.find(s=>s.kind==='murder').text,/Player 1 murdered Player 3. Player 3 did not spot the attempt/);
   assert.match(roundSummary(r).sections.find(s=>s.title==='Court').text,/Court identified Player 1 as a Killer/);
@@ -268,7 +269,7 @@ test('An incorrect attacker guess cannot reduce a Killer’s murder points',()=>
   accuse(g,'p2',['p1'],['p1']);accuse(g,'p3',['p0'],['p0']);
   const r=finish(g);
   assert.deepEqual(r.murderedIds,['p2','p3']);
-  assert.deepEqual(r.players.slice(0,4).map(player=>player.delta),[2,2,2,2]);
+  assert.deepEqual(r.players.slice(0,4).map(player=>player.delta),[4,4,4,4]);
   assert.ok(r.murderGroups.every(group=>group.spottedIds.length===0));
   assert.match(roundSummary(r).sections.find(s=>s.title==='Court').text,/tied for the most votes/);
   assert.ok(r.players.slice(0,2).every(player=>killerVerdict(player,r)==='Identified by Court'));
@@ -280,27 +281,27 @@ test('Incorrect attacker guesses explain whether each suspect is an Innocent or 
   accuse(g,'p3',['p1'],['p1']);
   const r=finish(g),victim=p(g,'p2');
   assert.deepEqual(scoreBreakdown(victim,r).slice(-2),[
-    {text:'Player 1 did not attempt to murder you. They were a Killer',points:-1},
-    {text:'Player 4 did not attempt to murder you. They were an Innocent',points:-1},
+    {text:'Player 1 did not attempt to murder you. They were a Killer',points:-2},
+    {text:'Player 4 did not attempt to murder you. They were an Innocent',points:-2},
   ]);
   assert.deepEqual(scoreBreakdown(victim,r,'p5').slice(-2),[
-    {text:'Player 1 did not attempt to murder Player 2. They were a Killer',points:-1},
-    {text:'Player 4 did not attempt to murder Player 2. They were an Innocent',points:-1},
+    {text:'Player 1 did not attempt to murder Player 2. They were a Killer',points:-2},
+    {text:'Player 4 did not attempt to murder Player 2. They were an Innocent',points:-2},
   ]);
-  assert.ok(scoreBreakdown(p(g,'p3'),r).some(row=>row.text==='Spotted a murder attempt by Player 1'&&row.points===1));
+  assert.ok(scoreBreakdown(p(g,'p3'),r).some(row=>row.text==='Spotted a murder attempt by Player 1'&&row.points===3));
 });
 test('In a coordinated attack the spotted and unspotted bonuses are independent',()=>{
   const g=game(6,2);applyAction(g,'p0',{type:'revealKillers',round:1},now);
   openVoting(g);murder(g,'p0','p2');murder(g,'p1','p2',['p0']);
   accuse(g,'p2',['p0'],['p0']);accuse(g,'p3',['p1']);accuse(g,'p4',['p1']);
   const r=finish(g);
-  assert.deepEqual(r.players.slice(0,2).map(player=>player.delta),[-1,5]);
-  assert.deepEqual(p(g,'p0').coordination,{partnerIds:['p1'],points:1});
-  assert.deepEqual(p(g,'p1').coordination,{partnerIds:['p0'],points:2});
-  assert.ok(scoreBreakdown(p(g,'p0'),r).some(row=>row.text==='Coordinated attempt with Player 1'&&row.points===1));
-  assert.ok(scoreBreakdown(p(g,'p1'),r).some(row=>row.text==='Coordinated with Sam'&&row.points===2));
+  assert.deepEqual(r.players.slice(0,2).map(player=>player.delta),[-1,10]);
+  assert.deepEqual(p(g,'p0').coordination,{partnerIds:['p1'],points:2});
+  assert.deepEqual(p(g,'p1').coordination,{partnerIds:['p0'],points:4});
+  assert.ok(scoreBreakdown(p(g,'p0'),r).some(row=>row.text==='Coordinated attempt with Player 1'&&row.points===2));
+  assert.ok(scoreBreakdown(p(g,'p1'),r).some(row=>row.text==='Coordinated with Sam'&&row.points===4));
   assert.equal(p(g,'p0').identification,undefined);
-  assert.equal(p(g,'p0').killerRevealCost,2);
+  assert.equal(p(g,'p0').killerRevealCost,4);
   assert.equal(p(g,'p0').caught,false);
   assert.equal(p(g,'p1').caught,true);
   assert.deepEqual(r.murderedIds,['p2']);
@@ -315,14 +316,14 @@ for(const courtIdentified of [true,false])test('Sole group Killer spotted by the
   if(!courtIdentified){accuse(g,'p2',['p3']);accuse(g,'p4',['p3']);}
   const r=finish(g);
   assert.equal(p(g,'p0').caught,courtIdentified);
-  assert.equal(p(g,'p0').delta,1);
-  assert.deepEqual(scoreBreakdown(p(g,'p0'),r),[{text:'Attempt spotted by Player 1',points:1}]);
+  assert.equal(p(g,'p0').delta,2);
+  assert.deepEqual(scoreBreakdown(p(g,'p0'),r),[{text:'Attempt spotted by Player 1',points:2}]);
   if(!courtIdentified)assert.match(roundSummary(r).body,/Court wrongly accused Player 3, an Innocent/);
 });
-test('A no-murder Killer identified by Court still loses two points and cannot be spotted',()=>{
+test('A no-murder Killer identified by Court still loses four points and cannot be spotted',()=>{
   const g=game(6,2);openVoting(g);murder(g,'p0',null);murder(g,'p1',null);
   accuse(g,'p2',['p0'],['p0']);accuse(g,'p3',['p0']);const r=finish(g);
-  assert.equal(p(g,'p0').delta,-2);assert.equal(p(g,'p2').delta,2);
+  assert.equal(p(g,'p0').delta,-4);assert.equal(p(g,'p2').delta,4);
   assert.equal(killerVerdict(p(g,'p0'),r),'Identified by Court');
   assert.ok(!roundSummary(r).sections.some(section=>section.kind==='attempt'));
 });
@@ -343,17 +344,17 @@ test('An Innocent can correctly accuse Sam and still miss the attempt, without r
   const results=finish(g),victim=p(g,'p2');
   assert.equal(resultOutcome(victim,results),'You correctly accused Sam, but missed the attempt on your life.');
   assert.equal(resultOutcome(victim,results,'p3'),'Player 2 correctly accused Sam, but missed the attempt on their life.');
-  assert.deepEqual(scoreBreakdown(victim,results),[{text:'Correctly accused Sam',points:3},{text:'Missed a murder attempt',points:-1}]);
-  assert.equal(victim.delta,2);
+  assert.deepEqual(scoreBreakdown(victim,results),[{text:'Correctly accused Sam',points:6},{text:'Missed a murder attempt',points:-2}]);
+  assert.equal(victim.delta,4);
 });
 
-test('Mutual mistaken attacks cost each Killer two points for attacking and one for being targeted',()=>{
+test('Mutual mistaken attacks cost each Killer four points for attacking and one for being targeted',()=>{
   const g=game(6,2);openVoting(g);
   murder(g,'p0','p1',[]);murder(g,'p1','p0',[]);
   const r=finish(g);
   for(const player of r.players.slice(0,2)){
-    assert.equal(player.delta,-3);
-    assert.deepEqual(player.penalties,{mistakenAttack:-2,traitorTarget:-1});
+    assert.equal(player.delta,-5);
+    assert.deepEqual(player.penalties,{mistakenAttack:-4,traitorTarget:-1});
   }
 });
 
@@ -361,4 +362,55 @@ test('Rounds already in progress keep the original mistaken attack scoring',()=>
   const g=game(6,2);g.roundRulesVersion=17;openVoting(g);
   murder(g,'p0','p1',[]);murder(g,'p1',null,[]);
   assert.deepEqual(finish(g).players.slice(0,2).map(player=>player.delta),[-2,0]);
+});
+
+for(const version of [18,19])test('A saved game keeps one points scale across rounds, version '+version,()=>{
+  let g=game(6,2);
+  g.roundRulesVersion=version;
+  const expected=version===19?[14,5,9,6,-4,-4]:[7,2,4,3,-2,-2];
+  for(let round=1;round<=2;round++){
+    const killers=g.active.filter(id=>g.roles[id]==='traitor');
+    const innocents=g.active.filter(id=>g.roles[id]==='faithful');
+    const [a,b]=killers,[victim,witness]=innocents;
+    assert.equal(publicView(g,a,now).secret.killerReveal.cost,version===19?4:2);
+    openVoting(g);
+    murder(g,a,victim,[b]);murder(g,b,victim,[a]);
+    accuse(g,victim,[b],[b]);accuse(g,witness,[b]);
+    const result=finish(g);
+    assert.equal(result.rulesVersion,version);
+    assert.deepEqual([...killers,...innocents].map(id=>p(g,id).delta),expected);
+    assert.deepEqual(scoreBreakdown(p(g,witness),result).map(row=>row.points),[expected[3]]);
+    assert.deepEqual(scoreBreakdown(p(g,b),result).map(row=>row.points),version===19?[1,2,2]:[0,1,1]);
+    for(const player of g.players){
+      assert.equal(player.score,g.history.reduce((sum,r)=>sum+r.players.find(row=>row.id===player.id).delta,0));
+    }
+    if(round===1){
+      g=JSON.parse(JSON.stringify(g));
+      applyAction(g,g.adminId,{type:'openAttendance',round,check:0},now);
+      applyAction(g,g.adminId,{type:'optInWaiting',round,check:1},now);
+      applyAction(g,g.adminId,{type:'nextRound',round,check:1,expectedFinalRound:null,asFinal:false},now,n=>n-1);
+    }
+  }
+});
+
+test('Only routine zero explanations disappear, including for another viewer',()=>{
+  const g=game(6,2);openVoting(g);
+  murder(g,'p0',null,[]);murder(g,'p1','p2',[]);
+  accuse(g,'p3',['p1']);const r=finish(g);
+  for(const viewer of g.active){
+    const killerLines=scoreBreakdown(p(g,'p0'),r,viewer);
+    assert.equal(killerLines.length,1);
+    assert.match(killerLines[0].text,/Reported No murder/);
+    assert.equal(killerLines[0].points,0);
+    assert.deepEqual(scoreBreakdown(p(g,'p3'),r,viewer),[{text:'Correctly accused Player 1',points:6}]);
+  }
+});
+
+test('Partial credit for two accusations and one spotted attack, with separate wrong names',()=>{
+  const g=game();openVoting(g);
+  murder(g,'p0','p3');murder(g,'p1','p3');murder(g,'p2',null);
+  accuse(g,'p3',['p0','p1','p4'],['p0','p4']);
+  const r=finish(g),player=p(g,'p3');
+  assert.deepEqual(scoreBreakdown(player,r).map(row=>row.points),[8,-4,3,-2]);
+  assert.equal(player.delta,5);
 });

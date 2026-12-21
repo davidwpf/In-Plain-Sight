@@ -1,7 +1,7 @@
 import {startConfirmedRound} from './confirmed-round.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {makeGame,addPlayer,startRound,openVoting,applyAction,finishRound,publicView,tick,traitorWeights,MIN_PLAYERS,ROUND_RULES_VERSION,VOTE_MS,ROUND_MS} from '../lib/game/engine.mjs';
+import {makeGame,addPlayer,startRound,openVoting,applyAction,finishRound,publicView,tick,traitorWeights,MIN_PLAYERS,ROUND_RULES_VERSION,LAST_ORIGINAL_SCALE_VERSION,VOTE_MS,ROUND_MS} from '../lib/game/engine.mjs';
 const nextRound=(g,at,rng)=>startConfirmedRound(g,g.adminId,{type:'nextRound',round:g.round,expectedFinalRound:g.finalRound??null,asFinal:false},at,rng);
 const now=1000000;
 function lobby(count=2){const g=makeGame('ABC234','Two-player test',{id:'p0',name:'Alex'},now);for(let i=1;i<count;i++)addPlayer(g,{id:`p${i}`,name:`Guest ${i}`});return g;}
@@ -150,7 +150,7 @@ test('old group rounds retain scoring while their next deal can use two-player r
   const g=lobby(3);startRound(g,now,n=>n-1);g.roundRulesVersion=4;applyAction(g,'p2',{type:'leave'},now);openVoting(g);
   applyAction(g,'p0',{type:'ballot',target:null},now);vote(g,'p1','p0');finishRound(g,now);
   const saved=structuredClone(g.results);assert.equal(saved.rulesVersion,4);assert.equal(result(g,'p1').delta,4);
-  nextRound(g,now,()=>0);assert.equal(g.roundRulesVersion,ROUND_RULES_VERSION);assert.equal(g.active.length,2);assert.equal(g.traitorCount,0);assert.deepEqual(g.history[0],saved);
+  nextRound(g,now,()=>0);assert.equal(g.roundRulesVersion,LAST_ORIGINAL_SCALE_VERSION);assert.equal(g.active.length,2);assert.equal(g.traitorCount,0);assert.deepEqual(g.history[0],saved);
 });
 test('both-Innocent rounds do not use up or repeat tasks when a killer returns',()=>{
   const g=game(true),task=g.mission.id,used=structuredClone(g.usedTaskIds);openVoting(g);finishRound(g,now);nextRound(g,now,()=>0);

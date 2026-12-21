@@ -572,7 +572,8 @@ input::placeholder{color:#777}
 .killer-score-table tbody th{font-weight:400}
 .rules .killer-score-table tr>:not(:first-child),.role-rules-body .killer-score-table tr>:not(:first-child){text-align:center;font-variant-numeric:tabular-nums}
 .rules .task-points tr>:not(:first-child),.role-rules-body .task-points tr>:not(:first-child) { padding-inline:2px }
-.task-points thead th { overflow-wrap:normal }
+.rules .task-points { table-layout:auto }
+.rules .task-points thead th,.role-rules-body .task-points thead th { white-space:nowrap;overflow-wrap:normal }
 .accusation-check{border-radius:3px}
 .ballot-selection-help,.ballot-selection-count{font-size:15px;line-height:1.65;color:var(--muted);margin:12px 0}
 .accusation-list .ballot:disabled:not(.selected){opacity:.5}

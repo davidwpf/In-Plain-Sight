@@ -1,12 +1,12 @@
 import {Check} from 'lucide-react';
 import type {Person} from '../lib/game/contracts';
 
-export function KillerGuesses({players,limit,selected,disabled,onChange}:{
-  players:Person[];limit:number;selected:string[];disabled:boolean;onChange:(ids:string[])=>void;
+export function KillerGuesses({players,limit,points,selected,disabled,onChange}:{
+  players:Person[];limit:number;points:number;selected:string[];disabled:boolean;onChange:(ids:string[])=>void;
 }){
   return <fieldset className="participation-step killer-guesses" disabled={disabled}>
     <legend>{limit===1?'Who do you think is your fellow Killer?':'Who do you think are your fellow Killers?'}</legend>
-    <p className="fine">Choose up to {limit===1?'one player':'two players'}. Each correct guess earns 1 point and each wrong guess costs 1.</p>
+    <p className="fine">Choose up to {limit===1?'one player':'two players'}. Each correct guess earns {points} {points===1?'point':'points'}. Each wrong guess costs {points}.</p>
     <div className="attacker-options">
       {players.map(player=>{
         const checked=selected.includes(player.id);

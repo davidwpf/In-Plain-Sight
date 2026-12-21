@@ -26,7 +26,7 @@ for(const count of [0,1,3])test(`admin can finish voting with ${count} of six su
   applyAction(g,'p0',{type:'finishVoting'},now+1000);
   assert.equal(g.phase,'results');assert.equal(g.results.submittedCount,count);assert.equal(g.deadline,null);
   assert.equal(g.history.length,1);assert.equal(g.voteDeadline,null);
-  for(const p of g.results.players.filter(p=>!p.submitted&&p.role==='faithful'))assert.equal(p.delta,-2);
+  for(const p of g.results.players.filter(p=>!p.submitted&&p.role==='faithful'))assert.equal(p.delta,-4);
 });
 test('only the admin can finish voting and paused voting must be resumed first',()=>{
   const g=fixture();openVoting(g);assert.throws(()=>applyAction(g,'p2',{type:'finishVoting'},now),/Only the Game Master/);

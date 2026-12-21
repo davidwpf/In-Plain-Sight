@@ -30,8 +30,8 @@ for(const [status,did,helped] of [['escape',6,3],['teammate caught',4,1],['suspe
   });
 }
 for(const [targets,attackers,points,award] of [
-  [['p0','p1'],['p0','p1'],2,2],[['p0','p2'],['p0','p2'],0,1],
-  [['p4','p5'],['p4','p5'],-2,0],[['p0','p1'],['p0'],1,1],[['p0'],[],-1,0]
+  [['p0','p1'],['p0','p1'],6,2],[['p0','p2'],['p0','p2'],1,1],
+  [['p4','p5'],['p4','p5'],-4,0],[['p0','p1'],['p0'],3,1],[['p0'],[],-2,0]
 ])test('Attacker choices '+JSON.stringify([targets,attackers]),()=>{
   const g=deal(9,3);
   report(g,'p0','p3',true);report(g,'p1','p3',true);report(g,'p2',null,false);
@@ -41,13 +41,13 @@ for(const [targets,attackers,points,award] of [
   send(g,'p0',{type:'openDispute'});for(const id of g.active.slice(0,5))send(g,id,{type:'disputeVote',choice:'discard'});
   assert.equal(g.players[3].score,0);assert.equal(gameStandings(g.players,g.history).find(x=>x.id==='p3').attemptsSpotted,0);
 });
-test('An independent spotted attempt earns an attacker point, and a single wrong accusation costs one',()=>{
+test('An independent spotted attempt earns three attacker points, and a single wrong accusation costs two',()=>{
   const g=deal();report(g,'p0','p2',true);report(g,'p1','p4',true);
   vote(g,'p2',['p0'],['p0']);vote(g,'p5',['p3']);const p=results(g);
-  assert.deepEqual(g.results.murderedIds,['p4']);assert.equal(p[2].awareness.points,1);assert.equal(p[5].delta,-1);
+  assert.deepEqual(g.results.murderedIds,['p4']);assert.equal(p[2].awareness.points,3);assert.equal(p[5].delta,-2);
 });
 for(const [ballot,killer,innocent] of [
-  ['miss',1,-2],['no killer',3,-1],['accuse',1,1],['spot',0,3],
+  ['miss',2,-4],['no killer',6,-2],['accuse',2,2],['spot',0,6],
 ])test('Duel task when opponent chooses '+ballot,()=>{
   for(const killerFirst of [true,false]){
     const g=deal(2,1);
@@ -57,8 +57,8 @@ for(const [ballot,killer,innocent] of [
     assert.deepEqual(results(g).map(p=>p.delta),[killer,innocent]);
   }
 });
-test('Both Innocents earn two for a correct verdict',()=>{
-  const g=deal(2,0,()=>0);vote(g,'p0',[]);vote(g,'p1',[]);assert.deepEqual(results(g).map(p=>p.delta),[2,2]);
+test('Both Innocents earn four for a correct verdict',()=>{
+  const g=deal(2,0,()=>0);vote(g,'p0',[]);vote(g,'p1',[]);assert.deepEqual(results(g).map(p=>p.delta),[4,4]);
 });
 test('Attendance stays open after everyone confirms and only explicit start deals roles',()=>{
   let g=deal();results(g);const before=structuredClone(g.history);
@@ -147,9 +147,9 @@ test('An underway version 12 duel keeps its previous scores',()=>{
   vote(g,'p1',['p0'],['p0']);
   assert.deepEqual(results(g).map(p=>p.delta),[3,4]);
 });
-for(const [caught,total] of [[false,0],[true,-2]])test('Duel with no completed task, caught='+caught,()=>{
+for(const [caught,total] of [[false,0],[true,-4]])test('Duel with no completed task, caught='+caught,()=>{
   const g=deal(2,1);report(g,'p0',null,false);vote(g,'p1',caught?['p0']:[]);
-  const p=results(g);assert.equal(p[0].delta,total);assert.equal(p[1].delta,caught?2:-1);
+  const p=results(g);assert.equal(p[0].delta,total);assert.equal(p[1].delta,caught?4:-2);
 });
 
 test('An Innocent needs two votes for a penalty, even in a tie',()=>{
@@ -158,7 +158,7 @@ test('An Innocent needs two votes for a penalty, even in a tie',()=>{
   vote(g,'p2',['p1']);
   const p=results(g);
   assert.ok(p[0].caught&&p[1].caught);
-  assert.equal(p[1].delta,3);
+  assert.equal(p[1].delta,6);
   assert.equal(p[1].votes,1);
   const tied=deal();
   vote(tied,'p2',['p0','p3']);
@@ -166,8 +166,8 @@ test('An Innocent needs two votes for a penalty, even in a tie',()=>{
   vote(tied,'p3',['p1']);
   const other=results(tied)[3];
   assert.equal(other.votes,2);
-  assert.equal(other.delta,2);
-  assert.deepEqual(scoreBreakdown(other,tied.results).map(line=>line.points),[3,-1,0]);
+  assert.equal(other.delta,5);
+  assert.deepEqual(scoreBreakdown(other,tied.results).map(line=>line.points),[6,-1]);
 });
 
 test('All incorrect accusations and attacker deductions still count with no loss cap',()=>{
@@ -175,7 +175,7 @@ test('All incorrect accusations and attacker deductions still count with no loss
   vote(g,'p3',wrong,wrong);
   vote(g,'p7',['p3']);
   vote(g,'p8',['p3']);
-  assert.equal(results(g)[3].delta,-10);
+  assert.equal(results(g)[3].delta,-19);
 });
 
 test('A spotted task counts for the performer award even when the other Killer did nothing',()=>{
@@ -183,7 +183,7 @@ test('A spotted task counts for the performer award even when the other Killer d
   report(g,'p0','p2',true);
   report(g,'p1',null,false);
   vote(g,'p2',['p0'],['p0']);
-  assert.deepEqual(results(g).slice(0,3).map(p=>p.delta),[0,0,4]);
+  assert.deepEqual(results(g).slice(0,3).map(p=>p.delta),[1,0,9]);
   const award=publicView(g,'p0').finishSummary.awards.find(a=>a.id==='murders');
   assert.equal(award.title,'Most murder tasks completed');
   assert.deepEqual(award.winners.map(p=>p.id),['p0']);

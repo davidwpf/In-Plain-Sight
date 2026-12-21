@@ -139,7 +139,7 @@ test('test delivery failures show a useful message without exposing runtime deta
 test('a dispute deadline settles and reverses points with every client closed, without a Court alert',async()=>{
   const f=fixture(),g=f.game();await open(f,g);let row=f.row(g.code);
   applyAction(g,'p0',{type:'finishVoting'},now+2000);await saveGame(f.db,row,g,now+2000);
-  const original=g.players.map(p=>p.score);assert.deepEqual(original,[-2,-2]);
+  const original=g.players.map(p=>p.score);assert.deepEqual(original,[-4,-4]);
   row=f.row(g.code);applyAction(g,'p0',{type:'openDispute',round:1},now+3000);applyAction(g,'p0',{type:'disputeVote',round:1,choice:'discard'},now+4000);applyAction(g,'p1',{type:'disputeVote',round:1,choice:'keep'},now+4001);await saveGame(f.db,row,g,now+4001);
   // Both ballots already settle this tie. Neither a new Court event nor a
   // repeated scheduled invocation can reverse those points a second time.
@@ -150,6 +150,6 @@ test('a dispute deadline settles and reverses points with every client closed, w
   applyAction(h,'p0',{type:'openDispute',round:2},now+6000);for(let i=0;i<4;i++)applyAction(h,`p${i}`,{type:'disputeVote',round:2,choice:i%2?'keep':'discard'},now+7000);
   await saveGame(timed.db,timed.row(h.code),h,now+7000);assert.equal(timed.row(h.code).next_event_at,h.dispute.deadline);
   await advanceDueGames(timed.db,h.dispute.deadline-1);assert.equal(JSON.parse(timed.row(h.code).state).dispute.status,'open');
-  await advanceDueGames(timed.db,h.dispute.deadline);const ended=JSON.parse(timed.row(h.code).state);assert.equal(ended.dispute.status,'discarded');assert.deepEqual(ended.players.map(p=>p.score),[-2,-2,0,0,0]);assert.equal(timed.row(h.code).next_event_at,null);
+  await advanceDueGames(timed.db,h.dispute.deadline);const ended=JSON.parse(timed.row(h.code).state);assert.equal(ended.dispute.status,'discarded');assert.deepEqual(ended.players.map(p=>p.score),[-4,-4,0,0,0]);assert.equal(timed.row(h.code).next_event_at,null);
   const stable=timed.row(h.code).state;await advanceDueGames(timed.db,h.dispute.deadline+60000);assert.equal(timed.row(h.code).state,stable);timed.sql.close();
 });
