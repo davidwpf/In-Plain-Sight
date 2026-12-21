@@ -43,6 +43,19 @@ test('Three independent Killers can murder three different Innocents',()=>{
   assert.ok(gameStandings(g.players,g.history).slice(0,3).every(x=>x.murdersCompleted===1));
 });
 
+test('Each unnoticed murder names its own victim across Court verdicts and viewers',()=>{
+  const g=game();openVoting(g);
+  murder(g,'p0','p3');murder(g,'p1','p4');murder(g,'p2','p5');
+  accuse(g,'p3',['p0']);accuse(g,'p4',['p0']);accuse(g,'p5',['p1']);
+  const r=finish(g);
+  for(const viewer of g.active){
+    const line=id=>scoreBreakdown(p(g,id),r,viewer)[0].text;
+    assert.equal(line('p0'),'Murder went unnoticed by Player 3. Identified by Court');
+    assert.equal(line('p1'),'Murder went unnoticed by Player 4. Suspected by Court');
+    assert.equal(line('p2'),'Murder went unnoticed by Player 5. No votes against '+(viewer==='p2'?'you':'Player 2'));
+  }
+});
+
 test('A two-Killer coordinated attack and independent spotted attempt coexist',()=>{
   const g=game();openVoting(g);
   murder(g,'p0','p3',['p1']);murder(g,'p1','p3',['p0']);murder(g,'p2','p4',[]);
@@ -66,6 +79,8 @@ test('A two-Killer coordinated attack and independent spotted attempt coexist',(
   assert.match(personalResult(p(g,'p3'),r),/You were murdered by Sam. You spotted the attempt by Player 1/);
   assert.match(resultOutcome(p(g,'p2'),r),/attempted to murder Player 4/);
   assert.deepEqual(scoreBreakdown(p(g,'p0'),r).map(row=>row.points),[4,2,1]);
+  assert.equal(scoreBreakdown(p(g,'p0'),r)[0].text,'Murder went unnoticed by Player 3. No votes against you');
+  assert.equal(scoreBreakdown(p(g,'p1'),r)[0].text,'Attempt spotted by Player 3');
 });
 
 for(const spot of [false,true]){
