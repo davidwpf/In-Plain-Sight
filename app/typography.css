@@ -147,7 +147,11 @@ button,input,select,textarea{font-family:var(--sans)}
 .site-shell .task-change-progress { display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;color:var(--ink) }
 .site-shell .task-change-progress strong { font-variant-numeric:tabular-nums;font-size:1.25rem;line-height:1.35 }
 .site-shell .task-change-dialog .task-change-progress { padding:12px 14px;background:#f5f5f5;margin:0 0 14px }
-.site-shell .task-change-pending { margin:0 }
+.site-shell .murder-task-block .task-change-pending { margin:12px 0 0 }
 .site-shell .task-change-pending>div { flex:1;min-width:0 }
 .site-shell .task-change-pending .task-change-progress { margin:6px 0 0;font-weight:450 }
-.site-shell .mission-actions .task-change-limit { margin:0;color:var(--muted);font-size:var(--text-small) }
+.site-shell .killer-role-card .murder-task-block .task-change-limit { margin:12px 0 0;color:var(--muted);font-size:var(--text-small) }
+.site-shell .killer-role-card .murder-task-block .button.task-change-button {
+  width:fit-content;max-width:100%;min-height:44px;margin:12px 0 0;padding:8px 12px;
+  gap:8px;font-size:var(--text-small);white-space:normal;
+}

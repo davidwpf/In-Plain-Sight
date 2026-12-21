@@ -600,8 +600,6 @@ input::placeholder{color:#777}
 .recent-game-select select{width:100%;min-height:52px;appearance:none;border:1px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);font:inherit;font-size:16px;line-height:1.5;padding:13px 46px 13px 16px}
 .recent-game-select select:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .recent-game-select>svg{position:absolute;right:16px;top:50%;transform:translateY(-50%);pointer-events:none}
-.murder-task-block>.task-change-button,.murder-task-block>.task-change-pending{margin-top:16px}
-.killer-role-card .murder-task-block>.task-change-limit{font-size:15px;line-height:1.65;color:var(--muted);margin-top:16px}
 
 /* Put lobby access on the page and label the actual murder outcome. */
 .lobby-panel .lobby-invite-actions{margin-bottom:14px}
@@ -750,12 +748,12 @@ input::placeholder{color:#777}
 .clock-panel .refresh-game { color:var(--ink);background:transparent }
 .game-main .clock-panel strong { font-variant-numeric:tabular-nums; font-size:clamp(24px,8vw,32px) }
 .game-main .killer-role-card .secret-details { gap:16px }
+.game-main .killer-role-card .secret-details + .role-rules { margin-top:16px }
 .game-main .killer-role-card .secret-details>.murder-task-block { padding:0 }
 .game-main .killer-role-card .secret-details>.recognition-block { margin:0; padding:12px 14px }
 .game-main .killer-role-card .recognition-block .signal-instruction { margin:4px 0 0;color:var(--ink);line-height:1.35;font-size:20px }
 .game-main .killer-role-card .secret-details h3 { font-size:20px; line-height:1.35 }
-.game-main .mission-actions { display:grid;gap:10px }
-.game-main .mission-actions :is(.task-change-button,.killer-reveal-button) { margin:0; font-size:15px; min-height:46px }
+.game-main .killer-role-card .secret-details>.killer-reveal-button { margin:0; min-height:46px }
 .game-main .role-rules .killer-court-note { margin-block:16px }
 .game-main .role-rules .killer-plan { margin:0 0 12px }
 .game-main .ballot-panel { scroll-margin-top:10px; overflow:visible }

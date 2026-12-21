@@ -28,7 +28,10 @@ export function TaskChangeControls({solo,remaining,request,clock,disabled,onRequ
   </div>;
   if(request?.status==='rejected'||request?.status==='expired')return <TaskKept expired={request.status==='expired'}/>;
   if(remaining<1)return <p className="task-change-limit" role="status">No change left.</p>;
-  return <button className="button secondary full task-change-button" disabled={disabled} onClick={onRequest}><RefreshCw size={15}/>{solo?'Change task':'Request change'} · {remaining} left</button>;
+  return <button className="button secondary task-change-button" disabled={disabled} onClick={onRequest}>
+    <RefreshCw size={15} aria-hidden="true"/>
+    <span>{solo?'Change task':'Request task change'} · {remaining}&nbsp;left</span>
+  </button>;
 }
 
 export function TaskChangeDialog({request,clock,task,remaining,paused,busy,error,onDecision,onClose,onHide,onDemoDecision}:RequestState & {task:Task;paused:boolean;busy:boolean;error:string;onDecision:(accept:boolean)=>void;onClose:()=>void;onHide:()=>void;onDemoDecision?:(accept:boolean)=>void}){
