@@ -648,7 +648,7 @@ export default function Home(){
               <section className="murder-task-block"><span className="eyebrow">MURDER TASK</span><h3>{v.secret.mission.title}</h3><p className="murder-task-instruction">{v.secret.mission.instruction}</p>
               </section>
               {v.secret.signal&&<section className="recognition-block"><span className="eyebrow">RECOGNITION SIGNAL</span>{v.secret.signal.reply?<><p className="signal-question">“{v.secret.signal.prompt}”</p><p>Reply:</p><blockquote>“{v.secret.signal.reply}”</blockquote><p className="fine">All Killers have the same question and reply.</p></>:<><p className="signal-instruction">{v.secret.signal.prompt}</p></>}</section>}
-              <KillerPlan killerCount={privateKillerCount} independent={independentRound} spottedRules={v.roundRulesVersion>=VICTIM_SPOTTED_SCORING_VERSION}/>
+              <KillerPlan killerCount={privateKillerCount} independent={independentRound}/>
               <div className="mission-actions">
                 <TaskChangeControls clock={requestClock} solo={soloKiller} remaining={taskChangesRemaining} request={missionRequest} disabled={busy||v.paused} onRequest={()=>{setError('');setTaskChangeError('');setTaskToChange({round:v.round,missionId:v.secret!.mission.id,requestRevision:v.secret?.missionChangeRevision??0});setModal('changeMission');polling.current?.checkNow();}} onReview={()=>{setError('');setTaskChangeError('');setModal('missionChange');polling.current?.checkNow();}}/>
                 {v.secret.killerReveal&&<KillerReveal reveal={v.secret.killerReveal} disabled={busy||v.paused} onReveal={()=>{setRevealRound(v.round);setError('');setModal('killerReveal');}}/>}
