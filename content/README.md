@@ -82,7 +82,3 @@ Edit `prompt` to change wording. Keep its existing `id` so games remember which 
 In a round with at least three active players, every active player sees the same one question. Killers and Innocents can both answer, and either role can be chosen. A player cannot choose themselves or someone outside that round. Two-player rounds consume no question. Questions use their own non-repeating draw cycle, separate from recognition signals and murder tasks.
 
 Only the top chosen names are revealed with Court results, including all ties. Questions have no scoring effect. Current questions and completed result snapshots keep their saved wording after edits; new eligible rounds use the updated bank. Run `pnpm test` before publishing to validate the file and game behaviour.
-
-## Court discussion questions
-
-Edit `court-prompts.json` to change the optional discussion starters. Use `duel` for two players and `group` for larger rounds. Keep at least two different questions in each list. Avoid clues about roles, signals or tasks. Each game uses each question once before cycling through that list again.

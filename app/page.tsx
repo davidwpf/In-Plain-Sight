@@ -80,7 +80,7 @@ function Rules({rulesVersion=ROUND_RULES_VERSION}:{rulesVersion?:number}){return
     <li><b>Join.</b> Create a game and share its link, QR code or game code. The Game Master chooses Open Season for all tasks or Close Quarters for seated play before each round.</li>
     <li><b>Check your role.</b> You will be a Killer or an Innocent. With three or more players, everyone also gets a fun question about the group.</li>
     <li><b>Play.</b> Killers carry out their secret murder task. If there are other Killers, use the shared signal to find each other and earn extra points by working together. Innocents watch for suspicious behaviour.</li>
-    <li><b>Time for Court.</b> Court opens when time is up or the Game Master decides. Use the shared question to start a discussion, then submit your answers privately. Innocents choose their suspects. Killers submit their murder reports.</li>
+    <li><b>Time for Court.</b> Court opens when time is up or the Game Master decides. Discuss who seems suspicious, then submit your answers privately. Innocents choose their suspects. Killers submit their murder reports.</li>
     <li><b>Results.</b> Everyone’s roles, murders and points are revealed.</li>
     <li><b>Go again.</b> New players can join at any time and start playing at the next round. After results, the Game Master opens next-round setup. Choose whether to play or sit out. The Game Master starts when the group is ready.</li>
   </ol>
@@ -667,10 +667,7 @@ export default function Home(){
           <button className="text-button full hide-secret role-hide-action" onClick={()=>setRevealed(false)}><EyeOff size={16}/> Hide role</button>
         </>}
       </section>}
-      {phase==='voting'&&me.active&&v.secret&&<section ref={ballotPanel} tabIndex={-1} aria-label="Court" className="panel ballot-panel"><div className="private-heading"><span className="eyebrow"><KeyRound size={12}/> PRIVATE ANSWERS</span></div>{!revealed?<div className="sealed-ballot"><h2 aria-live="polite">{v.myBallot?<><CheckCheck size={23}/> Submitted</>:'Court is in session'}</h2>{v.myBallot?<p>Waiting for votes.</p>:<>
-          {v.courtPrompt&&<p className="court-question">{v.courtPrompt}</p>}
-          <p className="court-instruction">Talk it over together, then answer in private.</p>
-        </>}<button className="button primary" onClick={showPrivate}><Eye size={16}/>{v.myBallot?'View my answers':'Join Court'}</button></div>:<>{!v.myBallot&&hasFollowUp&&(!twoPlayer||hasChoice)&&<div className="ballot-steps">
+      {phase==='voting'&&me.active&&v.secret&&<section ref={ballotPanel} tabIndex={-1} aria-label="Court" className="panel ballot-panel"><div className="private-heading"><span className="eyebrow"><KeyRound size={12}/> PRIVATE ANSWERS</span></div>{!revealed?<div className="sealed-ballot"><h2 aria-live="polite">{v.myBallot?<><CheckCheck size={23}/> Submitted</>:'Court is in session'}</h2><p>{v.myBallot?'Waiting for votes.':'Keep your screen private.'}</p><button className="button primary" onClick={showPrivate}><Eye size={16}/>{v.myBallot?'View my answers':'Join Court'}</button></div>:<>{!v.myBallot&&hasFollowUp&&(!twoPlayer||hasChoice)&&<div className="ballot-steps">
         {followUp&&<button className="text-button" onClick={()=>moveBallot(1)}><ArrowLeft size={16}/> {killer?'Edit report':'Edit suspects'}</button>}
         <span className="eyebrow">Step {followUp?2:1} of 2</span>
       </div>}

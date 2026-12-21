@@ -15,6 +15,17 @@ test('only traitors get the shared signal and task, without accomplice identitie
 test('a solo traitor gets a task with no recognition phrase',()=>{const g=fixture(3),v=publicView(g,'p0',base);assert.equal(v.secret.otherTraitors,0);assert.equal(v.secret.signal,null);assert.ok(v.secret.mission);});
 test('roundtable opens at exactly sixty minutes and reveals no murder',()=>{const g=fixture();tick(g,base+ROUND_MS-1);assert.equal(g.phase,'playing');tick(g,base+ROUND_MS);assert.equal(g.phase,'voting');const v=publicView(g,'p2',base);assert.equal(v.murderedId,undefined);assert.equal(v.results,null);});
 test('admin can call an early roundtable with the usual voting and reveal rules',()=>{const g=fixture(),assigned={...g.roles},active=[...g.active];applyAction(g,'p0',{type:'roundtable'},base+1000);assert.equal(g.phase,'voting');assert.equal(g.round,1);assert.equal(g.deadline,null);assert.equal(g.voteDeadline,null);assert.deepEqual(g.roles,assigned);assert.deepEqual(g.active,active);assert.equal(publicView(g,'p2',base+1000).results,null);for(const id of ['p0','p1','p2'])applyAction(g,id,{type:'ballot',target:'p3',...(g.roles[id]==='traitor'?{performed:true}:{})},base+2000);assert.equal(g.voteDeadline,null);applyAction(g,'p3',{type:'ballot',target:'p0'},base+3000);assert.equal(g.voteDeadline,base+3000+VOTE_MS);tick(g,g.voteDeadline);assert.equal(g.phase,'results');assert.equal(g.results.murderedId,'p3');assert.equal(g.results.submittedCount,4);assert.equal(g.deadline,null);});
+test('Court ignores old discussion data when players reopen a saved ballot',()=>{
+  const g=fixture();
+  openVoting(g);
+  assert.equal(Object.hasOwn(g,'courtPrompt'),false);
+  assert.equal(Object.hasOwn(g,'courtHistory'),false);
+  const legacy={...g,courtPrompt:'Old question?',courtHistory:{group:['Old question?']}};
+  for(const id of g.active)assert.deepEqual(publicView(legacy,id,base),publicView(g,id,base));
+  ballot(legacy,'p2','p0');
+  assert.ok(publicView(legacy,'p2',base).myBallot);
+  assert.equal(publicView(legacy,'p1',base).myBallot,null);
+});
 test('calling a roundtable twice cannot clear submissions or extend the vote',()=>{const g=fixture();applyAction(g,'p0',{type:'roundtable'},base);for(const id of ['p0','p1','p2','p3'])ballot(g,id,id==='p3'?'p0':'p3');const before=structuredClone(g);assert.throws(()=>applyAction(g,'p0',{type:'roundtable'},base+1000),/not ready/);assert.deepEqual(g,before);});
 test('admin must resume before calling an early roundtable',()=>{const g=fixture();applyAction(g,'p0',{type:'pause'},base);assert.throws(()=>applyAction(g,'p0',{type:'roundtable'},base+1000),/Resume/);assert.equal(g.phase,'playing');assert.equal(g.pausedAt,base);applyAction(g,'p0',{type:'resume'},base+2000);applyAction(g,'p0',{type:'roundtable'},base+2000);assert.equal(g.phase,'voting');assert.equal(g.pausedAt,null);assert.equal(g.voteDeadline,null);});
 test('early roundtable is unavailable in the lobby, results and ended Game',()=>{const lobby=makeGame('ABC234','Game',{id:'p0',name:'Admin'},base),results=fixture(),ended=fixture();openVoting(results);finishRound(results,base);applyAction(ended,'p0',{type:'end'},base);for(const g of [lobby,results,ended]){const before=structuredClone(g);assert.throws(()=>applyAction(g,'p0',{type:'roundtable'},base),/not ready/);assert.deepEqual(g,before);}});
