@@ -153,6 +153,25 @@ test('accepted task changes leave scoring unchanged and preserve the final metho
 });
 
 for(const mode of ['open','close'])for(const [signal,conflict] of [['pretend-sneeze','bless-you'],['thumbs-up','give-thumbs-up']]){
+ test(mode+' makes '+conflict+' available after a conflicting signal starts a new task cycle',()=>{
+  const g=game(9);
+  g.usedTaskIds={
+   recognition:CONTENT.recognition.map(t=>t.id).filter(id=>id!==signal),
+   murders:CONTENT.murders.map(t=>t.id)
+  };
+  startRound(g,now,n=>n-1,3,mode);
+  assert.equal(g.signal.id,signal);
+  assert.notEqual(g.mission.id,conflict);
+  assert.equal(g.usedTaskIds.murders.includes(conflict),false);
+  if(mode==='close')assert.ok(g.usedTaskIds.murders.includes('hold-object'));
+  const eligible=CONTENT.murders.filter(t=>mode==='open'||t.seated);
+  const seen=new Set([g.mission.id]);
+  for(let i=1;i<eligible.length;i++){
+   startRound(g,now,n=>n-1,3,mode);
+   seen.add(g.mission.id);
+  }
+  assert.deepEqual(seen,new Set(eligible.map(t=>t.id)));
+ });
  test(mode+' keeps '+signal+' separate from '+conflict+' on the deal and both changes',()=>{
   const g=game(9);
   const others=CONTENT.murders.filter(t=>t.id!==conflict&&(mode==='open'||t.seated)).slice(0,3);

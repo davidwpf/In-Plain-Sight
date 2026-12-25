@@ -13,9 +13,9 @@ function begin(g,gameType,killerCount=2){
   if(g.round){openVoting(g);finishRound(g,now);}
   startConfirmedRound(g,'0',{type:g.round?'nextRound':'start',gameType,killerCount,round:g.round,expectedFinalRound:null,asFinal:false},now,first);
 }
-const removedMurderIds=['make-heart','tell-joke','nod-agreement','the-shrug','shake-your-head'];
+const removedMurderIds=['make-heart','tell-joke','nod-agreement','the-shrug','shake-your-head','join-countdown','air-guitar','the-countdown'];
 const removedSignalId='would-you-believe-it';
-for(const [mode,count] of [['open',67],['close',43]])test(mode+' cycles through eligible tasks and signals and preserves questions',()=>{
+for(const [mode,count] of [['open',66],['close',42]])test(mode+' cycles through eligible tasks and signals and preserves questions',()=>{
   const g=game(mode),tasks=new Set(),signals=new Set(),questions=new Set();
   for(let i=0;i<CONTENT.murders.length;i++){
     begin(g);
@@ -27,7 +27,7 @@ for(const [mode,count] of [['open',67],['close',43]])test(mode+' cycles through 
     assert.notEqual(g.signal.id,removedSignalId);
     if(i<45)questions.add(g.mostLikely.question.id);
   }
-  for(const id of ['the-warning','the-countdown','absolutely-not','the-clock','say-hello','say-yes','name-colour','name-animal','what-day-is-it','got-the-time','say-it-again','the-compliment','look-behind'])assert.ok(tasks.has(id),id);
+  for(const id of ['the-warning','take-a-look-at-this','accusatory-finger','absolutely-not','the-clock','say-hello','say-yes','name-colour','name-animal','what-day-is-it','got-the-time','say-it-again','the-compliment','look-behind'])assert.ok(tasks.has(id),id);
   for(const id of ['the-handover','the-photocopier','the-grand-entrance','the-inspection','the-photographer','take-a-seat','up-you-get','fancy-a-drink','the-shortcut']){
     assert.equal(tasks.has(id),mode==='open',id);
   }

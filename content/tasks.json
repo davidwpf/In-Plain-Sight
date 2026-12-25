@@ -366,14 +366,6 @@
       "seated": true
     },
     {
-      "id": "join-countdown",
-      "title": "Join the countdown",
-      "kind": "spoken",
-      "difficulty": "easy",
-      "instruction": "Get your chosen person to join you in counting down from five.",
-      "seated": true
-    },
-    {
       "id": "give-thumbs-up",
       "title": "Thumbs-up",
       "kind": "action",
@@ -438,7 +430,7 @@
       "title": "Binoculars",
       "kind": "action",
       "difficulty": "medium",
-      "instruction": "Make binoculars with your hands and look through them at your chosen person, while they are looking at you.",
+      "instruction": "Make binoculars with your hands and look through them at your chosen person.",
       "seated": true
     },
     {
@@ -446,7 +438,7 @@
       "title": "Imaginary photograph",
       "kind": "action",
       "difficulty": "easy",
-      "instruction": "Point an imaginary camera at your chosen person and say “Click!” while they are looking at you.",
+      "instruction": "Point an imaginary camera at your chosen person and say “Click!”",
       "seated": true
     },
     {
@@ -485,14 +477,6 @@
       "kind": "spoken",
       "difficulty": "easy",
       "instruction": "Get your chosen person to agree or disagree with something you say.",
-      "seated": true
-    },
-    {
-      "id": "air-guitar",
-      "title": "Air guitar",
-      "kind": "action",
-      "difficulty": "easy",
-      "instruction": "Play an imaginary guitar while your chosen person is looking at you.",
       "seated": true
     },
     {
@@ -539,7 +523,7 @@
       "title": "The photographer",
       "kind": "action",
       "difficulty": "medium",
-      "instruction": "Get your chosen person to take a photograph of another player."
+      "instruction": "Get your chosen person to take a photograph of another person."
     },
     {
       "id": "the-warning",
@@ -547,14 +531,6 @@
       "kind": "action",
       "difficulty": "easy",
       "instruction": "Put a finger to your lips to signal silence while your chosen person is looking at you.",
-      "seated": true
-    },
-    {
-      "id": "the-countdown",
-      "title": "The countdown",
-      "kind": "action",
-      "difficulty": "easy",
-      "instruction": "Count down from five using your fingers while your chosen person is looking at you.",
       "seated": true
     },
     {
@@ -672,6 +648,22 @@
       "kind": "action",
       "difficulty": "easy",
       "instruction": "Get your chosen person to show you where something is."
+    },
+    {
+      "id": "take-a-look-at-this",
+      "title": "Take a look at this",
+      "kind": "prop",
+      "difficulty": "easy",
+      "instruction": "Show your chosen person a picture on your phone.",
+      "seated": true
+    },
+    {
+      "id": "accusatory-finger",
+      "title": "Accusatory Finger",
+      "kind": "action",
+      "difficulty": "easy",
+      "instruction": "Point your finger at your chosen person for at least five seconds.",
+      "seated": true
     }
   ]
 }
