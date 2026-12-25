@@ -23,7 +23,7 @@ import {AccusationChoices} from '../components/accusation-choices';
 import {resultAccusations} from '../lib/game/accusations.mjs';
 import {INDEPENDENT_MURDERS_VERSION,VICTIM_SPOTTED_SCORING_VERSION} from '../lib/game/independent-murders.mjs';
 import {KillerGuesses} from '../components/killer-guesses';
-import {KillerPlan} from '../components/killer-plan';
+import {KillerPlan,VICTIM_RULE} from '../components/killer-plan';
 import {KillerReveal} from '../components/killer-reveal';
 import {AttackerChoices} from '../components/attacker-choices';
 import {TAB_SESSION_KEY,DEVICE_SESSION_KEY,browserSessionStorage,readPlayerSession,rememberPlayerSession,forgetPlayerSession,rememberedPlayerForGame,samePlayerSession} from '../lib/game/sessions.mjs';
@@ -82,7 +82,7 @@ function Rules({rulesVersion=ROUND_RULES_VERSION}:{rulesVersion?:number}){
   <ol className="rules-steps">
     <li><b>Join.</b> Create a game and share its link, QR code or game code. The Game Master chooses Open Season for all tasks or Close Quarters for seated play before each round.</li>
     <li><b>Check your role.</b> You will be a Killer or an Innocent. With three or more players, everyone also gets a fun question about the group.</li>
-    <li><b>Play.</b> Killers carry out their secret murder task. If there are other Killers, use the shared signal to find each other and earn extra points by working together. Innocents watch for suspicious behaviour.</li>
+    <li><b>Play.</b> Each Killer carries out their secret murder task on one person. If there are other Killers, use the shared signal to find each other and earn extra points by working together. Innocents watch for suspicious behaviour.</li>
     <li><b>Time for Court.</b> Court opens when time is up or the Game Master decides. Discuss who seems suspicious, then submit your answers privately. Innocents choose their suspects. Killers submit their murder reports.</li>
     <li><b>Results.</b> Everyone’s roles, murders and points are revealed.</li>
     <li><b>Go again.</b> New players can join at any time and start playing at the next round. After results, the Game Master opens next-round setup. Choose whether to play or sit out. The Game Master starts when the group is ready.</li>
@@ -90,7 +90,7 @@ function Rules({rulesVersion=ROUND_RULES_VERSION}:{rulesVersion?:number}){
   <details className="rules-section"><summary>Roles and two-player games<ChevronDown size={18} aria-hidden="true"/></summary><div className="rules-section-body">
     <p><b>Innocents:</b> look for Killers and watch for anyone trying a murder task on you.</p>
     <p><b>A question for you:</b> With three or more players, everyone gets the same Most Likely To question. Choose another player. It is just for fun, with no points or wrong answers. Answer before Court opens, or skip it. Only the top name or names are shown with the Court results. Individual answers stay private.</p>
-    {rulesVersion>=INDEPENDENT_MURDERS_VERSION?<p><b>Killers:</b> complete your secret task on one person. You can act alone or work together. Use the shared signal to find the other Killers. Each Killer who completes the task on the same Innocent as another Killer earns a coordination bonus.</p>:<p><b>Killers:</b> do your task without giving yourself away. If there are other Killers, use your shared signal to find them and agree on one victim. Anyone who does the task can earn more points, and extra attempts may draw suspicion.</p>}
+    {rulesVersion>=INDEPENDENT_MURDERS_VERSION?<p><b>Killers:</b> {VICTIM_RULE} You can act alone or use the shared signal to find the other Killers. If two or more of you complete the task on the same Innocent, you each earn bonus points.</p>:<p><b>Killers:</b> do your task without giving yourself away. If there are other Killers, use your shared signal to find them and agree on one victim. Anyone who does the task can earn more points, and extra attempts may draw suspicion.</p>}
     <table><thead><tr><th>Players this round</th><th>Killers</th></tr></thead><tbody><tr><td>2</td><td>0 or 1</td></tr><tr><td>3–5</td><td>1</td></tr><tr><td>6–8</td><td>1 or 2</td></tr><tr><td>9–30</td><td>1, 2 or 3</td></tr></tbody></table>
     <p><b>Just two of you?</b> There may be one Killer, or you could both be Innocent. You find out at the results. An Innocent can vote for the other player or choose <b>No killer this round</b>.</p>
     <p><b>Reveal the other Killers:</b> before Court opens, a Killer can privately reveal their teammates. This costs {rates.revealCost} points at the Court results, even if the murder fails.{rulesVersion>=INDEPENDENT_MURDERS_VERSION&&' They also skip the question about identifying fellow Killers, so they cannot earn those points.'}</p>
@@ -109,7 +109,7 @@ function Rules({rulesVersion=ROUND_RULES_VERSION}:{rulesVersion?:number}){
       <h4>Identifying other Killers</h4>
       <p>If there are other Killers, guess their names at Court or choose I do not know. Each correct guess earns {rates.identification} {rates.identification===1?'point':'points'}. Each wrong guess costs {rates.identification}. If you paid to reveal them, this question is skipped. These answers do not count as Court accusations.</p>
       <h4>What counts as a murder attempt?</h4>
-      <p>Each Killer can complete the task on only one person. If the victim spots the Killer, the results show an attempted murder. {rulesVersion>=VICTIM_SPOTTED_SCORING_VERSION?'A spotted attempt earns fewer points, even if someone else receives more votes at Court.':'In group games, the completed task still earns points, including the coordination bonus. In two-player games, spotting the attempt affects the Killer’s points.'}</p>
+      <p>If the person does the task by chance, it does not count. If the victim spots the Killer, the results show an attempted murder. {rulesVersion>=VICTIM_SPOTTED_SCORING_VERSION?'A spotted attempt earns fewer points, even if someone else receives more votes at Court.':'In group games, the completed task still earns points, including the coordination bonus. In two-player games, spotting the attempt affects the Killer’s points.'}</p>
       <p>Play honestly. You can discuss any mistake after the results and dispute the round if needed.</p>
     </>:<>
     <p>Report any task you completed, even if you think you were caught. A solo Killer names the person they completed the task on or chooses <b>No murder</b>. If you worked with other Killers, report the victim and say whether you did the task yourself. Choose <b>No murder</b> if you have nobody to report.</p>
